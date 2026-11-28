@@ -2608,6 +2608,141 @@ html, body {
 .convmap-row.active { color: var(--accent); font-weight: 600; }
 .convmap-row.active .convmap-dash { width: 16px; background: var(--accent); }
 @media (max-width: 768px) { .convmap { right: 4px; } }
+/* ===== ANIMATIONS (couche d'effets, désactivable dans Paramètres > Apparence) ===== */
+:root { --ease-out: cubic-bezier(.2, .8, .2, 1); --ease-spring: cubic-bezier(.34, 1.56, .64, 1); }
+
+@keyframes fxMsgRight { from { opacity: 0; transform: translateX(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes fxMsgLeft  { from { opacity: 0; transform: translateX(-14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes fxRise     { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fxFloat    { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes fxPop      { from { transform: scale(.4) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes fxModalIn  { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fxToastIn  { from { opacity: 0; transform: translateX(24px) scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes fxToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes fxBounceDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+@keyframes fxRipple   { to { transform: scale(1); opacity: 0; } }
+@keyframes fxRing {
+  0%   { box-shadow: 0 0 0 0 rgba(251, 191, 36, .5); box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); }
+  70%  { box-shadow: 0 0 0 9px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes fxStopRing {
+  0%   { box-shadow: 0 0 0 0 rgba(239, 68, 68, .5); box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 55%, transparent); }
+  70%  { box-shadow: 0 0 0 8px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+
+/* Messages : l'utilisateur arrive de la droite, l'IA de la gauche */
+body.fx .message.user      { animation: fxMsgRight .32s var(--ease-out) backwards; }
+body.fx .message.assistant { animation: fxMsgLeft .32s var(--ease-out) backwards; }
+body.fx .message-actions { transform: translateY(3px); transition: opacity .15s, transform .2s var(--ease-out); }
+body.fx .message:hover .message-actions { transform: none; }
+/* Avatar de l'IA : onde pulsante pendant la génération */
+body.fx.is-generating .messages-inner > .message.assistant:last-child .avatar-ai { animation: fxRing 1.6s ease-out infinite; }
+
+/* Bouton « Nouvelle conversation » */
+body.fx .new-chat-btn { position: relative; overflow: hidden; transition: background .15s, transform .2s var(--ease-out), box-shadow .25s; }
+body.fx .new-chat-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(251, 191, 36, .3); box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent); }
+body.fx .new-chat-btn:active { transform: translateY(0) scale(.97); }
+body.fx .new-chat-btn svg { transition: transform .35s var(--ease-spring); }
+body.fx .new-chat-btn:hover svg { transform: rotate(90deg); }
+body.fx .new-chat-btn::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .35) 50%, transparent 70%);
+  transform: translateX(-120%);
+}
+body.fx .new-chat-btn:hover::after { transform: translateX(120%); transition: transform .7s var(--ease-out); }
+
+/* Boutons d'icônes */
+body.fx .icon-btn, body.fx .upload-btn, body.fx #imageBtn { transition: background .15s, color .15s, transform .2s var(--ease-spring); }
+body.fx .icon-btn:hover, body.fx .upload-btn:hover, body.fx #imageBtn:hover { transform: scale(1.1); }
+body.fx .icon-btn:active, body.fx .upload-btn:active, body.fx #imageBtn:active { transform: scale(.9); }
+body.fx .footer-btn svg { transition: transform .35s var(--ease-spring); }
+body.fx .footer-btn:hover svg { transform: rotate(18deg) scale(1.12); }
+
+/* Bouton d'envoi / stop */
+body.fx .send-btn { transition: background .2s, transform .2s var(--ease-spring), box-shadow .25s; }
+body.fx .send-btn:hover:not(:disabled) { transform: scale(1.1); box-shadow: 0 4px 14px rgba(251, 191, 36, .3); box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent); }
+body.fx .send-btn:active:not(:disabled) { transform: scale(.88); }
+body.fx .send-btn svg { animation: fxPop .35s var(--ease-spring); }
+body.fx .send-btn.stop { animation: fxStopRing 1.6s ease-out infinite; }
+
+/* Actions sous les messages */
+body.fx .action-btn { transition: background .15s, color .15s, transform .18s var(--ease-spring); }
+body.fx .action-btn:hover { transform: translateY(-1px); }
+body.fx .action-btn:active { transform: scale(.9); }
+body.fx .action-btn svg { transition: transform .25s var(--ease-spring); }
+body.fx .action-btn:hover svg { transform: scale(1.18) rotate(-6deg); }
+
+/* Liste des conversations */
+body.fx .conv-item { transition: background .15s, color .15s, transform .2s var(--ease-out); }
+body.fx .conv-item:hover { transform: translateX(3px); }
+body.fx .conv-item:active { transform: scale(.98); }
+
+/* Écran d'accueil */
+body.fx .welcome-icon { animation: fxFloat 4.5s ease-in-out infinite; }
+body.fx .welcome h1 { animation: fxRise .6s var(--ease-out) .05s backwards; }
+body.fx .welcome p  { animation: fxRise .6s var(--ease-out) .15s backwards; }
+body.fx .welcome-card {
+  position: relative; overflow: hidden;
+  animation: fxRise .5s var(--ease-out) backwards;
+  transition: border-color .15s, transform .25s var(--ease-out), box-shadow .25s;
+}
+body.fx .welcome-card:nth-child(1) { animation-delay: .25s; }
+body.fx .welcome-card:nth-child(2) { animation-delay: .32s; }
+body.fx .welcome-card:nth-child(3) { animation-delay: .39s; }
+body.fx .welcome-card:nth-child(4) { animation-delay: .46s; }
+body.fx .welcome-card:nth-child(5) { animation-delay: .53s; }
+body.fx .welcome-card:nth-child(6) { animation-delay: .60s; }
+body.fx .welcome-card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(0, 0, 0, .25); }
+body.fx .welcome-card:active { transform: translateY(-1px) scale(.98); }
+body.fx .welcome-card > * { position: relative; }
+body.fx .welcome-card::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .25s;
+  background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%), rgba(251, 191, 36, .16), transparent 70%);
+  background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%);
+}
+body.fx .welcome-card:hover::before { opacity: 1; }
+
+/* Fenêtres, notifications, zone de saisie */
+body.fx .modal { animation: fxModalIn .3s var(--ease-out); }
+body.fx .toast { position: relative; overflow: hidden; animation: fxToastIn .35s var(--ease-spring); transition: opacity .3s, transform .3s var(--ease-out); }
+body.fx .toast::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+  background: var(--accent); transform-origin: left;
+  animation: fxToastBar var(--toast-d, 4s) linear forwards;
+}
+body.fx .toast.error::after   { background: var(--danger); }
+body.fx .toast.success::after { background: var(--success); }
+body.fx .toast.warning::after { background: var(--warning); }
+body.fx .input-wrapper { transition: border-color .2s, box-shadow .3s; }
+body.fx .input-wrapper:focus-within { box-shadow: 0 0 0 3px rgba(251, 191, 36, .18); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+body.fx .reasoning-block.expanded .reasoning-content,
+body.fx .reasoning-block.streaming .reasoning-content { animation: fxRise .25s var(--ease-out); }
+
+/* Bouton « descendre » */
+body.fx .scroll-bottom-btn { transform: translateY(10px) scale(.85); transition: opacity .2s, transform .25s var(--ease-spring), border-color .15s, color .15s; }
+body.fx .scroll-bottom-btn.visible { transform: none; }
+body.fx .scroll-bottom-btn.visible:hover { transform: translateY(-2px) scale(1.08); }
+body.fx .scroll-bottom-btn.visible:active { transform: scale(.92); }
+body.fx .scroll-bottom-btn.visible:not(.streaming) .arrow-icon { animation: fxBounceDown 1.8s ease-in-out infinite; }
+
+/* Interrupteurs : léger rebond */
+body.fx .toggle-switch::after { transition: transform .3s var(--ease-spring), background .2s, width .15s; }
+body.fx .toggle-switch:active::after { width: 20px; }
+body.fx .toggle-switch.on:active::after { transform: translateX(14px); }
+
+/* Accessibilité clavier */
+body.fx button:focus-visible, body.fx .conv-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Effet d'onde au clic (ajouté par le script) */
+.fx-rip-host { overflow: hidden; }
+.fx-ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .28; transform: scale(0); pointer-events: none; animation: fxRipple .55s ease-out forwards; }
+
+/* Fondu des couleurs au changement de thème ou de couleur d'accent */
+html.fx-theme-fade *, html.fx-theme-fade *::before, html.fx-theme-fade *::after {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, fill .35s ease, stroke .35s ease, box-shadow .35s ease !important;
+}
 </style>
 </head>
 <body>
@@ -3086,6 +3221,13 @@ html, body {
           <div class="toggle-row">
             <div class="toggle-label">Activer<small>Réduit les espacements pour afficher plus de messages</small></div>
             <div class="toggle-switch" id="compactToggle"></div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="animFormLabel">Animations</label>
+          <div class="toggle-row">
+            <div class="toggle-label" id="animToggleLabel">Activer<small>Effets visuels sur les boutons, les messages et les fenêtres</small></div>
+            <div class="toggle-switch" id="animToggle"></div>
           </div>
         </div>
       </div>
@@ -4044,8 +4186,9 @@ function showToast(msg, type = 'info', duration = 4000) {
   const t = document.createElement('div');
   t.className = 'toast ' + type;
   t.textContent = msg;
+  t.style.setProperty('--toast-d', duration + 'ms');
   $('toastContainer').appendChild(t);
-  setTimeout(() => { t.style.opacity = '0'; }, duration);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(24px)'; }, duration);
   setTimeout(() => t.remove(), duration + 400);
 }
 
@@ -7658,13 +7801,14 @@ async function resetAllSettings() {
   });
   if (!okReset) return;
 
-  ['deepchat_theme', 'deepchat_accent', 'deepchat_fontsize', 'deepchat_bubblewidth', 'deepchat_compact', 'deepchat_timestamps', 'deepchat_sound', 'deepchat_autoscroll', 'deepchat_system_prompt', 'deepchat_temperature', 'deepchat_maxtokens', 'deepchat_topp', 'deepchat_freqpenalty', 'deepchat_prespenalty', 'deepchat_show_reasoning', 'deepchat_use_idb'].forEach(k => localStorage.removeItem(k));
+  ['deepchat_theme', 'deepchat_accent', 'deepchat_fontsize', 'deepchat_bubblewidth', 'deepchat_compact', 'deepchat_anim', 'deepchat_timestamps', 'deepchat_sound', 'deepchat_autoscroll', 'deepchat_system_prompt', 'deepchat_temperature', 'deepchat_maxtokens', 'deepchat_topp', 'deepchat_freqpenalty', 'deepchat_prespenalty', 'deepchat_show_reasoning', 'deepchat_use_idb'].forEach(k => localStorage.removeItem(k));
 
   currentTheme = 'dark';
   customAccent = 'default';
   currentFontSize = 14;
   currentBubbleWidth = 100;
   compactMode = false;
+  if (window.__syncAnim) window.__syncAnim();
   showTimestamps = false;
   showReasoning = true;
   soundEnabled = false;
@@ -9347,6 +9491,120 @@ isHydrating = false;
   map.addEventListener('mouseenter', () => requestAnimationFrame(centerActiveRow));
   map.addEventListener('mouseleave', () => map.classList.remove('suppress'));
   document.addEventListener('click', (e) => { if (!map.contains(e.target)) map.classList.remove('open'); });
+})();
+
+// ===== ANIMATIONS (effets visuels, désactivables dans Paramètres > Apparence) =====
+(function () {
+  const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const toggle = document.getElementById('animToggle');
+  let on = true;
+
+  function readPref() {
+    const s = localStorage.getItem('deepchat_anim');
+    on = (s === null) ? !reduced : (s === '1');
+  }
+  function apply() {
+    document.body.classList.toggle('fx', on);
+    if (toggle) toggle.classList.toggle('on', on);
+  }
+  readPref();
+  apply();
+  if (toggle) {
+    toggle.onclick = () => {
+      on = !on;
+      localStorage.setItem('deepchat_anim', on ? '1' : '0');
+      apply();
+    };
+  }
+  window.__syncAnim = () => { readPref(); apply(); }; // appelé après « Réinitialiser les paramètres »
+
+  // Textes du réglage (suivent la langue de l'application)
+  const L = {
+    fr: ['Animations', 'Activer', 'Effets visuels sur les boutons, les messages et les fenêtres'],
+    en: ['Animations', 'Enable', 'Visual effects on buttons, messages and windows'],
+    de: ['Animationen', 'Aktivieren', 'Visuelle Effekte bei Schaltflächen, Nachrichten und Fenstern'],
+    es: ['Animaciones', 'Activar', 'Efectos visuales en botones, mensajes y ventanas'],
+    it: ['Animazioni', 'Attiva', 'Effetti visivi su pulsanti, messaggi e finestre'],
+    tr: ['Animasyonlar', 'Etkinleştir', 'Düğmelerde, mesajlarda ve pencerelerde görsel efektler']
+  };
+  function setLabels() {
+    const t = L[currentLang] || L.fr;
+    const lab = document.getElementById('animFormLabel');
+    const row = document.getElementById('animToggleLabel');
+    if (lab) lab.textContent = t[0];
+    if (row) row.innerHTML = t[1] + '<small>' + t[2] + '</small>';
+  }
+  setLabels();
+  if (typeof applyLanguage === 'function') {
+    const _applyLanguage = applyLanguage;
+    applyLanguage = function () { const r = _applyLanguage.apply(this, arguments); setLabels(); return r; };
+  }
+
+  // Fondu des couleurs quand on change de thème ou de couleur d'accent
+  let ready = false;
+  setTimeout(() => { ready = true; }, 1500);
+  let fadeTimer = null;
+  function fade() {
+    if (!ready || !on) return;
+    const root = document.documentElement;
+    root.classList.add('fx-theme-fade');
+    clearTimeout(fadeTimer);
+    fadeTimer = setTimeout(() => root.classList.remove('fx-theme-fade'), 450);
+  }
+  if (typeof applyTheme === 'function') {
+    const _applyTheme = applyTheme;
+    applyTheme = function () { fade(); return _applyTheme.apply(this, arguments); };
+  }
+  if (typeof applyAccent === 'function') {
+    const _applyAccent = applyAccent;
+    applyAccent = function () { fade(); return _applyAccent.apply(this, arguments); };
+  }
+
+  // Onde pulsante sur l'avatar de l'IA pendant une génération
+  if (typeof setSendBtnStop === 'function') {
+    const _stop = setSendBtnStop;
+    setSendBtnStop = function () { _stop.apply(this, arguments); document.body.classList.add('is-generating'); };
+  }
+  if (typeof setSendBtnSend === 'function') {
+    const _send = setSendBtnSend;
+    setSendBtnSend = function () { _send.apply(this, arguments); document.body.classList.remove('is-generating'); };
+  }
+
+  // Effet d'onde au clic sur les boutons
+  const RIP_SEL = '.new-chat-btn, .send-btn, .icon-btn, .action-btn, .footer-btn, .welcome-card, .upload-btn, #imageBtn, .btn, .scroll-bottom-btn';
+  document.addEventListener('pointerdown', (e) => {
+    if (!on || e.button > 0 || !e.target.closest) return;
+    const el = e.target.closest(RIP_SEL);
+    if (!el || el.disabled) return;
+    const r = el.getBoundingClientRect();
+    const d = Math.max(r.width, r.height) * 2;
+    const rip = document.createElement('span');
+    rip.className = 'fx-ripple';
+    rip.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px';
+    let madeRelative = false;
+    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; madeRelative = true; }
+    el.classList.add('fx-rip-host');
+    el.appendChild(rip);
+    setTimeout(() => {
+      rip.remove();
+      el.classList.remove('fx-rip-host');
+      if (madeRelative) el.style.position = '';
+    }, 600);
+  }, { passive: true });
+
+  // Halo lumineux qui suit la souris sur les cartes de l'écran d'accueil
+  let spotFrame = 0;
+  document.addEventListener('pointermove', (e) => {
+    if (!on || e.pointerType !== 'mouse' || spotFrame || !e.target.closest) return;
+    const card = e.target.closest('.welcome-card');
+    if (!card) return;
+    spotFrame = requestAnimationFrame(() => {
+      spotFrame = 0;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  }, { passive: true });
 })();
 
 // === SPLASH SCREEN v3 PREMIUM ===
