@@ -3531,11 +3531,11 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
         <div class="form-group">
           <label class="form-label">Prompt système (personnalité / instructions)</label>
           <div class="preset-btns">
-            <button class="preset-btn" data-prompt="">Défaut</button>
-            <button class="preset-btn" data-prompt="Tu es un assistant utile et concis. Réponds toujours dans la langue de l'utilisateur.">Concise</button>
-            <button class="preset-btn" data-prompt="Tu es un développeur senior. Réponds dans la langue de l'utilisateur avec du code propre et des commentaires pertinents.">Développeur</button>
-            <button class="preset-btn" data-prompt="Tu es un expert qui explique les concepts complexes de façon claire et pédagogique, avec des exemples concrets. Réponds dans la langue de l'utilisateur.">Pédagogue</button>
-            <button class="preset-btn" data-prompt="Tu es un assistant créatif. Réponds de manière originale et imaginative, dans la langue de l'utilisateur.">Créatif</button>
+            <button class="preset-btn" data-key="default">Défaut</button>
+            <button class="preset-btn" data-key="concise">Concise</button>
+            <button class="preset-btn" data-key="developer">Développeur</button>
+            <button class="preset-btn" data-key="teacher">Pédagogue</button>
+            <button class="preset-btn" data-key="creative">Créatif</button>
           </div>
           <textarea class="form-textarea" id="systemPromptInput" placeholder="Laissez vide pour ne rien envoyer…"></textarea>
           <p class="form-hint">Ce prompt est ajouté au début de chaque conversation (invisible dans le chat).</p>
@@ -7563,13 +7563,58 @@ function initSettingsControls() {
   $('systemPromptInput').value = systemPrompt;
   $('systemPromptInput').oninput = (e) => { systemPrompt = e.target.value; localStorage.setItem('deepchat_system_prompt', systemPrompt); };
 
-  document.querySelectorAll('.preset-btn').forEach(btn => {
-    btn.onclick = () => {
-      $('systemPromptInput').value = btn.dataset.prompt;
-      systemPrompt = btn.dataset.prompt;
-      localStorage.setItem('deepchat_system_prompt', systemPrompt);
-    };
-  });
+  // Mettre à jour les textes des boutons de presets selon la langue courante
+  const updatePresetButtons = () => {
+      const t = translations[currentLang] || translations.fr;
+      const presetMap = {
+          '': t.presetDefault,
+          'concise': t.presetConcise,
+          'developer': t.presetDeveloper,
+          'teacher': t.presetTeacher,
+          'creative': t.presetCreative
+      };
+      
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+          // Récupérer la clé du preset (ex: "concise") à partir de l'attribut data-prompt ou via un attribut custom
+          // Ici, on suppose que data-prompt contient le texte actuel, mais il vaut mieux utiliser une clé identifiante.
+          // Pour être robuste, on va re-mapper en fonction de l'index ou ajouter un data-key dans le HTML si possible.
+          // Cependant, comme le HTML est statique, on va utiliser une heuristique : on vérifie si le dataset.prompt correspond à un texte connu ou on utilise l'index.
+          
+          // Méthode plus propre : On va modifier le HTML des boutons pour avoir data-key="concise" etc.
+          // MAIS comme tu me demandes juste les parties à remplacer du JS/CSS/HTML actuelles :
+          // Si tu n'as pas modifié le HTML pour ajouter data-key, on va devoir gérer via l'index ou le contenu actuel.
+          
+          // ATTENTION : Le HTML actuel utilise data-prompt="Le texte français". 
+          // Pour que la traduction marche sans toucher le HTML, on doit stocker la CLÉ dans un attribut data-key.
+          // Je vais donc te donner les instructions pour modifier le HTML aussi (Partie 3 ci-dessous).
+          
+          const key = btn.getAttribute('data-key') || 'default';
+          const label = presetMap[key] || t.presetDefault;
+          btn.textContent = label;
+          
+          // Mettre à jour le prompt si le bouton est cliqué
+          btn.onclick = () => {
+              const promptText = (t.presetTexts && t.presetTexts[key]) || '';
+              $('systemPromptInput').value = promptText;
+              systemPrompt = promptText;
+              localStorage.setItem('deepchat_system_prompt', systemPrompt);
+          };
+      });
+  };
+
+  // Appeler la mise à jour initiale
+  updatePresetButtons();
+  
+  // Il faut aussi s'assurer que quand la langue change, ces boutons se mettent à jour.
+  // On peut ajouter cet appel dans applyLanguage ou applyStaticLanguage, mais pour simplifier :
+  // On va ajouter un observer ou un appel direct si possible. 
+  // Dans la fonction applyLanguage (Partie 32), on appelle déjà des mises à jour. 
+  // Je te conseille d'ajouter `updatePresetButtons();` dans `applyLanguage` si tu y as accès, 
+  // ou simplement de re-appeler `initSettingsControls` si la modale est ouverte, 
+  // ou de stocker la référence.
+  
+  // Le plus simple : Stocker la fonction pour qu'elle soit appelable depuis applyLanguage
+  window.__updatePresetButtons = updatePresetButtons;
 
   const tempRange = $('tempRange');
   tempRange.value = currentTemperature;
@@ -8928,10 +8973,17 @@ const translations = {
   sysPromptPlaceholder: "Leer lassen, um nichts zu senden...",
   developedBy: "Entwickelt von",
   presetDefault: "Standard",
-  presetConcise: "Prägnant",
+  presetConcise: "Kurz",
   presetDeveloper: "Entwickler",
   presetTeacher: "Pädagoge",
   presetCreative: "Kreativ",
+  presetTexts: {
+    default: "",
+    concise: "Du bist ein nützlicher und knapper Assistent. Antworte immer in der Sprache des Nutzers.",
+    developer: "Du bist ein Senior-Entwickler. Antworte in der Sprache des Nutzers mit sauberem Code und relevanten Kommentaren.",
+    teacher: "Du bist ein Experte, der komplexe Konzepte klar und lehrreich erklärt, mit konkreten Beispielen. Antworte in der Sprache des Nutzers.",
+    creative: "Du bist ein kreativer Assistent. Antworte originell und einfallsreich in der Sprache des Nutzers."
+  },
   dataExportDesc: "Lädt alle deine Unterhaltungen im JSON-Format herunter (Backup).",
   dataImportDesc: "Stellt Unterhaltungen aus einer JSON-Datei wieder her.",
   compactModeHint: "Reduziert den Abstand, um mehr Nachrichten anzuzeigen",
@@ -9184,6 +9236,13 @@ es: {
   presetDeveloper: "Desarrollador",
   presetTeacher: "Pedagogo",
   presetCreative: "Creativo",
+  presetTexts: {
+    default: "",
+    concise: "Eres un asistente útil y conciso. Responde siempre en el idioma del usuario.",
+    developer: "Eres un desarrollador senior. Responde en el idioma del usuario con código limpio y comentarios pertinentes.",
+    teacher: "Eres un experto que explica conceptos complejos de manera clara y educativa, con ejemplos concretos. Responde en el idioma del usuario.",
+    creative: "Eres un asistente creativo. Responde de manera original e imaginativa en el idioma del usuario."
+  },
   dataExportDesc: "Descarga todas tus conversaciones en formato JSON (copia de seguridad).",
   dataImportDesc: "Restaura conversaciones desde un archivo JSON.",
   compactModeHint: "Reduce los espacios para mostrar más mensajes",
@@ -9433,11 +9492,18 @@ es: {
     sysPromptPlaceholder: "Laissez vide pour ne rien envoyer…",
     developedBy: "Développé par",
     presetDefault: "Défaut",
-    presetConcise: "Concis",
-    presetDeveloper: "Développeur",
-    presetTeacher: "Pédagogue",
-    presetCreative: "Créatif",
-    dataExportDesc: "Télécharge toutes vos conversations au format JSON (sauvegarde).",
+  presetConcise: "Concis",
+  presetDeveloper: "Développeur",
+  presetTeacher: "Pédagogue",
+  presetCreative: "Créatif",
+  presetTexts: {
+    default: "",
+    concise: "Tu es un assistant utile et concis. Réponds toujours dans la langue de l'utilisateur.",
+    developer: "Tu es un développeur senior. Réponds dans la langue de l'utilisateur avec du code propre et des commentaires pertinents.",
+    teacher: "Tu es un expert qui explique les concepts complexes de façon claire et pédagogique, avec des exemples concrets. Réponds dans la langue de l'utilisateur.",
+    creative: "Tu es un assistant créatif. Réponds de manière originale et imaginative, dans la langue de l'utilisateur."
+  },
+  dataExportDesc: "Télécharge toutes vos conversations au format JSON (sauvegarde).",
     dataImportDesc: "Restaure des conversations depuis un fichier JSON.",
     compactModeHint: "Réduit les espacements pour afficher plus de messages",
     dataClearDesc: "Supprime définitivement toutes vos conversations.",
@@ -9686,11 +9752,18 @@ es: {
     sysPromptPlaceholder: "Leave empty to send nothing...",
     developedBy: "Developed by",
     presetDefault: "Default",
-    presetConcise: "Concise",
-    presetDeveloper: "Developer",
-    presetTeacher: "Teacher",
-    presetCreative: "Creative",
-    dataExportDesc: "Downloads all your conversations in JSON format (backup).",
+  presetConcise: "Concise",
+  presetDeveloper: "Developer",
+  presetTeacher: "Teacher",
+  presetCreative: "Creative",
+  presetTexts: {
+    default: "",
+    concise: "You are a helpful and concise assistant. Always respond in the user's language.",
+    developer: "You are a senior developer. Respond in the user's language with clean code and relevant comments.",
+    teacher: "You are an expert who explains complex concepts clearly and educationally, with concrete examples. Respond in the user's language.",
+    creative: "You are a creative assistant. Respond in an original and imaginative way, in the user's language."
+  },
+  dataExportDesc: "Downloads all your conversations in JSON format (backup).",
     dataImportDesc: "Restores conversations from a JSON file.",
     compactModeHint: "Reduces spacing to show more messages",
     dataClearDesc: "Permanently deletes all your conversations.",
@@ -9943,7 +10016,14 @@ es: {
     presetDeveloper: "Sviluppatore",
     presetTeacher: "Pedagogo",
     presetCreative: "Creativo",
-    dataExportDesc: "Scarica tutte le tue conversazioni in formato JSON (backup).",
+    presetTexts: {
+    default: "",
+    concise: "Sei un assistente utile e conciso. Rispondi sempre nella lingua dell'utente.",
+    developer: "Sei uno sviluppatore senior. Rispondi nella lingua dell'utente con codice pulito e commenti pertinenti.",
+    teacher: "Sei un esperto che spiega i concetti complessi in modo chiaro e didattico, con esempi concreti. Rispondi nella lingua dell'utente.",
+    creative: "Sei un assistente creativo. Rispondi in modo originale e fantasioso, nella lingua dell'utente."
+  },
+  dataExportDesc: "Scarica tutte le tue conversazioni in formato JSON (backup).",
     dataImportDesc: "Ripristina le conversazioni da un file JSON.",
     compactModeHint: "Riduce la spaziatura per mostrare più messaggi",
     dataClearDesc: "Elimina definitivamente tutte le tue conversazioni.",
@@ -10196,7 +10276,14 @@ es: {
     presetDeveloper: "Geliştirici",
     presetTeacher: "Eğitmen",
     presetCreative: "Yaratıcı",
-    selectModelsTitle: "Modelleri seçin",
+    presetTexts: {
+    default: "",
+    concise: "Sen faydalı ve kısa bir asistansın. Her zaman kullanıcının dilinde yanıt ver.",
+    developer: "Sen bir kıdemli geliştiricisin. Kullanıcının dilinde temiz kod ve ilgili yorumlarla yanıt ver.",
+    teacher: "Sen karmaşık kavramları somut örneklerle açık ve öğretici bir şekilde açıklayan bir uzmansın. Kullanıcının dilinde yanıt ver.",
+    creative: "Sen yaratıcı bir asistansın. Kullanıcının dilinde özgün ve hayal gücü dolu bir şekilde yanıt ver."
+  },
+  selectModelsTitle: "Modelleri seçin",
     selectAllModels: "Tümünü seç",
     unselectAllModels: "Tümünü kaldır",
     defaultModels: "Varsayılan",
@@ -10547,6 +10634,10 @@ if (dataTab) {
   }
     // Mettre à jour la description du modèle lors du changement de langue
   updateModelDescription();
+  // Mettre à jour les boutons de presets si la fonction existe
+  if (typeof window.__updatePresetButtons === 'function') {
+      window.__updatePresetButtons();
+  }
 }
 
 // Écouter le changement du select
@@ -10590,6 +10681,10 @@ function applyStaticLanguage(lang) {
   $('imageBtn').title = t.tooltipImageMode;
   $('newChatBtn2').title = t.tooltipNewChatShortcut;
   $('galleryBtn').title = t.tooltipGallery;
+  // Mettre à jour les boutons de presets pour la langue statique initiale
+  if (typeof window.__updatePresetButtons === 'function') {
+      window.__updatePresetButtons();
+  }
 }
 
 (function init() {
