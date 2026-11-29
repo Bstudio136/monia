@@ -726,6 +726,19 @@ body.sidebar-collapsed .footer-btn { width: 44px; height: 44px; padding: 0; just
 @keyframes actSpin { to { transform: rotate(360deg); } }
 @keyframes actIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
 @keyframes actPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, .45); } 50% { box-shadow: 0 0 0 4px rgba(251, 191, 36, 0); } }
+/* Mode compact sur mobile : une seule ligne, dépliable d'un tap */
+@media (max-width: 768px) {
+  .act-block { margin-bottom: 8px; font-size: 12px; }
+  .act-head { padding: 7px 10px; gap: 7px; min-height: 34px; }
+  .act-block.running .act-head { cursor: pointer; }
+  .act-block.running .act-head:hover { background: transparent; }
+  .act-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .act-time { margin-left: 0; flex-shrink: 0; }
+  .act-chev { display: block; }
+  .act-block.running:not(.open) .act-steps { display: none; }
+  .act-steps { padding: 0 10px 8px 10px; gap: 7px; }
+  .act-block.running .act-title .reasoning-dots { display: inline-flex; }
+}
 @media (prefers-reduced-motion: reduce) { .act-spin, .act-steps li, .act-steps li.active .act-ic { animation: none; } }
 
 /* ============ CODE BLOCK ============ */
@@ -5289,7 +5302,8 @@ function createActivityBlock(bubble, beforeEl, getText, conv) {
   const titleEl = block.querySelector('.act-title');
   const timeEl = block.querySelector('.act-time');
   const list = block.querySelector('.act-steps');
-  head.onclick = () => { if (!block.classList.contains('running')) block.classList.toggle('open'); };
+  const isCompact = () => window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+  head.onclick = () => { if (!block.classList.contains('running') || isCompact()) block.classList.toggle('open'); };
 
   const steps = [];
   let cur = null, seenQ = 0, timer = null, ended = false;
