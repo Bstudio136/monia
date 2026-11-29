@@ -3274,7 +3274,7 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
       <div class="brand-icon"><svg class="app-logo" viewBox="0 0 512 512" aria-label="DeepChat" role="img"><use href="#mlogo" width="512" height="512"/></svg></div>
       <span class="brand-text">Deepchat</span>
     </div>
-    <button class="icon-btn" id="collapseBtn" title="Basculer la barre latérale (Ctrl+B)">
+    <button class="icon-btn" id="collapseBtn" title="Basculer la barre latérale (Ctrl+B)" data-i18n-title="tipCollapse">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
         <line x1="9" y1="3" x2="9" y2="21"/>
@@ -3364,7 +3364,7 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
     <div class="chat-messages" id="chatMessages">
       <div class="messages-inner" id="messagesInner"></div>
     </div>
-    <button class="scroll-bottom-btn" id="scrollBottomBtn" title="Défiler en bas">
+    <button class="scroll-bottom-btn" id="scrollBottomBtn" title="Défiler en bas" data-i18n-title="tipScrollBottom">
       <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>
       </svg>
@@ -3380,7 +3380,7 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
           <polyline points="17 8 12 3 7 8"/>
           <line x1="12" y1="3" x2="12" y2="15"/>
         </svg>
-        <span>Déposez vos fichiers ici</span>
+        <span data-i18n="dropFilesHere">Déposez vos fichiers ici</span>
       </div>
     </div>
 
@@ -3443,7 +3443,7 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
       </button>
       <input type="file" id="fileInput" style="display:none;" multiple accept="image/*,.txt,.md,.py,.js,.html,.css,.json,.cpp,.java,.cs,.go,.rs,.php,.sh,.yml,.yaml,.xml">
       <textarea id="messageInput" placeholder="Écrivez votre message…" rows="1"></textarea>
-      <button class="send-btn" id="sendBtn" title="Envoyer">
+      <button class="send-btn" id="sendBtn" title="Envoyer" data-i18n-title="tipSend">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>
         </svg>
@@ -3463,7 +3463,7 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
   <div class="lb-actions">
     <button class="lb-action-btn" id="lbDownloadBtn" title="Télécharger l'image">⬇ Télécharger</button>
   </div>
-  <img id="lightboxImg" src="" alt="Image générée">
+  <img id="lightboxImg" src="" alt="Image générée" data-i18n-alt="imgGenerated">
 </div>
 
 <div class="modal-overlay" id="settingsModal">
@@ -3586,14 +3586,14 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
         <div class="form-group">
           <label class="form-label">Couleur d'accent</label>
           <div class="color-swatches" id="colorSwatches">
-            <div class="color-swatch" data-color="default" style="background: linear-gradient(135deg, #fbbf24, #d97706);" title="Par défaut (or)"></div>
-            <div class="color-swatch" data-color="#3b82f6" style="background: #3b82f6;" title="Bleu"></div>
-            <div class="color-swatch" data-color="#8b5cf6" style="background: #8b5cf6;" title="Violet"></div>
-            <div class="color-swatch" data-color="#ec4899" style="background: #ec4899;" title="Rose"></div>
-            <div class="color-swatch" data-color="#ef4444" style="background: #ef4444;" title="Rouge"></div>
-            <div class="color-swatch" data-color="#10b981" style="background: #10b981;" title="Émeraude"></div>
-            <div class="color-swatch" data-color="#06b6d4" style="background: #06b6d4;" title="Cyan"></div>
-            <div class="color-swatch" data-color="#f97316" style="background: #f97316;" title="Orange"></div>
+            <div class="color-swatch" data-color="default" style="background: linear-gradient(135deg, #fbbf24, #d97706);" title="Par défaut (or)" data-i18n-title="colorDefault"></div>
+            <div class="color-swatch" data-color="#3b82f6" style="background: #3b82f6;" title="Bleu" data-i18n-title="colorBlue"></div>
+            <div class="color-swatch" data-color="#8b5cf6" style="background: #8b5cf6;" title="Violet" data-i18n-title="colorViolet"></div>
+            <div class="color-swatch" data-color="#ec4899" style="background: #ec4899;" title="Rose" data-i18n-title="colorPink"></div>
+            <div class="color-swatch" data-color="#ef4444" style="background: #ef4444;" title="Rouge" data-i18n-title="colorRed"></div>
+            <div class="color-swatch" data-color="#10b981" style="background: #10b981;" title="Émeraude" data-i18n-title="colorEmerald"></div>
+            <div class="color-swatch" data-color="#06b6d4" style="background: #06b6d4;" title="Cyan" data-i18n-title="colorCyan"></div>
+            <div class="color-swatch" data-color="#f97316" style="background: #f97316;" title="Orange" data-i18n-title="colorOrange"></div>
           </div>
           <div style="display:flex;gap:8px;align-items:center;margin-top:10px;">
             <input type="color" id="customColorInput" value="#fbbf24" style="width:44px;height:36px;border:1px solid var(--border);border-radius:8px;background:var(--bg-input);cursor:pointer;padding:3px;">
@@ -3622,7 +3622,7 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
           </div>
         </div>
         <div class="form-group">
-          <label class="form-label" id="animFormLabel">Animations</label>
+          <label class="form-label" id="animFormLabel" data-i18n="appAnimations">Animations</label>
           <div class="toggle-row">
             <div class="toggle-label" id="animToggleLabel">Activer<small>Effets visuels sur les boutons, les messages et les fenêtres</small></div>
             <div class="toggle-switch" id="animToggle"></div>
@@ -3684,10 +3684,10 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
           <li><span>Nouvelle conversation</span><kbd>Ctrl</kbd> <kbd>K</kbd></li>
           <li><span>Ouvrir les paramètres</span><kbd>Ctrl</kbd> <kbd>,</kbd></li>
           <li><span>Exporter les conversations</span><kbd>Ctrl</kbd> <kbd>E</kbd></li>
-          <li><span>Envoyer le message</span><kbd>Entrée</kbd></li>
-          <li><span>Nouvelle ligne</span><kbd>Shift</kbd> + <kbd>Entrée</kbd></li>
-          <li><span>Mode image</span><kbd>🎨</kbd> bouton ou <kbd>/image</kbd></li>
-          <li><span>Fermer les modales</span><kbd>Échap</kbd></li>
+          <li><span>Envoyer le message</span><kbd data-k="enter">Entrée</kbd></li>
+          <li><span>Nouvelle ligne</span><kbd data-k="shift">Shift</kbd> + <kbd data-k="enter">Entrée</kbd></li>
+          <li><span>Mode image</span><kbd>🎨</kbd> <i data-sc-or style="font-style:normal">bouton ou</i> <kbd>/image</kbd></li>
+          <li><span>Fermer les modales</span><kbd data-k="esc">Échap</kbd></li>
         </ul>
       </div>
       <div class="tab-content" data-tab="about">
@@ -3762,7 +3762,7 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
   <div class="modal">
     <div class="modal-header">
       <h2 id="confirmTitle">Confirmation</h2>
-      <button class="icon-btn" id="closeConfirmBtn" aria-label="Fermer">
+      <button class="icon-btn" id="closeConfirmBtn" aria-label="Fermer" data-i18n-aria="closeLabel">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
         </svg>
@@ -3801,7 +3801,7 @@ const IMAGE_ONLY_NOTICES = {
 function getImageOnlyNotice() {
   return IMAGE_ONLY_NOTICES[(typeof currentLang !== 'undefined' && currentLang) || 'fr'] || IMAGE_ONLY_NOTICES.fr;
 }
-const IMAGE_KEYWORDS = ['dessine', 'dessin', 'génère une image', 'génére une image', 'montre-moi', "montre moi", 'image de', 'peins', 'peinture', 'photo de', 'illustration'];
+const IMAGE_KEYWORDS = ['dessine', 'dessin', 'génère une image', 'génére une image', 'montre-moi', "montre moi", 'image de', 'peins', 'peinture', 'photo de', 'illustration', 'draw me', 'generate an image', 'generate a picture', 'create an image', 'zeichne', 'generiere ein bild', 'erstelle ein bild', 'dibuja', 'genera una imagen', 'crea una imagen', 'disegna', "genera un'immagine", "crea un'immagine", 'bana çiz', 'resim çiz', 'görsel oluştur', 'resim oluştur'];
 const IMAGE_SLASH_REGEX = /^\/(image|img|dessine|generate-image)\s+/i;
 let forceImageMode = false;
 let imageRatio = localStorage.getItem('deepchat_image_ratio') || '1:1';
@@ -4221,7 +4221,7 @@ function ensurePuter() {
     sc.src = 'https://js.puter.com/v2/';
     sc.async = true;
     sc.onload = () => resolve();
-    sc.onerror = () => { _puterPromise = null; sc.remove(); reject(new Error('Impossible de charger Puter (réseau ?)')); };
+    sc.onerror = () => { _puterPromise = null; sc.remove(); reject(new Error(i18n('errPuterLoad'))); };
     document.head.appendChild(sc);
   });
   return _puterPromise;
@@ -4346,9 +4346,9 @@ function updateTokenCounter() {
   if (limit === null || limit === undefined) {
     if (convTokens > 0) {
       contextBarWrap.style.display = 'none';
-      contextInfo.textContent = `~${formatTokens(convTokens)} tokens · limite inconnue`;
+      contextInfo.textContent = `~${formatTokens(convTokens)} tokens · ${i18n('ctxUnknownLimit')}`;
       contextInfo.style.opacity = '0.6';
-      contextInfo.title = 'Aucune limite connue pour ce modèle.';
+      contextInfo.title = i18n('ctxNoKnownLimit');
     } else {
       contextBarWrap.style.display = 'none';
       contextInfo.textContent = '';
@@ -4357,7 +4357,7 @@ function updateTokenCounter() {
   }
 
   contextInfo.style.opacity = '1';
-  contextInfo.title = `Limite : ${limit.toLocaleString()} tokens`;
+  contextInfo.title = i18n('ctxLimit', { l: limit.toLocaleString() });
   const pct = Math.min(100, Math.round((convTokens / limit) * 100));
 
   if (convTokens > 0) {
@@ -4380,7 +4380,7 @@ function downloadImage(url, filename) {
       a.href = url;
       a.download = filename || `deepchat-${Date.now()}.png`;
       a.click();
-      showToast('Image téléchargée', 'success');
+      showToast(i18n('toastImgDownloaded'), 'success');
     } else {
       fetch(url).then(r => r.blob()).then(blob => {
         const objUrl = URL.createObjectURL(blob);
@@ -4389,13 +4389,13 @@ function downloadImage(url, filename) {
         a.download = filename || `deepchat-${Date.now()}.png`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(objUrl), 1000);
-        showToast('Image téléchargée', 'success');
+        showToast(i18n('toastImgDownloaded'), 'success');
       }).catch(() => {
         window.open(url, '_blank');
       });
     }
   } catch(e) {
-    showToast('Téléchargement impossible', 'error');
+    showToast(i18n('toastDownloadFailed'), 'error');
   }
 }
 
@@ -4407,7 +4407,7 @@ function buildImageActions(opts) {
   const dlBtn = document.createElement('button');
   dlBtn.className = 'img-action-btn';
   dlBtn.innerHTML = '⬇';
-  dlBtn.title = 'Télécharger';
+  dlBtn.title = i18n('tipDownload');
   dlBtn.onclick = (e) => {
     e.stopPropagation();
     downloadImage(opts.imageUrl, `deepchat-${Date.now()}.png`);
@@ -4418,7 +4418,7 @@ function buildImageActions(opts) {
     const regenBtn = document.createElement('button');
     regenBtn.className = 'img-action-btn';
     regenBtn.innerHTML = '🔄';
-    regenBtn.title = 'Nouvelle version';
+    regenBtn.title = i18n('tipNewVersion');
     regenBtn.onclick = (e) => {
       e.stopPropagation();
       regenerateImageFromMsg(opts.messageIndex);
@@ -4497,14 +4497,14 @@ function openGallery() {
       item.className = 'gallery-item';
       const el = document.createElement('img');
       el.src = img.url;
-      el.alt = img.prompt || 'Image générée';
+      el.alt = img.prompt || i18n('imgGenerated');
       el.loading = 'lazy';
       item.appendChild(el);
       const actions = document.createElement('div');
       actions.className = 'g-actions';
       const dlBtn = document.createElement('button');
       dlBtn.textContent = '⬇';
-      dlBtn.title = 'Télécharger';
+      dlBtn.title = i18n('tipDownload');
       dlBtn.onclick = (e) => {
         e.stopPropagation();
         downloadImage(img.url, `deepchat-${img.index}.png`);
@@ -5243,6 +5243,7 @@ const WEB_I18N = {
   en: { sources: 'Sources', queries: 'Searches', on: 'Web search on', off: 'Web search off', always: 'This model searches the web automatically', title: 'Web search', fallback: 'Web search unavailable for this model: answered without search.' },
   de: { sources: 'Quellen', queries: 'Suchen', on: 'Websuche aktiviert', off: 'Websuche deaktiviert', always: 'Dieses Modell sucht automatisch im Web', title: 'Websuche', fallback: 'Websuche für dieses Modell nicht verfügbar: Antwort ohne Suche.' },
   es: { sources: 'Fuentes', queries: 'Búsquedas', on: 'Búsqueda web activada', off: 'Búsqueda web desactivada', always: 'Este modelo busca en la web automáticamente', title: 'Búsqueda web', fallback: 'Búsqueda web no disponible para este modelo: respuesta sin búsqueda.' },
+  it: { sources: 'Fonti', queries: 'Ricerche', on: 'Ricerca web attiva', off: 'Ricerca web disattivata', always: 'Questo modello cerca automaticamente sul web', title: 'Ricerca web', fallback: 'Ricerca web non disponibile per questo modello: risposta senza ricerca.' },
   tr: { sources: 'Kaynaklar', queries: 'Aramalar', on: 'Web araması açık', off: 'Web araması kapalı', always: 'Bu model web\'de otomatik arama yapar', title: 'Web araması', fallback: 'Bu model için web araması kullanılamıyor: aramasız yanıt verildi.' }
 };
 function webT(k) { return (WEB_I18N[currentLang] || WEB_I18N.fr)[k]; }
@@ -5412,12 +5413,12 @@ function updateModelDescription() {
     let fallback = null;
     
     const fallbacks = {
-      vision: { fr: 'Modèle multimodal (vision + texte).', en: 'Multimodal model (vision + text).' },
-      reasoning: { fr: 'Modèle orienté raisonnement.', en: 'Reasoning-focused model.' },
-      code: { fr: 'Modèle spécialisé dans le code.', en: 'Code-specialized model.' },
-      image: { fr: 'Modèle de génération d\'images.', en: 'Image generation model.' },
-      video: { fr: 'Modèle de génération de vidéos.', en: 'Video generation model.' },
-      large: { fr: 'Modèle à grand contexte.', en: 'Large-context model.' }
+      vision: { fr: 'Modèle multimodal (vision + texte).', en: 'Multimodal model (vision + text).', de: "Multimodales Modell (Bild + Text).", es: "Modelo multimodal (visión + texto).", it: "Modello multimodale (visione + testo).", tr: "Çok modlu model (görü + metin)." },
+      reasoning: { fr: 'Modèle orienté raisonnement.', en: 'Reasoning-focused model.', de: "Auf logisches Denken ausgerichtetes Modell.", es: "Modelo orientado al razonamiento.", it: "Modello orientato al ragionamento.", tr: "Akıl yürütmeye odaklı model." },
+      code: { fr: 'Modèle spécialisé dans le code.', en: 'Code-specialized model.', de: "Auf Code spezialisiertes Modell.", es: "Modelo especializado en código.", it: "Modello specializzato nel codice.", tr: "Kod odaklı özel model." },
+      image: { fr: 'Modèle de génération d\'images.', en: 'Image generation model.', de: "Modell zur Bilderzeugung.", es: "Modelo de generación de imágenes.", it: "Modello di generazione di immagini.", tr: "Görsel üretim modeli." },
+      video: { fr: 'Modèle de génération de vidéos.', en: 'Video generation model.', de: "Modell zur Videoerzeugung.", es: "Modelo de generación de vídeos.", it: "Modello di generazione di video.", tr: "Video üretim modeli." },
+      large: { fr: 'Modèle à grand contexte.', en: 'Large-context model.', de: "Modell mit großem Kontext.", es: "Modelo de contexto amplio.", it: "Modello a contesto ampio.", tr: "Geniş bağlamlı model." }
     };
     
     // Simplification du fallback pour l'exemple, tu peux garder ton code complet si besoin
@@ -5689,8 +5690,7 @@ async function doSaveConversations() {
         const totalMB = (JSON.stringify(serialized).length / 1024 / 1024).toFixed(2);
         const count = Object.keys(serialized).length;
         showToast(
-          `⚠️ Stockage saturé (${totalMB} Mo, ${count} conversations).\n` +
-          `💡 Activez le "Stockage étendu" dans les paramètres ou exportez vos données.`,
+          i18n('toastStorageFull', { mb: totalMB, c: count }),
           'error', 10000
         );
       } else {
@@ -5699,7 +5699,7 @@ async function doSaveConversations() {
     }
   } catch (e) {
     console.error('[DeepChat] saveConversations:', e);
-    showToast('❌ Erreur de sauvegarde : ' + e.message, 'error');
+    showToast(i18n('toastSaveError', { m: e.message }), 'error');
   }
 }
 
@@ -5836,7 +5836,7 @@ function renderConversations() {
     // Traduit le titre si c'est le titre par défaut
     const defaultTitles = ['Nouvelle conversation', 'New chat', 'Nuova chat', 'Nueva conversación', 'Neuer Chat', 'Yeni sohbet'];
     title.textContent = defaultTitles.includes(c.title) ? t.newChatTitle : c.title;
-    title.title = "Double-cliquez pour renommer";
+    title.title = i18n('tipRenameDbl');
     const startEdit = () => {
       const input = document.createElement('input');
       input.type = 'text';
@@ -6050,9 +6050,9 @@ function renderWelcome() {
     <h1>${t.welcomeTitle}</h1>
     <p>${t.welcomeText}</p>
     <div class="welcome-grid">
-      <button class="welcome-card" data-prompt="/image un chat astronaute sur la lune"><strong>${t.card1T}</strong>${t.card1D}</button>
-      <button class="welcome-card" data-prompt="Explique-moi les principes SOLID avec des exemples concrets en JavaScript."><strong>${t.card2T}</strong>${t.card2D}</button>
-      <button class="welcome-card" data-prompt="Compare les avantages et inconvénients de React, Vue et Svelte en 2026."><strong>${t.card4T}</strong>${t.card4D}</button>
+      <button class="welcome-card" data-prompt="${t.welcomePrompt1}"><strong>${t.card1T}</strong>${t.card1D}</button>
+      <button class="welcome-card" data-prompt="${t.welcomePrompt2}"><strong>${t.card2T}</strong>${t.card2D}</button>
+      <button class="welcome-card" data-prompt="${t.welcomePrompt3}"><strong>${t.card4T}</strong>${t.card4D}</button>
     </div>`;
   messagesInner.appendChild(div);
   div.querySelectorAll('.welcome-card').forEach(b => {
@@ -6063,7 +6063,7 @@ function renderWelcome() {
 async function generateImage(prompt, ratio, size, signal) {
     const apiKey = apiKeys['agnes'];
     if (!apiKey) {
-        throw new Error("Veuillez configurer votre clé API Agnes dans les paramètres pour générer des images.");
+        throw i18nError('errAgnesKeyImage', null, 'NO_KEY');
     }
     const cleanPrompt = prompt
         .replace(IMAGE_SLASH_REGEX, '')
@@ -6087,17 +6087,17 @@ async function generateImage(prompt, ratio, size, signal) {
     });
     if (!res.ok) {
         const errorText = await res.text();
-        throw new Error(`Erreur API Image: ${res.status} - ${errorText.substring(0, 100)}`);
+        throw new Error(i18n('errImageApi', { s: res.status, d: errorText.substring(0, 100) }));
     }
     const data = await res.json();
     const imageData = Array.isArray(data?.data) ? data.data[0] : null;
     if (!imageData) {
-      throw new Error("Aucune image retournée par l'API.");
+      throw new Error(i18n('errNoImage'));
     }
     let imageUrl;
     if (imageData.b64_json) imageUrl = `data:image/png;base64,${imageData.b64_json}`;
     else if (imageData.url) imageUrl = imageData.url;
-    else throw new Error("Format de réponse inconnu de l'API d'image");
+    else throw new Error(i18n('errImageFormat'));
     return { url: imageUrl, prompt: cleanPrompt, ratio: finalRatio, size: finalSize };
 }
 
@@ -6121,7 +6121,7 @@ function addMessage(role, content, opts={}) {
         imgContainer.className = 'generated-image-container';
         const img = document.createElement('img');
         img.src = imageUrl;
-        img.alt = "Image générée";
+        img.alt = i18n('imgGenerated');
         img.dataset.generated = "true";
         const spinner = document.createElement('div');
         spinner.className = 'image-loading-spinner';
@@ -6157,8 +6157,8 @@ function addMessage(role, content, opts={}) {
           rb.innerHTML = `
             <div class="reasoning-header">
               ${BRAIN_ICON}
-              <span class="reasoning-label">Réflexion</span>
-              <span class="reasoning-status">terminée${opts.reasoningDuration ? ' · ' + formatDuration(opts.reasoningDuration) : ''}</span>
+              <span class="reasoning-label">${i18n('reasoningLabel')}</span>
+              <span class="reasoning-status">${i18n('reasoningDone')}${opts.reasoningDuration ? ' · ' + formatDuration(opts.reasoningDuration) : ''}</span>
               ${CHEVRON_ICON}
             </div>
             <div class="reasoning-content"></div>
@@ -6178,7 +6178,7 @@ function addMessage(role, content, opts={}) {
       opts.images.forEach(img => {
         const imgEl = document.createElement('img');
         imgEl.src = img.dataUrl;
-        imgEl.alt = img.name || 'Image jointe';
+        imgEl.alt = img.name || i18n('titleImage');
         imgEl.onclick = (e) => {
           e.stopPropagation();
           lightboxImg.src = img.dataUrl;
@@ -6240,7 +6240,7 @@ function addMessage(role, content, opts={}) {
     const editBtn = document.createElement('button');
     editBtn.className = 'action-btn edit-btn';
     editBtn.dataset.action = 'edit';
-    editBtn.title = 'Modifier et renvoyer';
+    editBtn.title = i18n('tipEditResend');
     editBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="13" height="13"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L14 13l-4 1 1-4 7.5-7.5z"></path></svg> ${(translations[currentLang] || translations.fr).edit}`;
     editBtn.onclick = () => startEditingMessage(opts.messageIndex, content);
     actions.appendChild(editBtn);
@@ -6287,7 +6287,7 @@ function stopTTS() {
 
 function toggleSpeak(text, btn) {
   if (!window.speechSynthesis) {
-    showToast("La synthèse vocale n'est pas supportée par ce navigateur.", 'error');
+    showToast(i18n('errTtsUnsupported'), 'error');
     return;
   }
   if (btn.classList.contains('speaking')) { stopTTS(); return; }
@@ -6319,7 +6319,7 @@ function addMessageActions(body, isLast) {
   copyBtn.className = 'action-btn';
   copyBtn.dataset.action = 'copy';
   copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> ' + (translations[currentLang] || translations.fr).copy;
-  copyBtn.onclick = () => navigator.clipboard.writeText(bubble.innerText).then(() => showToast('Copié !', 'success'));
+  copyBtn.onclick = () => navigator.clipboard.writeText(bubble.innerText).then(() => showToast(i18n('toastCopied'), 'success'));
   actions.appendChild(copyBtn);
   // Bouton Lire (synthèse vocale)
   if (ttsEnabled && window.speechSynthesis) {
@@ -6465,7 +6465,7 @@ async function streamChatWithPuter(history, callbacks) {
         return { content: fullText, reasoning: '' };
     } catch (err) {
         console.error("Erreur Puter:", err);
-        throw new Error(`Erreur avec Puter : ${err.message}`);
+        throw new Error(i18n('errPuterFail', { m: err.message }));
     }
 }
 
@@ -6484,9 +6484,9 @@ async function streamChat(history, callbacks, signal, opts = {}) {
 
   // Autoriser l'absence de clé pour Puter
   if (!apiKey && !provider.noKey) {
-      throw new Error(`Clé API manquante pour ${provider.label}. Ouvrez les paramètres.`);
+      throw i18nError('errKeyMissing', { p: provider.label }, 'NO_KEY');
   }
-  if (!model) throw new Error('Veuillez sélectionner un modèle.');
+  if (!model) throw new Error(i18n('errSelectModel'));
   const apiMessages = buildApiMessages(history);
   lastWebSources = [];
   lastWebQueries = [];
@@ -6598,7 +6598,7 @@ async function streamChat(history, callbacks, signal, opts = {}) {
       return { content, reasoning };
     }, onDelta, onReasoning);
   }
-  throw new Error('Format non supporté');
+  throw new Error(i18n('errFormatUnsupported'));
 }
 
 async function fetchWithRetry(url, options, maxRetries = 3) {
@@ -6612,7 +6612,7 @@ async function fetchWithRetry(url, options, maxRetries = 3) {
     }
     return res;
   }
-  throw new Error("Le serveur est actuellement surchargé. Veuillez réessayer dans quelques minutes.");
+  throw i18nError('errOverloaded', null, 'OVERLOADED');
 }
 
 async function readSSE(res, extract, onDelta, onReasoning) {
@@ -6659,19 +6659,16 @@ function classifyError(msg, ctx = {}) {
     const m = msg.match(/input \((\d+) tokens\)/i);
     const actual = m ? parseInt(m[1]) : null;
     return {
-      title: 'Conversation trop longue pour ce modèle',
+      title: i18n('errCtxTitle'),
       detail:
-        `Le modèle "${ctx.model || getCurrentModel()}" ne peut pas traiter un historique aussi long.\n\n` +
+        i18n('errCtxDetail', { m: ctx.model || getCurrentModel() }) + '\n\n' +
         (actual && limit
-          ? `📊 Votre conversation : ~${formatTokens(actual)} tokens\n📏 Limite du modèle : ${formatTokens(limit)} tokens\n\n`
+          ? i18n('errCtxStats', { a: formatTokens(actual), l: formatTokens(limit) }) + '\n\n'
           : '') +
-        `💡 Solutions :\n` +
-        `• Démarrez une nouvelle conversation (Ctrl+K)\n` +
-        `• Supprimez des messages anciens de cette conversation\n` +
-        `• Changez pour un modèle avec un contexte plus grand (ex. Gemini : 1M tokens)`,
+        i18n('errCtxSolutions'),
       actions: [
-        { id: 'newchat', label: '🆕 Nouvelle conversation' },
-        { id: 'settings', label: '⚙️ Changer de modèle' }
+        { id: 'newchat', label: i18n('actNewChat') },
+        { id: 'settings', label: i18n('actChangeModel') }
       ]
     };
   }
@@ -6679,11 +6676,11 @@ function classifyError(msg, ctx = {}) {
   // Clé API
   if (lower.includes('401') || lower.includes('unauthorized')
       || lower.includes('invalid_api_key') || lower.includes('incorrect api key')
-      || lower.includes('clé api') || lower.includes('missing api key')) {
+      || lower.includes('clé api') || lower.includes('missing api key') || ctx.code === 'NO_KEY') {
     return {
-      title: 'Clé API invalide ou manquante',
-      detail: `La clé API de ${providerLabel} est invalide, expirée ou absente.\nAllez dans les paramètres pour la vérifier ou la renouveler.`,
-      actions: [{ id: 'settings', label: '⚙️ Ouvrir les paramètres' }]
+      title: i18n('errKeyTitle'),
+      detail: i18n('errKeyDetail', { p: providerLabel }),
+      actions: [{ id: 'settings', label: i18n('actOpenSettings') }]
     };
   }
 
@@ -6691,9 +6688,9 @@ function classifyError(msg, ctx = {}) {
   if (lower.includes('429') || lower.includes('rate_limit') || lower.includes('rate limit')
       || lower.includes('quota') || lower.includes('too many requests')) {
     return {
-      title: 'Limite de requêtes atteinte',
-      detail: `Vous avez atteint la limite imposée par ${providerLabel}.\nAttendez quelques minutes avant de réessayer.`,
-      actions: [{ id: 'retry', label: '🔄 Réessayer' }]
+      title: i18n('errRateTitle'),
+      detail: i18n('errRateDetail', { p: providerLabel }),
+      actions: [{ id: 'retry', label: i18n('actRetry') }]
     };
   }
 
@@ -6701,18 +6698,18 @@ function classifyError(msg, ctx = {}) {
   if (lower.includes('content_policy') || lower.includes('safety')
       || lower.includes('blocked') || lower.includes('moderation')) {
     return {
-      title: 'Contenu refusé par les filtres',
-      detail: `Votre message a été bloqué par les filtres de sécurité de ${providerLabel}.\nReformulez votre demande autrement.`
+      title: i18n('errPolicyTitle'),
+      detail: i18n('errPolicyDetail', { p: providerLabel })
     };
   }
 
   // Serveur surchargé / indisponible
   if (lower.includes('500') || lower.includes('502') || lower.includes('503')
-      || lower.includes('overloaded') || lower.includes('surchargé')) {
+      || lower.includes('overloaded') || lower.includes('surchargé') || ctx.code === 'OVERLOADED') {
     return {
-      title: `Serveur ${providerLabel} indisponible`,
-      detail: `Le service rencontre des difficultés temporaires.\nRéessayez dans quelques instants.`,
-      actions: [{ id: 'retry', label: '🔄 Réessayer' }]
+      title: i18n('errServerTitle', { p: providerLabel }),
+      detail: i18n('errServerDetail'),
+      actions: [{ id: 'retry', label: i18n('actRetry') }]
     };
   }
 
@@ -6721,42 +6718,40 @@ function classifyError(msg, ctx = {}) {
       || lower.includes('network') || lower.includes('cors')
       || lower.includes('connection')) {
     return {
-      title: 'Erreur réseau',
-      detail:
-        `Impossible de contacter ${providerLabel}.\n` +
-        `Vérifiez votre connexion internet et que le service n'est pas bloqué par un pare-feu/proxy.`,
-      actions: [{ id: 'retry', label: '🔄 Réessayer' }]
+      title: i18n('errNetTitle'),
+      detail: i18n('errNetDetail', { p: providerLabel }),
+      actions: [{ id: 'retry', label: i18n('actRetry') }]
     };
   }
 
   // Timeout
   if (lower.includes('timeout') || lower.includes('timed out')) {
     return {
-      title: 'Délai dépassé',
-      detail: `La requête a pris trop de temps à répondre.\nRéessayez ou essayez avec un message plus court.`,
-      actions: [{ id: 'retry', label: '🔄 Réessayer' }]
+      title: i18n('errTimeoutTitle'),
+      detail: i18n('errTimeoutDetail'),
+      actions: [{ id: 'retry', label: i18n('actRetry') }]
     };
   }
 
   // Image
   if (ctx.isImage) {
     return {
-      title: 'Erreur de génération d\'image',
+      title: i18n('errImageTitle'),
       detail: (msg.length > 400 ? msg.substring(0, 400) + '…' : msg),
-      actions: [{ id: 'settings', label: '⚙️ Vérifier la clé API' }]
+      actions: [{ id: 'settings', label: i18n('actCheckKey') }]
     };
   }
 
   // Générique
   return {
-    title: 'Erreur inattendue',
+    title: i18n('errUnexpected'),
     detail: msg.length > 400 ? msg.substring(0, 400) + '…' : msg
   };
 }
 
 // ===== AFFICHAGE D'UNE ERREUR DANS LA BULLE =====
 function renderErrorInBubble(container, err, ctx = {}) {
-  const info = classifyError(err.message || String(err), ctx);
+  const info = classifyError(err.message || String(err), Object.assign({ code: err && err.code }, ctx));
   container.innerHTML = `
     <div class="error-block">
       <div class="error-title">❌ ${escapeHtml(info.title)}</div>
@@ -6880,7 +6875,7 @@ async function sendSingleAutoMessage(promptText, opts = {}) {
 
 async function sendMessage() {
   const rawText = messageInput.value.trim();
-    if (isHydrating) { showToast('Chargement en cours… réessayez dans un instant.', 'warning'); return; }
+    if (isHydrating) { showToast(i18n('toastLoadingRetry'), 'warning'); return; }
   if ((!rawText && currentAttachedFiles.length === 0) || isStreaming) return;
   const conv = conversations[currentConvId];
   if (!conv) return;
@@ -6938,7 +6933,7 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
           });
           conv.upd = Date.now();
           if (conv.messages.length === 1) {
-            const titleSource = text || `Fichier: ${fileMetadatas[0]?.name}`;
+            const titleSource = text || i18n('titleFile', { n: fileMetadatas[0]?.name });
             conv.title = titleSource.slice(0, 50) + (titleSource.length > 50 ? '…' : '');
           }
           await saveConversations();
@@ -6990,11 +6985,11 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
       }));
       const totalMB = imagesForApi.reduce((s, i) => s + i.base64.length * 0.75, 0) / (1024 * 1024);
       if (totalMB > 3) {
-        showToast(`⚠️ Images lourdes (~${totalMB.toFixed(1)} MB) — risque de quota localStorage`, 'warning');
+        showToast(i18n('toastHeavyImages', { mb: totalMB.toFixed(1) }), 'warning');
       }
     } catch (err) {
       console.error('Erreur lecture image:', err);
-      showToast("Certaines images n'ont pas pu être lues.", 'error');
+      showToast(i18n('toastImagesUnreadable'), 'error');
       imagesForApi = [];
     }
   }
@@ -7022,7 +7017,7 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
   conv.upd = Date.now();
 
   if (conv.messages.length === 1) {
-    let titleSource = text || (hasImage ? `Image jointe` : `Fichier: ${fileMetadatas[0]?.name}`);
+    let titleSource = text || (hasImage ? i18n('titleImage') : i18n('titleFile', { n: fileMetadatas[0]?.name }));
     conv.title = titleSource.slice(0, 50) + (titleSource.length > 50 ? '…' : '');
   }
 
@@ -7122,12 +7117,12 @@ async function runImageGeneration(prompt, ratio, size) {
             body.appendChild(ts);
         }
         playNotification();
-        if (document.hidden) showNotification('🎨 Image prête', result.prompt.substring(0, 80));
+        if (document.hidden) showNotification(i18n('notifImageReady'), result.prompt.substring(0, 80));
         updateTokenCounter();
     } catch (err) {
         cursorEl.remove();
         if (err.name === 'AbortError') {
-            contentEl.innerHTML = '<em style="color:var(--text-muted)">[génération annulée]</em>';
+            contentEl.innerHTML = '<em style="color:var(--text-muted)">' + i18n('genCancelled') + '</em>';
             msg.remove();
         } else {
             renderErrorInBubble(contentEl, err, { provider: 'agnes', model: AGNES_IMAGE_MODEL, isImage: true });
@@ -7135,7 +7130,7 @@ async function runImageGeneration(prompt, ratio, size) {
                 const btn = document.createElement('button');
                 btn.className = 'btn btn-primary';
                 btn.style.marginTop = '10px';
-                btn.textContent = 'Ouvrir les paramètres';
+                btn.textContent = i18n('actOpenSettings');
                 btn.onclick = openSettings;
                 contentEl.appendChild(document.createElement('br'));
                 contentEl.appendChild(btn);
@@ -7286,7 +7281,7 @@ async function runCompletion() {
       body.appendChild(ts);
     }
     playNotification();
-    if (document.hidden) showNotification('✅ Réponse prête', (full || '').substring(0, 100));
+    if (document.hidden) showNotification(i18n('notifReplyReady'), (full || '').substring(0, 100));
     updateTokenCounter();
   } catch (err) {
     if (err.name === 'AbortError') {
@@ -7320,7 +7315,7 @@ async function runCompletion() {
         const btn = document.createElement('button');
         btn.className = 'btn btn-primary';
         btn.style.marginTop = '10px';
-        btn.textContent = 'Ouvrir les paramètres';
+        btn.textContent = i18n('actOpenSettings');
         btn.onclick = openSettings;
         contentEl.appendChild(document.createElement('br'));
         contentEl.appendChild(btn);
@@ -7403,7 +7398,7 @@ async function continueGeneration(body, bubble) {
   if (!lastMsg) return;
 
   if (lastMsg.content.startsWith('![IMAGE]')) {
-      showToast("La continuation n'est pas supportée pour les images générées.", "warning");
+      showToast(i18n('toastContinueImage'), 'warning');
       return;
   }
 
@@ -7482,7 +7477,7 @@ async function continueGeneration(body, bubble) {
     }
 
     const full = stitchContinuation(originalContent, result.content, true);
-    if (!full.trim()) showToast("Le modèle n'a rien ajouté ou n'a pas repris au bon endroit. Réessayez « Continuer ».", 'warning');
+    if (!full.trim()) showToast(i18n('toastContinueEmpty'), 'warning');
     const finalReasoning = result.reasoning || reasoningContent;
 
     if (reasoningBlock) {
@@ -7528,7 +7523,7 @@ async function continueGeneration(body, bubble) {
       conv.upd = Date.now();
       saveConversations();
     } else {
-      showToast("Erreur lors de la continuation : " + err.message, 'error');
+      showToast(i18n('toastContinueError', { m: err.message }), 'error');
       cursorEl.remove();
       try { renderMarkdown(contentEl, originalContent, false); }
       catch { contentEl.textContent = originalContent; }
@@ -7690,7 +7685,7 @@ function initSettingsControls() {
       saveConversations();
       saveDraftsToStorage();
       
-      showToast(useIDB ? '🚀 Stockage étendu (IndexedDB) activé' : '📦 Stockage local standard activé', 'success');
+      showToast(i18n(useIDB ? 'toastIdbOn' : 'toastIdbOff'), 'success');
     };
   }
 }
@@ -7720,8 +7715,8 @@ function updateProviderModelUI(providerKey) {
     topRow.innerHTML = `
       <span class="drag-handle">⋮⋮</span>
       <input type="text" class="model-id" value="${escapeHtml(model)}" placeholder="ID">
-      <button class="btn-edit-limits" title="Configurer les limites manuellement">⚙️</button>
-      <button class="btn-del-model" title="Supprimer">
+      <button class="btn-edit-limits" title="${i18n('tipEditLimits')}">⚙️</button>
+      <button class="btn-del-model" title="${i18n('tooltipDelete')}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
       </button>
     `;
@@ -8019,7 +8014,7 @@ function renderProviderKeys() {
       </div>
       <div class="provider-key-content">
         <div class="form-row">
-          <input type="password" data-provider="${k}" placeholder="Clé API ${p.label}" value="${apiKeys[k] ? '••••••••••••' : ''}">
+          <input type="password" data-provider="${k}" placeholder="${i18n('keyPlaceholder', { p: p.label })}" value="${apiKeys[k] ? '••••••••••••' : ''}">
           <button class="btn btn-secondary" data-toggle="${k}" title="${t.toggleKeyVisibility}" style="padding:8px 12px;">👁</button>
           <button class="btn btn-secondary test-btn" data-test="${k}">${t.testBtn}</button>
         </div>
@@ -8069,7 +8064,7 @@ function renderProviderKeys() {
         apiKeys[k] = val;
         localStorage.setItem('deepchat_keys', JSON.stringify(apiKeys));
         inp.value = '••••••••••••';
-        showToast(`Clé ${PROVIDERS[k].label} enregistrée`, 'success');
+        showToast(i18n('toastKeySaved', { p: PROVIDERS[k].label }), 'success');
         renderProviderKeys();
       }
     });
@@ -8101,7 +8096,7 @@ function renderProviderKeys() {
       
       // 1. Gérer la clé API
       if (!key && !provider.noKey) {
-        key = prompt(`Colle ta clé API pour ${provider.label} afin de récupérer les modèles :`);
+        key = prompt(i18n('promptPasteKey', { p: provider.label }));
         if (!key) return;
         apiKeys[k] = key;
         localStorage.setItem('deepchat_keys', JSON.stringify(apiKeys));
@@ -8123,11 +8118,11 @@ function renderProviderKeys() {
       // Si l'utilisateur veut forcer une URL, il doit utiliser le champ "Test URL" du fournisseur personnalisé.
 
       if (!url) {
-        showToast("Aucune URL de test configurée pour ce fournisseur.", "warning");
+        showToast(i18n('toastNoTestUrl'), 'warning');
         return;
       }
 
-      btn.innerHTML = '⏳ Chargement...';
+      btn.innerHTML = i18n('btnLoading');
       btn.disabled = true;
 
       try {
@@ -8139,9 +8134,9 @@ function renderProviderKeys() {
         if (!res.ok) {
             const errText = await res.text();
             if (res.status === 401 || res.status === 403) {
-                throw new Error(`Clé invalide (HTTP ${res.status})`);
+                throw new Error(i18n('errKeyInvalidHttp', { s: res.status }));
             }
-            throw new Error(`Erreur HTTP ${res.status}`);
+            throw new Error(i18n('errHttp', { s: res.status }));
         }
         
         const data = await res.json();
@@ -8164,17 +8159,17 @@ function renderProviderKeys() {
         openModelsSelectionModal(k, modelIds);
         
       } catch (err) {
-        let msg = "Erreur réseau ou CORS.";
+        let msg = i18n('errNetTitle');
         if (err.message.includes('401') || err.message.includes('403')) {
-            msg = "Clé API invalide ou refusée.";
+            msg = i18n('toastKeyRefused');
         } else if (err.name === 'TypeError') {
-            msg = "Impossible de joindre le serveur (CORS/Internet).";
+            msg = i18n('toastServerUnreachable');
         } else {
             msg = err.message;
         }
         showToast(`❌ ${msg}`, "error", 6000);
       } finally {
-        btn.innerHTML = '🔄 Récupérer les modèles';
+        btn.innerHTML = i18n('btnFetchModels');
         btn.disabled = false;
       }
     };
@@ -8190,7 +8185,7 @@ function renderProviderKeys() {
         const cp = customProviders.find(c => c.id === k);
         if (cp) { cp.endpoint = PROVIDERS[k].endpoint; localStorage.setItem('deepchat_custom_providers', JSON.stringify(customProviders)); }
       }
-      showToast('Endpoint mis à jour', 'success');
+      showToast(i18n('toastEndpointUpdated'), 'success');
     });
   });
 
@@ -8199,7 +8194,7 @@ function renderProviderKeys() {
     btn.onclick = (e) => {
       e.stopPropagation();
       const k = btn.dataset.addModel;
-      const newModel = prompt("Entrez l'ID du nouveau modèle :");
+      const newModel = prompt(i18n('promptNewModel'));
       if (newModel && newModel.trim()) {
         PROVIDERS[k].models.push(newModel.trim());
         updateProviderModelUI(k);
@@ -8226,7 +8221,7 @@ function renderCustomProviders() {
     row.className = 'provider-key-row';
     row.style.cssText = 'padding:10px;background:var(--bg-input);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;';
     const cpLink = cp.apiKeyUrl
-      ? ` <a href="${cp.apiKeyUrl}" target="_blank" rel="noopener" style="font-size:11px;color:var(--accent);text-decoration:none;margin-left:6px;">Obtenir une clé ↗</a>`
+      ? ` <a href="${cp.apiKeyUrl}" target="_blank" rel="noopener" style="font-size:11px;color:var(--accent);text-decoration:none;margin-left:6px;">${i18n('linkGetKey')}</a>`
       : '';
     row.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:6px;">
@@ -8237,7 +8232,7 @@ function renderCustomProviders() {
         <button class="btn btn-danger" data-del-cp="${i}" style="padding:4px 8px;font-size:11px;">${t.deleteBtn}</button>
       </div>
       <div class="form-row">
-        <input type="password" data-cp-key="${i}" placeholder="Clé API ${escapeHtml(cp.label)}" value="${apiKeys[cp.id] ? '••••••••••••' : ''}">
+        <input type="password" data-cp-key="${i}" placeholder="${i18n('keyPlaceholder', { p: escapeHtml(cp.label) })}" value="${apiKeys[cp.id] ? '••••••••••••' : ''}">
       </div>`;
     container.appendChild(row);
   });
@@ -8245,7 +8240,7 @@ function renderCustomProviders() {
   container.querySelectorAll('[data-del-cp]').forEach(btn => {
     btn.onclick = () => {
       const idx = parseInt(btn.dataset.delCp);
-      if (!confirm('Supprimer ce fournisseur personnalisé ?')) return;
+      if (!confirm(i18n('confirmDelProvider'))) return;
       const cp = customProviders[idx];
       delete apiKeys[cp.id];
       localStorage.setItem('deepchat_keys', JSON.stringify(apiKeys));
@@ -8268,7 +8263,7 @@ function renderCustomProviders() {
         apiKeys[cp.id] = val;
         localStorage.setItem('deepchat_keys', JSON.stringify(apiKeys));
         inp.value = '••••••••••••';
-        showToast(`Clé ${cp.label} enregistrée`, 'success');
+        showToast(i18n('toastKeySaved', { p: cp.label }), 'success');
       }
     });
   });
@@ -8292,7 +8287,7 @@ function addCustomProvider() {
   const testUrl = $('cpTestUrl').value.trim();
   const models = $('cpModels').value.split(',').map(m => m.trim()).filter(Boolean);
   if (!label || !endpoint || models.length === 0) {
-    showToast('Nom, endpoint et au moins un modèle requis.', 'error');
+    showToast(i18n('toastCpRequired'), 'error');
     return;
   }
   const id = 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
@@ -8306,7 +8301,7 @@ function addCustomProvider() {
   $('customProviderForm').style.display = 'none';
   renderCustomProviders();
   renderProviderKeys();
-  showToast(`Fournisseur "${label}" ajouté`, 'success');
+  showToast(i18n('toastCpAdded', { l: label }), 'success');
 }
 
 async function exportConversations() {
@@ -8319,7 +8314,7 @@ async function exportConversations() {
   a.download = `deepchat-export-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
-  showToast('Conversations exportées', 'success');
+  showToast(i18n('toastExported'), 'success');
 }
 function importConversations(file) {
   const reader = new FileReader();
@@ -8333,17 +8328,17 @@ function importConversations(file) {
       });
       saveConversations();
       renderConversations();
-      showToast(`${count} conversation(s) importée(s)`, 'success');
+      showToast(i18n('toastImported', { n: count }), 'success');
     } catch (err) {
-      showToast('Fichier invalide : ' + err.message, 'error');
+      showToast(i18n('toastInvalidFile', { m: err.message }), 'error');
     }
   };
   reader.readAsText(file);
 }
 async function resetAllSettings() {
-  const okReset = await customConfirm('Réinitialiser tous les paramètres (apparence, génération, chat) ?', {
-    title: 'Réinitialiser les paramètres',
-    okText: 'Réinitialiser',
+  const okReset = await customConfirm(i18n('confirmResetSettings'), {
+    title: i18n('resetSettingsTitle'),
+    okText: i18n('resetBtnShort'),
     danger: true
   });
   if (!okReset) return;
@@ -8371,7 +8366,7 @@ async function resetAllSettings() {
   applyAllAppearance();
   initSettingsControls();
   renderCurrentConversation();
-  showToast('Paramètres réinitialisés', 'success');
+  showToast(i18n('toastSettingsReset'), 'success');
 }
 
 function autoResize() {
@@ -8456,9 +8451,9 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 });
 
 $('clearAllBtn').addEventListener('click', async () => {
-  const okClearAll = await customConfirm('Supprimer TOUTES les conversations ? Cette action est irréversible.', {
-    title: 'Tout effacer',
-    okText: 'Tout effacer',
+  const okClearAll = await customConfirm(i18n('confirmClearAll'), {
+    title: i18n('clearAllTitle'),
+    okText: i18n('clearAllTitle'),
     danger: true
   });
   if (okClearAll) {
@@ -8467,13 +8462,13 @@ $('clearAllBtn').addEventListener('click', async () => {
     await idbClearAll();
     await saveConversations();
     newConversation();
-    showToast('Conversations et images supprimées', 'success');
+    showToast(i18n('toastClearedAll'), 'success');
   }
 });
 $('clearKeysBtn').addEventListener('click', async () => {
-  const okClearKeys = await customConfirm('Supprimer toutes les clés API ?', {
-    title: 'Réinitialiser les clés API',
-    okText: 'Réinitialiser les clés',
+  const okClearKeys = await customConfirm(i18n('confirmClearKeys'), {
+    title: i18n('clearKeysTitle'),
+    okText: i18n('clearKeysOk'),
     danger: true
   });
   if (okClearKeys) {
@@ -8481,7 +8476,7 @@ $('clearKeysBtn').addEventListener('click', async () => {
     localStorage.removeItem('deepchat_keys');
     renderProviderKeys();
     renderCustomProviders();
-    showToast('Clés supprimées', 'success');
+    showToast(i18n('toastKeysCleared'), 'success');
   }
 });
 $('resetSettingsBtn').addEventListener('click', resetAllSettings);
@@ -8568,7 +8563,7 @@ uploadBtn.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', (e) => {
   const files = Array.from(e.target.files);
   files.forEach(file => {
-    if (file.size > 4 * 1024 * 1024) { showToast(`Le fichier "${file.name}" dépasse 4MB.`, 'error'); return; }
+    if (file.size > 4 * 1024 * 1024) { showToast(i18n('toastFileTooBig', { f: file.name }), 'error'); return; }
     currentAttachedFiles.push(file);
   });
   renderFilePreviews();
@@ -8589,7 +8584,7 @@ document.addEventListener('paste', (e) => {
         const timeStr = new Date().toISOString().replace(/[:.]/g, '-');
         const file = new File([blob], `screenshot_${timeStr}.${ext}`, { type: blob.type });
         if (file.size > 4 * 1024 * 1024) {
-          showToast("L'image collée dépasse 4MB.", 'error');
+          showToast(i18n('toastPastedTooBig'), 'error');
         } else {
           currentAttachedFiles.push(file);
         }
@@ -8601,7 +8596,7 @@ document.addEventListener('paste', (e) => {
     e.preventDefault(); 
     renderFilePreviews();
     updateTokenCounter();
-    showToast('Image collée !', 'success');
+    showToast(i18n('toastImagePasted'), 'success');
   }
 });
 
@@ -8632,7 +8627,7 @@ function renderFilePreviews() {
       const removeBtn = document.createElement('span');
       removeBtn.className = 'file-chip-remove';
       removeBtn.innerHTML = '×';
-      removeBtn.title = 'Supprimer';
+      removeBtn.title = i18n('tipRemove');
       removeBtn.onclick = (e) => {
         e.stopPropagation();
         URL.revokeObjectURL(img.src);
@@ -8647,7 +8642,7 @@ function renderFilePreviews() {
       chip.innerHTML = `
         <span class="file-chip-icon">${icon}</span>
         <span class="file-chip-name" title="${escapeHtml(file.name)}">${shortName}</span>
-        <span class="file-chip-remove" title="Supprimer">×</span>`;
+        <span class="file-chip-remove" title="${i18n('tipRemove')}">×</span>`;
       chip.querySelector('.file-chip-remove').onclick = (e) => {
         e.stopPropagation();
         currentAttachedFiles.splice(index, 1);
@@ -8706,7 +8701,7 @@ function generateFileBadgesHTML(filesMetadata) {
           ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>'
           : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>';
         return `
-          <div class="file-badge" title="Fichier joint : ${escapeHtml(f.name)}">
+          <div class="file-badge" title="${i18n('tipAttachedFile', { f: escapeHtml(f.name) })}">
             ${iconSvg}
             <span class="file-badge-name">${escapeHtml(f.name)}</span>
             <span class="file-badge-size">${formatFileSize(f.size)}</span>
@@ -8742,11 +8737,11 @@ if (dropZone) {
     dragOverlay.classList.remove('active');
     const files = Array.from(e.dataTransfer.files);
     files.forEach(file => {
-      if (file.size > 4 * 1024 * 1024) { showToast(`Le fichier "${file.name}" dépasse 4MB.`, 'error'); return; }
+      if (file.size > 4 * 1024 * 1024) { showToast(i18n('toastFileTooBig', { f: file.name }), 'error'); return; }
       const allowedExtensions = ['txt','md','py','js','html','css','json','cpp','java','cs','go','rs','php','sh','yml','yaml','xml','png','jpg','jpeg','gif','webp'];
       const fileExt = file.name.split('.').pop().toLowerCase();
       if (file.type.startsWith('image/') || allowedExtensions.includes(fileExt)) currentAttachedFiles.push(file);
-      else showToast(`Type de fichier non supporté : ${file.name}`, 'error');
+      else showToast(i18n('toastFileTypeUnsupported', { f: file.name }), 'error');
     });
     renderFilePreviews();
   });
@@ -8763,6 +8758,128 @@ window.addEventListener('beforeunload', () => {
 // ==== SYSTEME DE TRADUCTION (i18n) ====
 const translations = {
   de: {
+    tipCollapse: "Seitenleiste umschalten (Strg+B)",
+    tipScrollBottom: "Nach unten scrollen",
+    dropFilesHere: "Dateien hier ablegen",
+    tipSend: "Senden",
+    imgGenerated: "Generiertes Bild",
+    colorDefault: "Standard (Gold)",
+    colorBlue: "Blau",
+    colorViolet: "Violett",
+    colorPink: "Rosa",
+    colorRed: "Rot",
+    colorEmerald: "Smaragd",
+    colorCyan: "Cyan",
+    colorOrange: "Orange",
+    appAnimations: "Animationen",
+    animHint: "Visuelle Effekte für Schaltflächen, Nachrichten und Fenster",
+    genFreq: "Häufigkeitsstrafe",
+    genPres: "Präsenzstrafe",
+    scOr: "Schaltfläche oder",
+    closeLabel: "Schließen",
+    confirmTitle: "Bestätigung",
+    confirmBtn: "Bestätigen",
+    welcomePrompt1: "/image eine Astronautenkatze auf dem Mond",
+    welcomePrompt2: "Erkläre mir die SOLID-Prinzipien mit konkreten JavaScript-Beispielen.",
+    welcomePrompt3: "Vergleiche die Vor- und Nachteile von React, Vue und Svelte im Jahr 2026.",
+    ctxUnknownLimit: "unbekanntes Limit",
+    ctxNoKnownLimit: "Kein bekanntes Limit für dieses Modell.",
+    ctxLimit: "Limit: {l} Tokens",
+    toastImgDownloaded: "Bild heruntergeladen",
+    toastDownloadFailed: "Download nicht möglich",
+    tipDownload: "Herunterladen",
+    tipNewVersion: "Neue Version",
+    tipEditResend: "Bearbeiten und erneut senden",
+    titleImage: "Angehängtes Bild",
+    titleFile: "Datei: {n}",
+    errPuterLoad: "Puter konnte nicht geladen werden (Netzwerk?)",
+    errAgnesKeyImage: "Bitte hinterlegen Sie Ihren Agnes-API-Schlüssel in den Einstellungen, um Bilder zu erstellen.",
+    errImageApi: "Bild-API-Fehler: {s} - {d}",
+    errNoImage: "Die API hat kein Bild zurückgegeben.",
+    errImageFormat: "Unbekanntes Antwortformat der Bild-API",
+    reasoningLabel: "Überlegung",
+    reasoningDone: "abgeschlossen",
+    errTtsUnsupported: "Sprachausgabe wird von diesem Browser nicht unterstützt.",
+    toastCopied: "Kopiert!",
+    errPuterFail: "Fehler bei Puter: {m}",
+    errKeyMissing: "API-Schlüssel für {p} fehlt. Öffnen Sie die Einstellungen.",
+    errSelectModel: "Bitte wählen Sie ein Modell aus.",
+    errFormatUnsupported: "Nicht unterstütztes Format",
+    errOverloaded: "Der Server ist derzeit überlastet. Bitte versuchen Sie es in einigen Minuten erneut.",
+    errCtxTitle: "Unterhaltung zu lang für dieses Modell",
+    errCtxDetail: "Das Modell „{m}“ kann einen so langen Verlauf nicht verarbeiten.",
+    errCtxStats: "📊 Ihre Unterhaltung: ~{a} Tokens\n📏 Limit des Modells: {l} Tokens",
+    errCtxSolutions: "💡 Lösungen:\n• Starten Sie eine neue Unterhaltung (Strg+K)\n• Löschen Sie ältere Nachrichten dieser Unterhaltung\n• Wechseln Sie zu einem Modell mit größerem Kontext (z. B. Gemini: 1 Mio. Tokens)",
+    actNewChat: "🆕 Neuer Chat",
+    actChangeModel: "⚙️ Modell wechseln",
+    errKeyTitle: "Ungültiger oder fehlender API-Schlüssel",
+    errKeyDetail: "Der API-Schlüssel von {p} ist ungültig, abgelaufen oder fehlt.\nPrüfen oder erneuern Sie ihn in den Einstellungen.",
+    actOpenSettings: "⚙️ Einstellungen öffnen",
+    errRateTitle: "Anfragelimit erreicht",
+    errRateDetail: "Sie haben das von {p} festgelegte Limit erreicht.\nWarten Sie einige Minuten, bevor Sie es erneut versuchen.",
+    actRetry: "🔄 Erneut versuchen",
+    errPolicyTitle: "Inhalt von Filtern abgelehnt",
+    errPolicyDetail: "Ihre Nachricht wurde von den Sicherheitsfiltern von {p} blockiert.\nFormulieren Sie Ihre Anfrage anders.",
+    errServerTitle: "Server von {p} nicht verfügbar",
+    errServerDetail: "Der Dienst hat vorübergehende Probleme.\nVersuchen Sie es in einigen Augenblicken erneut.",
+    errNetTitle: "Netzwerkfehler",
+    errNetDetail: "{p} ist nicht erreichbar.\nPrüfen Sie Ihre Internetverbindung und ob der Dienst nicht von einer Firewall/einem Proxy blockiert wird.",
+    errTimeoutTitle: "Zeitüberschreitung",
+    errTimeoutDetail: "Die Anfrage hat zu lange für eine Antwort gebraucht.\nVersuchen Sie es erneut oder mit einer kürzeren Nachricht.",
+    errImageTitle: "Fehler bei der Bilderzeugung",
+    actCheckKey: "⚙️ API-Schlüssel prüfen",
+    errUnexpected: "Unerwarteter Fehler",
+    errKeyInvalidHttp: "Ungültiger Schlüssel (HTTP {s})",
+    errHttp: "HTTP-Fehler {s}",
+    toastKeyRefused: "API-Schlüssel ungültig oder abgelehnt.",
+    toastServerUnreachable: "Server nicht erreichbar (CORS/Internet).",
+    toastSaveError: "❌ Speicherfehler: {m}",
+    toastLoadingRetry: "Wird geladen… versuchen Sie es gleich noch einmal.",
+    toastHeavyImages: "⚠️ Große Bilder (~{mb} MB) — Gefahr, das localStorage-Kontingent zu überschreiten",
+    toastImagesUnreadable: "Einige Bilder konnten nicht gelesen werden.",
+    notifImageReady: "🎨 Bild fertig",
+    notifReplyReady: "✅ Antwort fertig",
+    genCancelled: "[Generierung abgebrochen]",
+    toastContinueImage: "Fortsetzen wird für generierte Bilder nicht unterstützt.",
+    toastContinueEmpty: "Das Modell hat nichts ergänzt oder nicht an der richtigen Stelle fortgesetzt. Versuchen Sie „Fortsetzen“ erneut.",
+    toastContinueError: "Fehler beim Fortsetzen: {m}",
+    toastIdbOn: "🚀 Erweiterter Speicher (IndexedDB) aktiviert",
+    toastIdbOff: "📦 Standard-Lokalspeicher aktiviert",
+    tipEditLimits: "Limits manuell konfigurieren",
+    toastKeySaved: "{p}-Schlüssel gespeichert",
+    promptPasteKey: "Fügen Sie Ihren {p}-API-Schlüssel ein, um die Modelle abzurufen:",
+    toastNoTestUrl: "Für diesen Anbieter ist keine Test-URL konfiguriert.",
+    btnLoading: "⏳ Wird geladen...",
+    btnFetchModels: "🔄 Modelle abrufen",
+    toastEndpointUpdated: "Endpoint aktualisiert",
+    linkGetKey: "Schlüssel erhalten ↗",
+    keyPlaceholder: "{p}-API-Schlüssel",
+    promptNewModel: "Geben Sie die ID des neuen Modells ein:",
+    confirmDelProvider: "Diesen benutzerdefinierten Anbieter löschen?",
+    toastCpRequired: "Name, Endpoint und mindestens ein Modell sind erforderlich.",
+    toastCpAdded: "Anbieter „{l}“ hinzugefügt",
+    toastExported: "Unterhaltungen exportiert",
+    toastImported: "{n} Unterhaltung(en) importiert",
+    toastInvalidFile: "Ungültige Datei: {m}",
+    confirmResetSettings: "Alle Einstellungen (Erscheinungsbild, Generierung, Chat) zurücksetzen?",
+    resetSettingsTitle: "Einstellungen zurücksetzen",
+    resetBtnShort: "Zurücksetzen",
+    toastSettingsReset: "Einstellungen zurückgesetzt",
+    confirmClearAll: "ALLE Unterhaltungen löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+    clearAllTitle: "Alles löschen",
+    toastClearedAll: "Unterhaltungen und Bilder gelöscht",
+    confirmClearKeys: "Alle API-Schlüssel löschen?",
+    clearKeysTitle: "API-Schlüssel zurücksetzen",
+    clearKeysOk: "Schlüssel zurücksetzen",
+    toastKeysCleared: "Schlüssel gelöscht",
+    toastFileTooBig: "Die Datei „{f}“ überschreitet 4 MB.",
+    toastPastedTooBig: "Das eingefügte Bild überschreitet 4 MB.",
+    toastImagePasted: "Bild eingefügt!",
+    toastFileTypeUnsupported: "Nicht unterstützter Dateityp: {f}",
+    tipRemove: "Entfernen",
+    tipAttachedFile: "Angehängte Datei: {f}",
+    toastStorageFull: "⚠️ Speicher voll ({mb} MB, {c} Unterhaltungen).\n💡 Aktivieren Sie „Erweiterter Speicher“ in den Einstellungen oder exportieren Sie Ihre Daten.",
+    tipRenameDbl: "Doppelklicken zum Umbenennen",
   newChat: "Neuer Chat", newChatTitle: "Neuer Chat", search: "Suchen...", settings: "Einstellungen", appearance: "Erscheinungsbild",
   placeholder: "Nachricht eingeben...", welcomeTitle: "Wie kann ich helfen?",
   welcomeText: "Stelle eine Frage, frage nach Code, generiere Bilder... Probiere <b>\"Zeichne mir eine Katze\"</b> oder klicke auf 🎨.",
@@ -8893,6 +9010,128 @@ const translations = {
 },
 
 es: {
+    tipCollapse: "Mostrar/ocultar barra lateral (Ctrl+B)",
+    tipScrollBottom: "Ir al final",
+    dropFilesHere: "Suelta tus archivos aquí",
+    tipSend: "Enviar",
+    imgGenerated: "Imagen generada",
+    colorDefault: "Predeterminado (oro)",
+    colorBlue: "Azul",
+    colorViolet: "Violeta",
+    colorPink: "Rosa",
+    colorRed: "Rojo",
+    colorEmerald: "Esmeralda",
+    colorCyan: "Cian",
+    colorOrange: "Naranja",
+    appAnimations: "Animaciones",
+    animHint: "Efectos visuales en botones, mensajes y ventanas",
+    genFreq: "Penalización de frecuencia",
+    genPres: "Penalización de presencia",
+    scOr: "botón o",
+    closeLabel: "Cerrar",
+    confirmTitle: "Confirmación",
+    confirmBtn: "Confirmar",
+    welcomePrompt1: "/image un gato astronauta en la luna",
+    welcomePrompt2: "Explícame los principios SOLID con ejemplos concretos en JavaScript.",
+    welcomePrompt3: "Compara las ventajas y desventajas de React, Vue y Svelte en 2026.",
+    ctxUnknownLimit: "límite desconocido",
+    ctxNoKnownLimit: "No se conoce ningún límite para este modelo.",
+    ctxLimit: "Límite: {l} tokens",
+    toastImgDownloaded: "Imagen descargada",
+    toastDownloadFailed: "No se pudo descargar",
+    tipDownload: "Descargar",
+    tipNewVersion: "Nueva versión",
+    tipEditResend: "Editar y reenviar",
+    titleImage: "Imagen adjunta",
+    titleFile: "Archivo: {n}",
+    errPuterLoad: "No se pudo cargar Puter (¿red?)",
+    errAgnesKeyImage: "Configura tu clave API de Agnes en los ajustes para generar imágenes.",
+    errImageApi: "Error de la API de imágenes: {s} - {d}",
+    errNoImage: "La API no devolvió ninguna imagen.",
+    errImageFormat: "Formato de respuesta desconocido de la API de imágenes",
+    reasoningLabel: "Razonamiento",
+    reasoningDone: "terminado",
+    errTtsUnsupported: "La síntesis de voz no es compatible con este navegador.",
+    toastCopied: "¡Copiado!",
+    errPuterFail: "Error con Puter: {m}",
+    errKeyMissing: "Falta la clave API de {p}. Abre los ajustes.",
+    errSelectModel: "Selecciona un modelo.",
+    errFormatUnsupported: "Formato no compatible",
+    errOverloaded: "El servidor está sobrecargado en este momento. Inténtalo de nuevo en unos minutos.",
+    errCtxTitle: "Conversación demasiado larga para este modelo",
+    errCtxDetail: "El modelo «{m}» no puede procesar un historial tan largo.",
+    errCtxStats: "📊 Tu conversación: ~{a} tokens\n📏 Límite del modelo: {l} tokens",
+    errCtxSolutions: "💡 Soluciones:\n• Inicia una nueva conversación (Ctrl+K)\n• Elimina mensajes antiguos de esta conversación\n• Cambia a un modelo con un contexto mayor (p. ej. Gemini: 1M tokens)",
+    actNewChat: "🆕 Nueva conversación",
+    actChangeModel: "⚙️ Cambiar de modelo",
+    errKeyTitle: "Clave API no válida o ausente",
+    errKeyDetail: "La clave API de {p} no es válida, ha caducado o falta.\nVe a los ajustes para comprobarla o renovarla.",
+    actOpenSettings: "⚙️ Abrir ajustes",
+    errRateTitle: "Límite de solicitudes alcanzado",
+    errRateDetail: "Has alcanzado el límite impuesto por {p}.\nEspera unos minutos antes de volver a intentarlo.",
+    actRetry: "🔄 Reintentar",
+    errPolicyTitle: "Contenido rechazado por los filtros",
+    errPolicyDetail: "Tu mensaje fue bloqueado por los filtros de seguridad de {p}.\nReformula tu solicitud.",
+    errServerTitle: "Servidor de {p} no disponible",
+    errServerDetail: "El servicio tiene problemas temporales.\nVuelve a intentarlo en unos instantes.",
+    errNetTitle: "Error de red",
+    errNetDetail: "No se puede contactar con {p}.\nComprueba tu conexión a internet y que el servicio no esté bloqueado por un cortafuegos o proxy.",
+    errTimeoutTitle: "Tiempo agotado",
+    errTimeoutDetail: "La solicitud tardó demasiado en responder.\nVuelve a intentarlo o usa un mensaje más corto.",
+    errImageTitle: "Error al generar la imagen",
+    actCheckKey: "⚙️ Comprobar la clave API",
+    errUnexpected: "Error inesperado",
+    errKeyInvalidHttp: "Clave no válida (HTTP {s})",
+    errHttp: "Error HTTP {s}",
+    toastKeyRefused: "Clave API no válida o rechazada.",
+    toastServerUnreachable: "No se puede contactar con el servidor (CORS/Internet).",
+    toastSaveError: "❌ Error al guardar: {m}",
+    toastLoadingRetry: "Cargando… inténtalo de nuevo en un momento.",
+    toastHeavyImages: "⚠️ Imágenes pesadas (~{mb} MB) — riesgo de superar la cuota de localStorage",
+    toastImagesUnreadable: "No se pudieron leer algunas imágenes.",
+    notifImageReady: "🎨 Imagen lista",
+    notifReplyReady: "✅ Respuesta lista",
+    genCancelled: "[generación cancelada]",
+    toastContinueImage: "Continuar no es compatible con las imágenes generadas.",
+    toastContinueEmpty: "El modelo no añadió nada o no retomó en el lugar correcto. Vuelve a probar «Continuar».",
+    toastContinueError: "Error al continuar: {m}",
+    toastIdbOn: "🚀 Almacenamiento ampliado (IndexedDB) activado",
+    toastIdbOff: "📦 Almacenamiento local estándar activado",
+    tipEditLimits: "Configurar los límites manualmente",
+    toastKeySaved: "Clave {p} guardada",
+    promptPasteKey: "Pega tu clave API de {p} para obtener los modelos:",
+    toastNoTestUrl: "No hay ninguna URL de prueba configurada para este proveedor.",
+    btnLoading: "⏳ Cargando...",
+    btnFetchModels: "🔄 Obtener modelos",
+    toastEndpointUpdated: "Endpoint actualizado",
+    linkGetKey: "Obtener una clave ↗",
+    keyPlaceholder: "Clave API de {p}",
+    promptNewModel: "Introduce el ID del nuevo modelo:",
+    confirmDelProvider: "¿Eliminar este proveedor personalizado?",
+    toastCpRequired: "Se requieren nombre, endpoint y al menos un modelo.",
+    toastCpAdded: "Proveedor «{l}» añadido",
+    toastExported: "Conversaciones exportadas",
+    toastImported: "{n} conversación(es) importada(s)",
+    toastInvalidFile: "Archivo no válido: {m}",
+    confirmResetSettings: "¿Restablecer todos los ajustes (apariencia, generación, chat)?",
+    resetSettingsTitle: "Restablecer ajustes",
+    resetBtnShort: "Restablecer",
+    toastSettingsReset: "Ajustes restablecidos",
+    confirmClearAll: "¿Eliminar TODAS las conversaciones? Esta acción es irreversible.",
+    clearAllTitle: "Borrar todo",
+    toastClearedAll: "Conversaciones e imágenes eliminadas",
+    confirmClearKeys: "¿Eliminar todas las claves API?",
+    clearKeysTitle: "Restablecer claves API",
+    clearKeysOk: "Restablecer claves",
+    toastKeysCleared: "Claves eliminadas",
+    toastFileTooBig: "El archivo «{f}» supera los 4 MB.",
+    toastPastedTooBig: "La imagen pegada supera los 4 MB.",
+    toastImagePasted: "¡Imagen pegada!",
+    toastFileTypeUnsupported: "Tipo de archivo no compatible: {f}",
+    tipRemove: "Quitar",
+    tipAttachedFile: "Archivo adjunto: {f}",
+    toastStorageFull: "⚠️ Almacenamiento lleno ({mb} MB, {c} conversaciones).\n💡 Activa «Almacenamiento ampliado» en los ajustes o exporta tus datos.",
+    tipRenameDbl: "Doble clic para renombrar",
   newChat: "Nueva conversación", newChatTitle: "Nueva conversación", search: "Buscar...", settings: "Ajustes", appearance: "Apariencia",
   placeholder: "Escribe tu mensaje...", welcomeTitle: "¿Cómo puedo ayudarte?",
   welcomeText: "Haz una pregunta, pide código, genera imágenes... Prueba <b>\"Dibújame un gato\"</b> o haz clic en el botón 🎨.",
@@ -9023,6 +9262,128 @@ es: {
 },
 
   fr: {
+    tipCollapse: "Basculer la barre latérale (Ctrl+B)",
+    tipScrollBottom: "Défiler en bas",
+    dropFilesHere: "Déposez vos fichiers ici",
+    tipSend: "Envoyer",
+    imgGenerated: "Image générée",
+    colorDefault: "Par défaut (or)",
+    colorBlue: "Bleu",
+    colorViolet: "Violet",
+    colorPink: "Rose",
+    colorRed: "Rouge",
+    colorEmerald: "Émeraude",
+    colorCyan: "Cyan",
+    colorOrange: "Orange",
+    appAnimations: "Animations",
+    animHint: "Effets visuels sur les boutons, les messages et les fenêtres",
+    genFreq: "Pénalité de fréquence",
+    genPres: "Pénalité de présence",
+    scOr: "bouton ou",
+    closeLabel: "Fermer",
+    confirmTitle: "Confirmation",
+    confirmBtn: "Confirmer",
+    welcomePrompt1: "/image un chat astronaute sur la lune",
+    welcomePrompt2: "Explique-moi les principes SOLID avec des exemples concrets en JavaScript.",
+    welcomePrompt3: "Compare les avantages et inconvénients de React, Vue et Svelte en 2026.",
+    ctxUnknownLimit: "limite inconnue",
+    ctxNoKnownLimit: "Aucune limite connue pour ce modèle.",
+    ctxLimit: "Limite : {l} tokens",
+    toastImgDownloaded: "Image téléchargée",
+    toastDownloadFailed: "Téléchargement impossible",
+    tipDownload: "Télécharger",
+    tipNewVersion: "Nouvelle version",
+    tipEditResend: "Modifier et renvoyer",
+    titleImage: "Image jointe",
+    titleFile: "Fichier: {n}",
+    errPuterLoad: "Impossible de charger Puter (réseau ?)",
+    errAgnesKeyImage: "Veuillez configurer votre clé API Agnes dans les paramètres pour générer des images.",
+    errImageApi: "Erreur API Image : {s} - {d}",
+    errNoImage: "Aucune image retournée par l'API.",
+    errImageFormat: "Format de réponse inconnu de l'API d'image",
+    reasoningLabel: "Réflexion",
+    reasoningDone: "terminée",
+    errTtsUnsupported: "La synthèse vocale n'est pas supportée par ce navigateur.",
+    toastCopied: "Copié !",
+    errPuterFail: "Erreur avec Puter : {m}",
+    errKeyMissing: "Clé API manquante pour {p}. Ouvrez les paramètres.",
+    errSelectModel: "Veuillez sélectionner un modèle.",
+    errFormatUnsupported: "Format non supporté",
+    errOverloaded: "Le serveur est actuellement surchargé. Veuillez réessayer dans quelques minutes.",
+    errCtxTitle: "Conversation trop longue pour ce modèle",
+    errCtxDetail: "Le modèle « {m} » ne peut pas traiter un historique aussi long.",
+    errCtxStats: "📊 Votre conversation : ~{a} tokens\n📏 Limite du modèle : {l} tokens",
+    errCtxSolutions: "💡 Solutions :\n• Démarrez une nouvelle conversation (Ctrl+K)\n• Supprimez des messages anciens de cette conversation\n• Changez pour un modèle avec un contexte plus grand (ex. Gemini : 1M tokens)",
+    actNewChat: "🆕 Nouvelle conversation",
+    actChangeModel: "⚙️ Changer de modèle",
+    errKeyTitle: "Clé API invalide ou manquante",
+    errKeyDetail: "La clé API de {p} est invalide, expirée ou absente.\nAllez dans les paramètres pour la vérifier ou la renouveler.",
+    actOpenSettings: "⚙️ Ouvrir les paramètres",
+    errRateTitle: "Limite de requêtes atteinte",
+    errRateDetail: "Vous avez atteint la limite imposée par {p}.\nAttendez quelques minutes avant de réessayer.",
+    actRetry: "🔄 Réessayer",
+    errPolicyTitle: "Contenu refusé par les filtres",
+    errPolicyDetail: "Votre message a été bloqué par les filtres de sécurité de {p}.\nReformulez votre demande autrement.",
+    errServerTitle: "Serveur {p} indisponible",
+    errServerDetail: "Le service rencontre des difficultés temporaires.\nRéessayez dans quelques instants.",
+    errNetTitle: "Erreur réseau",
+    errNetDetail: "Impossible de contacter {p}.\nVérifiez votre connexion internet et que le service n'est pas bloqué par un pare-feu/proxy.",
+    errTimeoutTitle: "Délai dépassé",
+    errTimeoutDetail: "La requête a pris trop de temps à répondre.\nRéessayez ou essayez avec un message plus court.",
+    errImageTitle: "Erreur de génération d'image",
+    actCheckKey: "⚙️ Vérifier la clé API",
+    errUnexpected: "Erreur inattendue",
+    errKeyInvalidHttp: "Clé invalide (HTTP {s})",
+    errHttp: "Erreur HTTP {s}",
+    toastKeyRefused: "Clé API invalide ou refusée.",
+    toastServerUnreachable: "Impossible de joindre le serveur (CORS/Internet).",
+    toastSaveError: "❌ Erreur de sauvegarde : {m}",
+    toastLoadingRetry: "Chargement en cours… réessayez dans un instant.",
+    toastHeavyImages: "⚠️ Images lourdes (~{mb} MB) — risque de quota localStorage",
+    toastImagesUnreadable: "Certaines images n'ont pas pu être lues.",
+    notifImageReady: "🎨 Image prête",
+    notifReplyReady: "✅ Réponse prête",
+    genCancelled: "[génération annulée]",
+    toastContinueImage: "La continuation n'est pas supportée pour les images générées.",
+    toastContinueEmpty: "Le modèle n'a rien ajouté ou n'a pas repris au bon endroit. Réessayez « Continuer ».",
+    toastContinueError: "Erreur lors de la continuation : {m}",
+    toastIdbOn: "🚀 Stockage étendu (IndexedDB) activé",
+    toastIdbOff: "📦 Stockage local standard activé",
+    tipEditLimits: "Configurer les limites manuellement",
+    toastKeySaved: "Clé {p} enregistrée",
+    promptPasteKey: "Colle ta clé API pour {p} afin de récupérer les modèles :",
+    toastNoTestUrl: "Aucune URL de test configurée pour ce fournisseur.",
+    btnLoading: "⏳ Chargement...",
+    btnFetchModels: "🔄 Récupérer les modèles",
+    toastEndpointUpdated: "Endpoint mis à jour",
+    linkGetKey: "Obtenir une clé ↗",
+    keyPlaceholder: "Clé API {p}",
+    promptNewModel: "Entrez l'ID du nouveau modèle :",
+    confirmDelProvider: "Supprimer ce fournisseur personnalisé ?",
+    toastCpRequired: "Nom, endpoint et au moins un modèle requis.",
+    toastCpAdded: "Fournisseur « {l} » ajouté",
+    toastExported: "Conversations exportées",
+    toastImported: "{n} conversation(s) importée(s)",
+    toastInvalidFile: "Fichier invalide : {m}",
+    confirmResetSettings: "Réinitialiser tous les paramètres (apparence, génération, chat) ?",
+    resetSettingsTitle: "Réinitialiser les paramètres",
+    resetBtnShort: "Réinitialiser",
+    toastSettingsReset: "Paramètres réinitialisés",
+    confirmClearAll: "Supprimer TOUTES les conversations ? Cette action est irréversible.",
+    clearAllTitle: "Tout effacer",
+    toastClearedAll: "Conversations et images supprimées",
+    confirmClearKeys: "Supprimer toutes les clés API ?",
+    clearKeysTitle: "Réinitialiser les clés API",
+    clearKeysOk: "Réinitialiser les clés",
+    toastKeysCleared: "Clés supprimées",
+    toastFileTooBig: "Le fichier « {f} » dépasse 4 Mo.",
+    toastPastedTooBig: "L'image collée dépasse 4 Mo.",
+    toastImagePasted: "Image collée !",
+    toastFileTypeUnsupported: "Type de fichier non supporté : {f}",
+    tipRemove: "Supprimer",
+    tipAttachedFile: "Fichier joint : {f}",
+    toastStorageFull: "⚠️ Stockage saturé ({mb} Mo, {c} conversations).\n💡 Activez le « Stockage étendu » dans les paramètres ou exportez vos données.",
+    tipRenameDbl: "Double-cliquez pour renommer",
     newChat: "Nouvelle conversation", newChatTitle: "Nouvelle conversation", search: "Rechercher…", settings: "Paramètres", appearance: "Apparence",
     placeholder: "Écrivez votre message…", welcomeTitle: "Comment puis-je vous aider ?", 
     welcomeText: "Posez une question, demandez du code, générez des images… Essayez <b>\"Dessine-moi un chat\"</b> ou cliquez sur le bouton 🎨.",
@@ -9154,6 +9515,128 @@ es: {
   },
 
   en: {
+    tipCollapse: "Toggle sidebar (Ctrl+B)",
+    tipScrollBottom: "Scroll to bottom",
+    dropFilesHere: "Drop your files here",
+    tipSend: "Send",
+    imgGenerated: "Generated image",
+    colorDefault: "Default (gold)",
+    colorBlue: "Blue",
+    colorViolet: "Purple",
+    colorPink: "Pink",
+    colorRed: "Red",
+    colorEmerald: "Emerald",
+    colorCyan: "Cyan",
+    colorOrange: "Orange",
+    appAnimations: "Animations",
+    animHint: "Visual effects on buttons, messages and windows",
+    genFreq: "Frequency penalty",
+    genPres: "Presence penalty",
+    scOr: "button or",
+    closeLabel: "Close",
+    confirmTitle: "Confirmation",
+    confirmBtn: "Confirm",
+    welcomePrompt1: "/image an astronaut cat on the moon",
+    welcomePrompt2: "Explain the SOLID principles to me with concrete JavaScript examples.",
+    welcomePrompt3: "Compare the pros and cons of React, Vue and Svelte in 2026.",
+    ctxUnknownLimit: "unknown limit",
+    ctxNoKnownLimit: "No known limit for this model.",
+    ctxLimit: "Limit: {l} tokens",
+    toastImgDownloaded: "Image downloaded",
+    toastDownloadFailed: "Download failed",
+    tipDownload: "Download",
+    tipNewVersion: "New version",
+    tipEditResend: "Edit and resend",
+    titleImage: "Attached image",
+    titleFile: "File: {n}",
+    errPuterLoad: "Unable to load Puter (network?)",
+    errAgnesKeyImage: "Please set your Agnes API key in the settings to generate images.",
+    errImageApi: "Image API error: {s} - {d}",
+    errNoImage: "No image returned by the API.",
+    errImageFormat: "Unknown response format from the image API",
+    reasoningLabel: "Reasoning",
+    reasoningDone: "done",
+    errTtsUnsupported: "Speech synthesis is not supported by this browser.",
+    toastCopied: "Copied!",
+    errPuterFail: "Puter error: {m}",
+    errKeyMissing: "API key missing for {p}. Open the settings.",
+    errSelectModel: "Please select a model.",
+    errFormatUnsupported: "Unsupported format",
+    errOverloaded: "The server is currently overloaded. Please try again in a few minutes.",
+    errCtxTitle: "Conversation too long for this model",
+    errCtxDetail: "The model “{m}” cannot process a history this long.",
+    errCtxStats: "📊 Your conversation: ~{a} tokens\n📏 Model limit: {l} tokens",
+    errCtxSolutions: "💡 Solutions:\n• Start a new conversation (Ctrl+K)\n• Delete older messages from this conversation\n• Switch to a model with a larger context (e.g. Gemini: 1M tokens)",
+    actNewChat: "🆕 New chat",
+    actChangeModel: "⚙️ Change model",
+    errKeyTitle: "Invalid or missing API key",
+    errKeyDetail: "The {p} API key is invalid, expired or missing.\nGo to the settings to check or renew it.",
+    actOpenSettings: "⚙️ Open settings",
+    errRateTitle: "Rate limit reached",
+    errRateDetail: "You have reached the limit set by {p}.\nWait a few minutes before trying again.",
+    actRetry: "🔄 Retry",
+    errPolicyTitle: "Content rejected by filters",
+    errPolicyDetail: "Your message was blocked by {p}'s safety filters.\nTry rephrasing your request.",
+    errServerTitle: "{p} server unavailable",
+    errServerDetail: "The service is having temporary issues.\nTry again in a few moments.",
+    errNetTitle: "Network error",
+    errNetDetail: "Unable to reach {p}.\nCheck your internet connection and that the service isn't blocked by a firewall/proxy.",
+    errTimeoutTitle: "Timed out",
+    errTimeoutDetail: "The request took too long to respond.\nTry again or use a shorter message.",
+    errImageTitle: "Image generation error",
+    actCheckKey: "⚙️ Check API key",
+    errUnexpected: "Unexpected error",
+    errKeyInvalidHttp: "Invalid key (HTTP {s})",
+    errHttp: "HTTP error {s}",
+    toastKeyRefused: "API key invalid or rejected.",
+    toastServerUnreachable: "Unable to reach the server (CORS/Internet).",
+    toastSaveError: "❌ Save error: {m}",
+    toastLoadingRetry: "Loading… try again in a moment.",
+    toastHeavyImages: "⚠️ Heavy images (~{mb} MB) — risk of exceeding the localStorage quota",
+    toastImagesUnreadable: "Some images could not be read.",
+    notifImageReady: "🎨 Image ready",
+    notifReplyReady: "✅ Reply ready",
+    genCancelled: "[generation cancelled]",
+    toastContinueImage: "Continuing is not supported for generated images.",
+    toastContinueEmpty: "The model added nothing or did not resume at the right place. Try “Continue” again.",
+    toastContinueError: "Error while continuing: {m}",
+    toastIdbOn: "🚀 Extended storage (IndexedDB) enabled",
+    toastIdbOff: "📦 Standard local storage enabled",
+    tipEditLimits: "Configure limits manually",
+    toastKeySaved: "{p} key saved",
+    promptPasteKey: "Paste your {p} API key to fetch the models:",
+    toastNoTestUrl: "No test URL configured for this provider.",
+    btnLoading: "⏳ Loading...",
+    btnFetchModels: "🔄 Fetch models",
+    toastEndpointUpdated: "Endpoint updated",
+    linkGetKey: "Get a key ↗",
+    keyPlaceholder: "{p} API key",
+    promptNewModel: "Enter the new model ID:",
+    confirmDelProvider: "Delete this custom provider?",
+    toastCpRequired: "Name, endpoint and at least one model are required.",
+    toastCpAdded: "Provider “{l}” added",
+    toastExported: "Conversations exported",
+    toastImported: "{n} conversation(s) imported",
+    toastInvalidFile: "Invalid file: {m}",
+    confirmResetSettings: "Reset all settings (appearance, generation, chat)?",
+    resetSettingsTitle: "Reset settings",
+    resetBtnShort: "Reset",
+    toastSettingsReset: "Settings reset",
+    confirmClearAll: "Delete ALL conversations? This action cannot be undone.",
+    clearAllTitle: "Clear everything",
+    toastClearedAll: "Conversations and images deleted",
+    confirmClearKeys: "Delete all API keys?",
+    clearKeysTitle: "Reset API keys",
+    clearKeysOk: "Reset keys",
+    toastKeysCleared: "Keys deleted",
+    toastFileTooBig: "The file “{f}” exceeds 4 MB.",
+    toastPastedTooBig: "The pasted image exceeds 4 MB.",
+    toastImagePasted: "Image pasted!",
+    toastFileTypeUnsupported: "Unsupported file type: {f}",
+    tipRemove: "Remove",
+    tipAttachedFile: "Attached file: {f}",
+    toastStorageFull: "⚠️ Storage full ({mb} MB, {c} conversations).\n💡 Enable “Extended storage” in the settings or export your data.",
+    tipRenameDbl: "Double-click to rename",
     newChat: "New chat", newChatTitle: "New chat", search: "Search...", settings: "Settings", appearance: "Appearance",
     placeholder: "Type your message...", welcomeTitle: "How can I help you?", 
     welcomeText: "Ask a question, request code, generate images... Try <b>\"Draw me a cat\"</b> or click the 🎨 button.",
@@ -9285,6 +9768,128 @@ es: {
   },
 
   it: {
+    tipCollapse: "Mostra/nascondi barra laterale (Ctrl+B)",
+    tipScrollBottom: "Scorri in fondo",
+    dropFilesHere: "Trascina qui i tuoi file",
+    tipSend: "Invia",
+    imgGenerated: "Immagine generata",
+    colorDefault: "Predefinito (oro)",
+    colorBlue: "Blu",
+    colorViolet: "Viola",
+    colorPink: "Rosa",
+    colorRed: "Rosso",
+    colorEmerald: "Smeraldo",
+    colorCyan: "Ciano",
+    colorOrange: "Arancione",
+    appAnimations: "Animazioni",
+    animHint: "Effetti visivi su pulsanti, messaggi e finestre",
+    genFreq: "Penalità di frequenza",
+    genPres: "Penalità di presenza",
+    scOr: "pulsante o",
+    closeLabel: "Chiudi",
+    confirmTitle: "Conferma",
+    confirmBtn: "Conferma",
+    welcomePrompt1: "/image un gatto astronauta sulla luna",
+    welcomePrompt2: "Spiegami i principi SOLID con esempi concreti in JavaScript.",
+    welcomePrompt3: "Confronta vantaggi e svantaggi di React, Vue e Svelte nel 2026.",
+    ctxUnknownLimit: "limite sconosciuto",
+    ctxNoKnownLimit: "Nessun limite noto per questo modello.",
+    ctxLimit: "Limite: {l} token",
+    toastImgDownloaded: "Immagine scaricata",
+    toastDownloadFailed: "Download non riuscito",
+    tipDownload: "Scarica",
+    tipNewVersion: "Nuova versione",
+    tipEditResend: "Modifica e reinvia",
+    titleImage: "Immagine allegata",
+    titleFile: "File: {n}",
+    errPuterLoad: "Impossibile caricare Puter (rete?)",
+    errAgnesKeyImage: "Configura la tua chiave API di Agnes nelle impostazioni per generare immagini.",
+    errImageApi: "Errore API immagini: {s} - {d}",
+    errNoImage: "Nessuna immagine restituita dall'API.",
+    errImageFormat: "Formato di risposta sconosciuto dell'API immagini",
+    reasoningLabel: "Ragionamento",
+    reasoningDone: "completato",
+    errTtsUnsupported: "La sintesi vocale non è supportata da questo browser.",
+    toastCopied: "Copiato!",
+    errPuterFail: "Errore con Puter: {m}",
+    errKeyMissing: "Chiave API mancante per {p}. Apri le impostazioni.",
+    errSelectModel: "Seleziona un modello.",
+    errFormatUnsupported: "Formato non supportato",
+    errOverloaded: "Il server è attualmente sovraccarico. Riprova tra qualche minuto.",
+    errCtxTitle: "Conversazione troppo lunga per questo modello",
+    errCtxDetail: "Il modello «{m}» non può elaborare una cronologia così lunga.",
+    errCtxStats: "📊 La tua conversazione: ~{a} token\n📏 Limite del modello: {l} token",
+    errCtxSolutions: "💡 Soluzioni:\n• Avvia una nuova conversazione (Ctrl+K)\n• Elimina i messaggi più vecchi di questa conversazione\n• Passa a un modello con un contesto più ampio (es. Gemini: 1M token)",
+    actNewChat: "🆕 Nuova chat",
+    actChangeModel: "⚙️ Cambia modello",
+    errKeyTitle: "Chiave API non valida o mancante",
+    errKeyDetail: "La chiave API di {p} non è valida, è scaduta o manca.\nVai nelle impostazioni per verificarla o rinnovarla.",
+    actOpenSettings: "⚙️ Apri impostazioni",
+    errRateTitle: "Limite di richieste raggiunto",
+    errRateDetail: "Hai raggiunto il limite imposto da {p}.\nAttendi qualche minuto prima di riprovare.",
+    actRetry: "🔄 Riprova",
+    errPolicyTitle: "Contenuto rifiutato dai filtri",
+    errPolicyDetail: "Il tuo messaggio è stato bloccato dai filtri di sicurezza di {p}.\nRiformula la richiesta.",
+    errServerTitle: "Server {p} non disponibile",
+    errServerDetail: "Il servizio ha problemi temporanei.\nRiprova tra qualche istante.",
+    errNetTitle: "Errore di rete",
+    errNetDetail: "Impossibile contattare {p}.\nVerifica la connessione a internet e che il servizio non sia bloccato da un firewall/proxy.",
+    errTimeoutTitle: "Tempo scaduto",
+    errTimeoutDetail: "La richiesta ha impiegato troppo tempo a rispondere.\nRiprova o usa un messaggio più breve.",
+    errImageTitle: "Errore di generazione dell'immagine",
+    actCheckKey: "⚙️ Verifica la chiave API",
+    errUnexpected: "Errore imprevisto",
+    errKeyInvalidHttp: "Chiave non valida (HTTP {s})",
+    errHttp: "Errore HTTP {s}",
+    toastKeyRefused: "Chiave API non valida o rifiutata.",
+    toastServerUnreachable: "Impossibile raggiungere il server (CORS/Internet).",
+    toastSaveError: "❌ Errore di salvataggio: {m}",
+    toastLoadingRetry: "Caricamento in corso… riprova tra un attimo.",
+    toastHeavyImages: "⚠️ Immagini pesanti (~{mb} MB) — rischio di superare la quota di localStorage",
+    toastImagesUnreadable: "Alcune immagini non hanno potuto essere lette.",
+    notifImageReady: "🎨 Immagine pronta",
+    notifReplyReady: "✅ Risposta pronta",
+    genCancelled: "[generazione annullata]",
+    toastContinueImage: "La continuazione non è supportata per le immagini generate.",
+    toastContinueEmpty: "Il modello non ha aggiunto nulla o non ha ripreso nel punto giusto. Riprova «Continua».",
+    toastContinueError: "Errore durante la continuazione: {m}",
+    toastIdbOn: "🚀 Archiviazione estesa (IndexedDB) attivata",
+    toastIdbOff: "📦 Archiviazione locale standard attivata",
+    tipEditLimits: "Configura i limiti manualmente",
+    toastKeySaved: "Chiave {p} salvata",
+    promptPasteKey: "Incolla la tua chiave API di {p} per recuperare i modelli:",
+    toastNoTestUrl: "Nessun URL di test configurato per questo provider.",
+    btnLoading: "⏳ Caricamento...",
+    btnFetchModels: "🔄 Recupera modelli",
+    toastEndpointUpdated: "Endpoint aggiornato",
+    linkGetKey: "Ottieni una chiave ↗",
+    keyPlaceholder: "Chiave API {p}",
+    promptNewModel: "Inserisci l'ID del nuovo modello:",
+    confirmDelProvider: "Eliminare questo provider personalizzato?",
+    toastCpRequired: "Nome, endpoint e almeno un modello sono obbligatori.",
+    toastCpAdded: "Provider «{l}» aggiunto",
+    toastExported: "Conversazioni esportate",
+    toastImported: "{n} conversazione/i importata/e",
+    toastInvalidFile: "File non valido: {m}",
+    confirmResetSettings: "Reimpostare tutte le impostazioni (aspetto, generazione, chat)?",
+    resetSettingsTitle: "Reimposta impostazioni",
+    resetBtnShort: "Reimposta",
+    toastSettingsReset: "Impostazioni reimpostate",
+    confirmClearAll: "Eliminare TUTTE le conversazioni? Questa azione è irreversibile.",
+    clearAllTitle: "Cancella tutto",
+    toastClearedAll: "Conversazioni e immagini eliminate",
+    confirmClearKeys: "Eliminare tutte le chiavi API?",
+    clearKeysTitle: "Reimposta chiavi API",
+    clearKeysOk: "Reimposta chiavi",
+    toastKeysCleared: "Chiavi eliminate",
+    toastFileTooBig: "Il file «{f}» supera i 4 MB.",
+    toastPastedTooBig: "L'immagine incollata supera i 4 MB.",
+    toastImagePasted: "Immagine incollata!",
+    toastFileTypeUnsupported: "Tipo di file non supportato: {f}",
+    tipRemove: "Rimuovi",
+    tipAttachedFile: "File allegato: {f}",
+    toastStorageFull: "⚠️ Archiviazione piena ({mb} MB, {c} conversazioni).\n💡 Attiva «Archiviazione estesa» nelle impostazioni o esporta i tuoi dati.",
+    tipRenameDbl: "Doppio clic per rinominare",
     newChat: "Nuova chat", newChatTitle: "Nuova chat", search: "Cerca...", settings: "Impostazioni", appearance: "Aspetto",
     placeholder: "Scrivi il tuo messaggio...", welcomeTitle: "Come posso aiutarti?", 
     welcomeText: "Fai una domanda, chiedi codice, genera immagini... Prova <b>\"Disegnami un gatto\"</b> o clicca sul pulsante 🎨.",
@@ -9416,6 +10021,128 @@ es: {
   },
 
   tr: {
+    tipCollapse: "Kenar çubuğunu aç/kapat (Ctrl+B)",
+    tipScrollBottom: "En alta kaydır",
+    dropFilesHere: "Dosyalarınızı buraya bırakın",
+    tipSend: "Gönder",
+    imgGenerated: "Oluşturulan görsel",
+    colorDefault: "Varsayılan (altın)",
+    colorBlue: "Mavi",
+    colorViolet: "Mor",
+    colorPink: "Pembe",
+    colorRed: "Kırmızı",
+    colorEmerald: "Zümrüt",
+    colorCyan: "Camgöbeği",
+    colorOrange: "Turuncu",
+    appAnimations: "Animasyonlar",
+    animHint: "Düğmelerde, mesajlarda ve pencerelerde görsel efektler",
+    genFreq: "Sıklık cezası",
+    genPres: "Varlık cezası",
+    scOr: "düğme veya",
+    closeLabel: "Kapat",
+    confirmTitle: "Onay",
+    confirmBtn: "Onayla",
+    welcomePrompt1: "/image ayda bir astronot kedi",
+    welcomePrompt2: "Bana SOLID prensiplerini somut JavaScript örnekleriyle açıkla.",
+    welcomePrompt3: "2026'da React, Vue ve Svelte'in artılarını ve eksilerini karşılaştır.",
+    ctxUnknownLimit: "bilinmeyen sınır",
+    ctxNoKnownLimit: "Bu model için bilinen bir sınır yok.",
+    ctxLimit: "Sınır: {l} token",
+    toastImgDownloaded: "Görsel indirildi",
+    toastDownloadFailed: "İndirme başarısız",
+    tipDownload: "İndir",
+    tipNewVersion: "Yeni sürüm",
+    tipEditResend: "Düzenle ve yeniden gönder",
+    titleImage: "Ekli görsel",
+    titleFile: "Dosya: {n}",
+    errPuterLoad: "Puter yüklenemedi (ağ?)",
+    errAgnesKeyImage: "Görsel oluşturmak için ayarlarda Agnes API anahtarınızı yapılandırın.",
+    errImageApi: "Görsel API hatası: {s} - {d}",
+    errNoImage: "API herhangi bir görsel döndürmedi.",
+    errImageFormat: "Görsel API'sinden bilinmeyen yanıt biçimi",
+    reasoningLabel: "Düşünme",
+    reasoningDone: "tamamlandı",
+    errTtsUnsupported: "Bu tarayıcı konuşma sentezini desteklemiyor.",
+    toastCopied: "Kopyalandı!",
+    errPuterFail: "Puter hatası: {m}",
+    errKeyMissing: "{p} için API anahtarı eksik. Ayarları açın.",
+    errSelectModel: "Lütfen bir model seçin.",
+    errFormatUnsupported: "Desteklenmeyen biçim",
+    errOverloaded: "Sunucu şu anda aşırı yüklü. Lütfen birkaç dakika sonra tekrar deneyin.",
+    errCtxTitle: "Bu model için konuşma çok uzun",
+    errCtxDetail: "“{m}” modeli bu kadar uzun bir geçmişi işleyemiyor.",
+    errCtxStats: "📊 Konuşmanız: ~{a} token\n📏 Model sınırı: {l} token",
+    errCtxSolutions: "💡 Çözümler:\n• Yeni bir konuşma başlatın (Ctrl+K)\n• Bu konuşmadaki eski mesajları silin\n• Daha büyük bağlama sahip bir modele geçin (ör. Gemini: 1M token)",
+    actNewChat: "🆕 Yeni sohbet",
+    actChangeModel: "⚙️ Modeli değiştir",
+    errKeyTitle: "Geçersiz veya eksik API anahtarı",
+    errKeyDetail: "{p} API anahtarı geçersiz, süresi dolmuş veya eksik.\nKontrol etmek veya yenilemek için ayarlara gidin.",
+    actOpenSettings: "⚙️ Ayarları aç",
+    errRateTitle: "İstek sınırına ulaşıldı",
+    errRateDetail: "{p} tarafından belirlenen sınıra ulaştınız.\nTekrar denemeden önce birkaç dakika bekleyin.",
+    actRetry: "🔄 Tekrar dene",
+    errPolicyTitle: "İçerik filtreler tarafından reddedildi",
+    errPolicyDetail: "Mesajınız {p} güvenlik filtreleri tarafından engellendi.\nİsteğinizi farklı biçimde ifade edin.",
+    errServerTitle: "{p} sunucusu kullanılamıyor",
+    errServerDetail: "Hizmetin geçici sorunları var.\nBirkaç dakika sonra tekrar deneyin.",
+    errNetTitle: "Ağ hatası",
+    errNetDetail: "{p} ile bağlantı kurulamadı.\nİnternet bağlantınızı ve hizmetin bir güvenlik duvarı/proxy tarafından engellenmediğini kontrol edin.",
+    errTimeoutTitle: "Zaman aşımı",
+    errTimeoutDetail: "İstek yanıtlanması çok uzun sürdü.\nTekrar deneyin veya daha kısa bir mesaj kullanın.",
+    errImageTitle: "Görsel oluşturma hatası",
+    actCheckKey: "⚙️ API anahtarını kontrol et",
+    errUnexpected: "Beklenmeyen hata",
+    errKeyInvalidHttp: "Geçersiz anahtar (HTTP {s})",
+    errHttp: "HTTP hatası {s}",
+    toastKeyRefused: "API anahtarı geçersiz veya reddedildi.",
+    toastServerUnreachable: "Sunucuya ulaşılamıyor (CORS/İnternet).",
+    toastSaveError: "❌ Kaydetme hatası: {m}",
+    toastLoadingRetry: "Yükleniyor… birazdan tekrar deneyin.",
+    toastHeavyImages: "⚠️ Büyük görseller (~{mb} MB) — localStorage kotasını aşma riski",
+    toastImagesUnreadable: "Bazı görseller okunamadı.",
+    notifImageReady: "🎨 Görsel hazır",
+    notifReplyReady: "✅ Yanıt hazır",
+    genCancelled: "[oluşturma iptal edildi]",
+    toastContinueImage: "Oluşturulan görseller için devam ettirme desteklenmiyor.",
+    toastContinueEmpty: "Model hiçbir şey eklemedi veya doğru yerden devam etmedi. “Devam et”i yeniden deneyin.",
+    toastContinueError: "Devam ettirme sırasında hata: {m}",
+    toastIdbOn: "🚀 Genişletilmiş depolama (IndexedDB) etkin",
+    toastIdbOff: "📦 Standart yerel depolama etkin",
+    tipEditLimits: "Sınırları elle yapılandır",
+    toastKeySaved: "{p} anahtarı kaydedildi",
+    promptPasteKey: "Modelleri almak için {p} API anahtarınızı yapıştırın:",
+    toastNoTestUrl: "Bu sağlayıcı için test URL'si yapılandırılmamış.",
+    btnLoading: "⏳ Yükleniyor...",
+    btnFetchModels: "🔄 Modelleri getir",
+    toastEndpointUpdated: "Endpoint güncellendi",
+    linkGetKey: "Anahtar al ↗",
+    keyPlaceholder: "{p} API anahtarı",
+    promptNewModel: "Yeni modelin kimliğini girin:",
+    confirmDelProvider: "Bu özel sağlayıcı silinsin mi?",
+    toastCpRequired: "Ad, endpoint ve en az bir model gereklidir.",
+    toastCpAdded: "“{l}” sağlayıcısı eklendi",
+    toastExported: "Konuşmalar dışa aktarıldı",
+    toastImported: "{n} konuşma içe aktarıldı",
+    toastInvalidFile: "Geçersiz dosya: {m}",
+    confirmResetSettings: "Tüm ayarlar (görünüm, üretim, sohbet) sıfırlansın mı?",
+    resetSettingsTitle: "Ayarları sıfırla",
+    resetBtnShort: "Sıfırla",
+    toastSettingsReset: "Ayarlar sıfırlandı",
+    confirmClearAll: "TÜM konuşmalar silinsin mi? Bu işlem geri alınamaz.",
+    clearAllTitle: "Hepsini sil",
+    toastClearedAll: "Konuşmalar ve görseller silindi",
+    confirmClearKeys: "Tüm API anahtarları silinsin mi?",
+    clearKeysTitle: "API anahtarlarını sıfırla",
+    clearKeysOk: "Anahtarları sıfırla",
+    toastKeysCleared: "Anahtarlar silindi",
+    toastFileTooBig: "“{f}” dosyası 4 MB'ı aşıyor.",
+    toastPastedTooBig: "Yapıştırılan görsel 4 MB'ı aşıyor.",
+    toastImagePasted: "Görsel yapıştırıldı!",
+    toastFileTypeUnsupported: "Desteklenmeyen dosya türü: {f}",
+    tipRemove: "Kaldır",
+    tipAttachedFile: "Ekli dosya: {f}",
+    toastStorageFull: "⚠️ Depolama dolu ({mb} MB, {c} konuşma).\n💡 Ayarlarda “Genişletilmiş depolama”yı etkinleştirin veya verilerinizi dışa aktarın.",
+    tipRenameDbl: "Yeniden adlandırmak için çift tıklayın",
     newChat: "Yeni sohbet", newChatTitle: "Yeni sohbet", search: "Ara...", settings: "Ayarlar", appearance: "Görünüm",
     placeholder: "Mesajınızı yazın...", welcomeTitle: "Size nasıl yardımcı olabilirim?", 
     welcomeText: "Soru sorun, kod isteyin, resim oluşturun... <b>\"Bana bir kedi çiz\"</b> yazmayı deneyin veya 🎨 butonuna tıklayın.",
@@ -9547,6 +10274,27 @@ es: {
   }
 };
 
+// ==== Helpers i18n (clés manquantes, messages d'erreur traduits) ====
+function i18n(key, vars) {
+  const L = (typeof translations !== 'undefined' && translations[currentLang]) || translations.fr;
+  let str = L[key] !== undefined ? L[key] : (translations.fr[key] !== undefined ? translations.fr[key] : key);
+  if (vars) str = str.replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined && vars[k] !== null ? vars[k] : m));
+  return str;
+}
+function i18nError(key, vars, code) {
+  const e = new Error(i18n(key, vars));
+  if (code) e.code = code;
+  return e;
+}
+// Applique data-i18n / data-i18n-title / data-i18n-placeholder / data-i18n-aria / data-i18n-alt
+function applyI18nAttrs() {
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = i18n(el.getAttribute('data-i18n')); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = i18n(el.getAttribute('data-i18n-title')); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => { el.placeholder = i18n(el.getAttribute('data-i18n-placeholder')); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', i18n(el.getAttribute('data-i18n-aria'))); });
+  document.querySelectorAll('[data-i18n-alt]').forEach(el => { el.alt = i18n(el.getAttribute('data-i18n-alt')); });
+}
+
 let currentLang = localStorage.getItem('deepchat_lang')
   || (navigator.language || 'fr').slice(0, 2).toLowerCase();
 // Sécurité : si la langue détectée n'existe pas, on retombe sur le français
@@ -9554,6 +10302,8 @@ if (!translations[currentLang]) currentLang = 'fr';
 
 function applyLanguage(lang) {
   const t = translations[lang] || translations.fr;
+  currentLang = lang;
+  applyI18nAttrs();
   document.documentElement.lang = lang;
   const langSelect = $('languageSelect');
   if (langSelect) langSelect.value = lang;
@@ -9652,6 +10402,8 @@ document.querySelectorAll('.code-action-btn[data-action]').forEach(btn => {
     genTab.querySelectorAll('.form-label')[0].textContent = t.genSys;
     genTab.querySelector('.form-hint').textContent = t.genSysHint;
     genTab.querySelectorAll('.form-label')[1].textContent = t.genTemp;
+    genTab.querySelectorAll('.form-label')[3].textContent = t.genFreq;
+    genTab.querySelectorAll('.form-label')[4].textContent = t.genPres;
     genTab.querySelectorAll('.form-label')[5].textContent = t.genMax;
     
     // 👇 AJOUTS ICI 👇
@@ -9679,6 +10431,8 @@ document.querySelectorAll('.code-action-btn[data-action]').forEach(btn => {
     appTab.querySelectorAll('.form-label')[3].textContent = t.appBubble;
     appTab.querySelectorAll('.form-label')[4].textContent = t.appCompact;
     
+    const animToggleLabelEl = $('animToggleLabel');
+    if (animToggleLabelEl) animToggleLabelEl.innerHTML = `${t.activateLabel}<small>${t.animHint}</small>`;
     const compactToggleLabel = appTab.querySelector('.toggle-label');
     if (compactToggleLabel) {
       compactToggleLabel.innerHTML = `${t.activateLabel}<small>${t.compactModeHint}</small>`;
@@ -9742,12 +10496,10 @@ if (dataTab) {
     scList[3].textContent = t.scExport; scList[4].textContent = t.scSend; scList[5].textContent = t.scNewLine;
     scList[6].textContent = t.scImage; scList[7].textContent = t.scClose;
   }
-  const kbdList = document.querySelectorAll('.shortcut-list kbd');
-  if (kbdList.length >= 10) {
-    kbdList[6].textContent = t.enter;
-    kbdList[7].textContent = t.shiftEnter.split(' + ')[0];
-    kbdList[9].textContent = t.escape;
-  }
+  document.querySelectorAll('.shortcut-list kbd[data-k="enter"]').forEach(k => { k.textContent = t.enter; });
+  document.querySelectorAll('.shortcut-list kbd[data-k="shift"]').forEach(k => { k.textContent = t.shiftEnter.split(' + ')[0]; });
+  document.querySelectorAll('.shortcut-list kbd[data-k="esc"]').forEach(k => { k.textContent = t.escape; });
+  document.querySelectorAll('.shortcut-list [data-sc-or]').forEach(k => { k.textContent = t.scOr; });
 
   // --- ONGLET À PROPOS ---
   const aboutTab = document.querySelector('.tab-content[data-tab="about"]');
@@ -9812,6 +10564,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 function applyStaticLanguage(lang) {
   const t = translations[lang] || translations.fr;
+  applyI18nAttrs();
   const langSelect = $('languageSelect');
   if (langSelect) langSelect.value = lang;
 
