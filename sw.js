@@ -1,58 +1,82 @@
-const CACHE_NAME = 'b-ai-chat-v1';
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  './icon.svg'
+// DeepChat · service worker (cache d'exécution)
+// - Bibliothèques CDN (marked, DOMPurify, highlight.js, Puter, polices) : servies depuis le cache, mises à jour en arrière-plan
+// - Fichiers de l'appli : le réseau d'abord (3 s max), sinon le cache -> l'appli s'ouvre aussi hors ligne
+// - Les appels aux API d'IA ne sont JAMAIS mis en cache (autres domaines + requêtes POST ignorés)
+
+const VERSION = 'deepchat-v2';
+const CDN_HOSTS = [
+  'cdn.jsdelivr.net',
+  'cdnjs.cloudflare.com',
+  'js.puter.com',
+  'fonts.googleapis.com',
+  'fonts.gstatic.com'
 ];
 
-// Installation du Service Worker et mise en cache des fichiers de base
-self.addEventListener('install', (e) => {
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(ASSETS);
-    })
-  );
+// Fichiers de base mis en cache dès l'installation (comme ton ancien sw.js).
+// Chaque fichier est ajouté séparément : s'il en manque un (ex. ./index.html absent), l'installation ne plante pas.
+const PRECACHE = ['./', './index.html', './manifest.json', './icon.svg'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(VERSION);
+    await Promise.all(PRECACHE.map((u) => cache.add(u).catch(() => {})));
+  })());
   self.skipWaiting();
 });
 
-// Nettoyage des anciens caches si tu mets à jour l'application
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys.map((key) => {
-          if (key !== CACHE_NAME) return caches.delete(key);
-        })
-      );
-    })
-  );
-  self.clients.claim();
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k)));   // supprime aussi l'ancien cache « b-ai-chat-v1 »
+    await self.clients.claim();
+  })());
 });
 
-// Gestion des requêtes réseau :
-// Si c'est un fichier de l'app (HTML/CSS/JS/CDN), on prend le cache si hors-ligne.
-// Si c'est une requete API (Puter, OpenRouter...), on laisse passer directement sur internet.
-self.addEventListener('fetch', (e) => {
-  const url = new URL(e.request.url);
+function cacheable(res) {
+  return res && (res.ok || res.type === 'opaque');
+}
 
-  // On ne met PAS en cache les appels API
-  if (url.origin !== location.origin && !url.hostname.includes('cdnjs') && !url.hostname.includes('jsdelivr')) {
-    return;
+async function staleWhileRevalidate(req) {
+  const cache = await caches.open(VERSION);
+  const cached = await cache.match(req);
+  const refresh = fetch(req).then((res) => {
+    if (cacheable(res)) cache.put(req, res.clone()).catch(() => {});
+    return res;
+  }).catch(() => null);
+  if (cached) { refresh.catch(() => {}); return cached; }
+  const res = await refresh;
+  return res || Response.error();
+}
+
+async function networkFirst(req) {
+  const cache = await caches.open(VERSION);
+  try {
+    const res = await Promise.race([
+      fetch(req),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000))
+    ]);
+    if (cacheable(res)) cache.put(req, res.clone()).catch(() => {});
+    return res;
+  } catch (e) {
+    const cached = (await cache.match(req, { ignoreSearch: true })) || (await cache.match('./'));
+    return cached || Response.error();
   }
+}
 
-  e.respondWith(
-    caches.match(e.request).then((cachedResponse) => {
-      if (cachedResponse) {
-        // En arrière plan, on rafraîchit le cache
-        fetch(e.request).then((networkResponse) => {
-          if (networkResponse.status === 200) {
-            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, networkResponse));
-          }
-        }).catch(() => {});
-        return cachedResponse;
-      }
-      return fetch(e.request);
-    })
-  );
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+
+  const isCdn = CDN_HOSTS.indexOf(url.hostname) !== -1;
+  const isSameOrigin = url.origin === self.location.origin;
+  if (!isCdn && !isSameOrigin) return;            // API d'IA, etc. : réseau direct, jamais de cache
+
+  if (isSameOrigin && req.mode === 'navigate') {
+    event.respondWith(networkFirst(req));
+  } else {
+    event.respondWith(staleWhileRevalidate(req));
+  }
 });
