@@ -9,12 +9,13 @@
 <meta name="theme-color" content="#121212">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 <link id="hljs-theme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
-<!-- ✨ Bibliothèque pour Puter ✨ -->
-<script src="https://js.puter.com/v2/"></script>
+<!-- Puter est chargé à la demande (voir ensurePuter) -->
 <style>
 :root {
   --bg-app: #121212;
@@ -473,7 +474,6 @@ body.sidebar-collapsed .footer-btn { width: 44px; height: 44px; padding: 0; just
   height: 100%;
   overflow-y: auto;
   padding: 24px 24px 12px;
-  will-change: scroll-position;
   contain: layout style;
 }
 .messages-inner {
@@ -3112,6 +3112,35 @@ button, .conv-item, .welcome-card, .file-chip, .icon-btn, .action-btn { touch-ac
 @media (pointer: coarse) {
   html.fx-vv, html.fx-vv body { height: var(--vvh, 100dvh); }
 }
+
+/* ===== COUCHE 7 : performance (moins de repeints, moins de mémoire) ===== */
+/* Lueur de la bulle pendant la réponse : on anime seulement l'opacité (accélérée par le GPU) au lieu de box-shadow (repeint à chaque image) */
+@keyframes fxGlowOp { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble { animation: none; }
+body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  box-shadow: 0 0 18px -5px rgba(251, 191, 36, .45);
+  box-shadow: 0 0 18px -5px color-mix(in srgb, var(--accent) 45%, transparent);
+  animation: fxGlowOp 2.4s ease-in-out infinite;
+}
+
+/* Bouton « messages précédents » (longues conversations : on n'affiche d'abord que les derniers messages) */
+.earlier-loader { display: flex; justify-content: center; padding: 2px 0 6px; }
+.earlier-btn {
+  font-size: 12px; color: var(--text-secondary); background: var(--bg-input);
+  border: 1px solid var(--border); border-radius: 999px; padding: 6px 14px; min-height: 32px;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.earlier-btn:hover { color: var(--accent); border-color: var(--accent); }
+.earlier-btn:active { background: var(--bg-hover); }
+
+@media (max-width: 768px) {
+  /* Les gros flous plein écran coûtent cher sur téléphone */
+  #splashScreen.hidden { filter: none; }
+  .splash-blob { filter: blur(40px); }
+  .modal-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .earlier-btn { min-height: 36px; }
+}
 </style>
 </head>
 <body>
@@ -4181,6 +4210,22 @@ customProviders.forEach(cp => {
 
 let conversations = {};
 let isHydrating = true;
+
+// Puter est chargé seulement quand on en a besoin
+let _puterPromise = null;
+function ensurePuter() {
+  if (window.puter) return Promise.resolve();
+  if (_puterPromise) return _puterPromise;
+  _puterPromise = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = 'https://js.puter.com/v2/';
+    sc.async = true;
+    sc.onload = () => resolve();
+    sc.onerror = () => { _puterPromise = null; sc.remove(); reject(new Error('Impossible de charger Puter (réseau ?)')); };
+    document.head.appendChild(sc);
+  });
+  return _puterPromise;
+}
 let currentConvId = null;
 let apiKeys = JSON.parse(localStorage.getItem('deepchat_keys') || '{}');
 let currentAttachedFiles = [];
@@ -5546,6 +5591,7 @@ if (!okDeleteConv) return;
   conv.messages.forEach(m => {
     if (Array.isArray(m.images)) m.images.forEach(img => { if (img.idbKey) toDelete.push(img.idbKey); });
     if (m.imageIdbKey) toDelete.push(m.imageIdbKey);
+    if (typeof m.content === 'string' && m.content.startsWith('![IMAGE]idb:')) toDelete.push(m.content.substring(12));
   });
   for (const key of toDelete) await idbDeleteImage(key);
 
@@ -5564,8 +5610,24 @@ idbSaveDrafts(drafts).catch(() => {});
 }
 let saveQueue = Promise.resolve();
 
+// Copie légère : on ne duplique pas les images en mémoire (avant : JSON.parse(JSON.stringify(...)) de TOUT à chaque sauvegarde)
+function cloneConversationsForStorage(src) {
+  const out = {};
+  for (const id in src) {
+    const c = src[id];
+    const cc = Object.assign({}, c);
+    cc.messages = (Array.isArray(c.messages) ? c.messages : []).map((m) => {
+      const mm = Object.assign({}, m);
+      if (Array.isArray(m.images)) mm.images = m.images.map((img) => Object.assign({}, img));
+      return mm;
+    });
+    out[id] = cc;
+  }
+  return out;
+}
+
 async function serializeConversationsForStorage() {
-  const clone = JSON.parse(JSON.stringify(conversations));
+  const clone = cloneConversationsForStorage(conversations);
   for (const convId of Object.keys(clone)) {
     const conv = clone[convId];
     for (const msg of conv.messages) {
@@ -5641,63 +5703,89 @@ async function doSaveConversations() {
   }
 }
 
+// Plusieurs demandes rapprochées = une seule sauvegarde (elle lit l'état au moment où elle démarre)
+let saveQueued = false;
 function saveConversations() {
-  saveQueue = saveQueue.then(() => doSaveConversations()).catch(e => console.warn('[saveQueue]', e));
+  if (saveQueued) return saveQueue;
+  saveQueued = true;
+  saveQueue = saveQueue
+    .then(() => { saveQueued = false; return doSaveConversations(); })
+    .catch(e => { saveQueued = false; console.warn('[saveQueue]', e); });
   return saveQueue;
 }
 
-async function hydrateConversations() {
-  const t0 = performance.now();
+// Les images d'une conversation sont rechargées à la demande (ouverture de la conversation), pas toutes au démarrage
+const hydratedConvs = new Set();
+const hydratingConvs = new Map();
+
+async function hydrateOneConversation(convId) {
+  const conv = conversations[convId];
+  if (!conv || !Array.isArray(conv.messages)) return 0;
   let migrated = 0;
-  for (const convId of Object.keys(conversations)) {
-    const conv = conversations[convId];
-    for (const msg of conv.messages) {
-      if (Array.isArray(msg.images)) {
-        for (const img of msg.images) {
-          if (img.idbKey && !img.dataUrl) {
-            try {
-              const rec = await idbGetImage(img.idbKey);
-              if (rec && rec.blob) {
-                img.dataUrl = await blobToDataUrl(rec.blob);
-                img.base64 = await blobToBase64(rec.blob);
-                img.mime = img.mime || rec.mime || 'image/png';
-                migrated++;
-              } else {
-                img.dataUrl = '';
-                img.base64 = '';
-                img.missing = true;
-              }
-            } catch (e) {
-              console.warn('[IDB] hydrate image failed', img.idbKey, e.message);
+  for (const msg of conv.messages) {
+    if (Array.isArray(msg.images)) {
+      for (const img of msg.images) {
+        if (img.idbKey && !img.dataUrl) {
+          try {
+            const rec = await idbGetImage(img.idbKey);
+            if (rec && rec.blob) {
+              img.dataUrl = await blobToDataUrl(rec.blob);
+              const comma = img.dataUrl.indexOf(',');
+              img.base64 = comma >= 0 ? img.dataUrl.slice(comma + 1) : '';
+              img.mime = img.mime || rec.mime || 'image/png';
+              migrated++;
+            } else {
+              img.dataUrl = '';
+              img.base64 = '';
               img.missing = true;
             }
+          } catch (e) {
+            console.warn('[IDB] hydrate image failed', img.idbKey, e.message);
+            img.missing = true;
           }
-        }
-      }
-      if (typeof msg.content === 'string' && msg.content.startsWith('![IMAGE]idb:')) {
-        const idbKey = msg.content.substring(12);
-        try {
-          const rec = await idbGetImage(idbKey);
-          if (rec && rec.blob) {
-            const dataUrl = await blobToDataUrl(rec.blob);
-            msg.imageIdbKey = idbKey;
-            msg.content = `![IMAGE]${dataUrl}`;
-            migrated++;
-          } else {
-            msg.content = '[Image introuvable — storage corrompu]';
-            msg.imageMissing = true;
-          }
-        } catch (e) {
-          console.warn('[IDB] hydrate generated image failed', idbKey, e.message);
-          msg.content = '[Image introuvable]';
-          msg.imageMissing = true;
         }
       }
     }
+    if (typeof msg.content === 'string' && msg.content.startsWith('![IMAGE]idb:')) {
+      const idbKey = msg.content.substring(12);
+      try {
+        const rec = await idbGetImage(idbKey);
+        if (rec && rec.blob) {
+          const dataUrl = await blobToDataUrl(rec.blob);
+          msg.imageIdbKey = idbKey;
+          msg.content = `![IMAGE]${dataUrl}`;
+          migrated++;
+        } else {
+          msg.content = '[Image introuvable — storage corrompu]';
+          msg.imageMissing = true;
+        }
+      } catch (e) {
+        console.warn('[IDB] hydrate generated image failed', idbKey, e.message);
+        msg.content = '[Image introuvable]';
+        msg.imageMissing = true;
+      }
+    }
   }
-  if (migrated > 0) {
-    console.log(`[IDB] ${migrated} image(s) hydratée(s) en ${Math.round(performance.now() - t0)}ms`);
-  }
+  return migrated;
+}
+
+function hydrateConversation(convId) {
+  if (hydratedConvs.has(convId)) return Promise.resolve();
+  let p = hydratingConvs.get(convId);
+  if (p) return p;
+  p = hydrateOneConversation(convId)
+    .then(() => { hydratedConvs.add(convId); })
+    .finally(() => { hydratingConvs.delete(convId); });
+  hydratingConvs.set(convId, p);
+  return p;
+}
+
+// Sans argument : toutes les conversations (export). Avec une liste d'identifiants : seulement celles-ci.
+async function hydrateConversations(ids) {
+  const t0 = performance.now();
+  const list = Array.isArray(ids) ? ids : Object.keys(conversations);
+  for (const id of list) await hydrateConversation(id);
+  if (list.length > 1) console.log(`[IDB] ${list.length} conversation(s) hydratée(s) en ${Math.round(performance.now() - t0)}ms`);
 }
 
 function renderConversations() {
@@ -5831,6 +5919,103 @@ function addModelSwitchLine(label, ts) {
   });
 }
 
+// ===== Rendu de la conversation : longues conversations affichées par fenêtre =====
+const RENDER_WINDOW = 40;      // nombre de messages ajoutés à chaque fois
+const RENDER_THRESHOLD = 60;   // en dessous, on affiche tout d'un coup comme avant
+let earlierFrom = 0;
+let earlierBusy = false;
+let earlierIO = null;
+
+function renderMessageAt(conv, idx, isLastVisible) {
+  const m = conv.messages[idx];
+  if (!m || m.isHidden) return;
+  const contentToShow = (m.role === 'user' && m.displayContent !== undefined) ? m.displayContent : m.content;
+
+  // Changer de modèle = ce message utilisateur a un modelLabel différent du message utilisateur précédent
+  if (m.role === 'user' && m.modelLabel) {
+    let prevUserLabel = null;
+    for (let j = idx - 1; j >= 0; j--) {
+      if (conv.messages[j].modelLabel) { prevUserLabel = conv.messages[j].modelLabel; break; }
+    }
+    if (prevUserLabel !== null && prevUserLabel !== m.modelLabel) {
+      addModelSwitchLine(m.modelLabel, m.timestamp);
+    }
+  }
+
+  addMessage(m.role, contentToShow, {
+    isLast: isLastVisible, files: m.files, images: m.images, timestamp: m.timestamp,
+    reasoning: m.reasoning, reasoningDuration: m.reasoningDuration,
+    sources: m.sources, webQueries: m.webQueries,
+    skipScroll: true, messageIndex: idx,
+    imagePrompt: m.imagePrompt, imageRatio: m.imageRatio, imageSize: m.imageSize
+  });
+}
+
+function earlierLabel() {
+  const L = {
+    fr: 'Afficher les messages précédents', en: 'Show earlier messages', de: 'Frühere Nachrichten anzeigen',
+    es: 'Mostrar mensajes anteriores', it: 'Mostra i messaggi precedenti', tr: 'Önceki mesajları göster'
+  };
+  return L[currentLang] || L.fr;
+}
+
+function loadEarlierMessages() {
+  if (earlierBusy || earlierFrom <= 0) return;
+  const conv = conversations[currentConvId];
+  const sentinel = messagesInner.querySelector(':scope > .earlier-loader');
+  if (!conv || !sentinel) return;
+  earlierBusy = true;
+
+  const from = earlierFrom;
+  const newFrom = Math.max(0, from - RENDER_WINDOW);
+  const prevH = chatMessages.scrollHeight;
+  const prevTop = chatMessages.scrollTop;
+  const before = messagesInner.children.length;
+
+  for (let i = newFrom; i < from; i++) renderMessageAt(conv, i, false);
+
+  // addMessage ajoute en bas : on déplace les nouveaux éléments juste sous le bouton, sans animation
+  const frag = document.createDocumentFragment();
+  Array.from(messagesInner.children).slice(before).forEach((n) => {
+    if (n.style) n.style.animation = 'none';
+    const av = n.querySelector && n.querySelector(':scope > .avatar');
+    if (av) av.style.animation = 'none';
+    frag.appendChild(n);
+  });
+  sentinel.after(frag);
+  earlierFrom = newFrom;
+
+  // La vue reste exactement au même endroit malgré les messages ajoutés au-dessus
+  chatMessages.style.overflowAnchor = 'none';
+  chatMessages.scrollTop = prevTop + (chatMessages.scrollHeight - prevH);
+
+  if (earlierFrom <= 0) {
+    sentinel.remove();
+    if (earlierIO) { earlierIO.disconnect(); earlierIO = null; }
+  }
+  requestAnimationFrame(() => { chatMessages.style.overflowAnchor = ''; earlierBusy = false; });
+}
+
+function installEarlierLoader(start) {
+  earlierFrom = start;
+  earlierBusy = false;
+  const el = document.createElement('div');
+  el.className = 'earlier-loader';
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'earlier-btn';
+  b.textContent = earlierLabel();
+  b.onclick = loadEarlierMessages;
+  el.appendChild(b);
+  messagesInner.insertBefore(el, messagesInner.firstChild);
+  if ('IntersectionObserver' in window) {
+    earlierIO = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) loadEarlierMessages();
+    }, { root: chatMessages, rootMargin: '500px 0px 0px 0px' });
+    earlierIO.observe(el);
+  }
+}
+
 function renderCurrentConversation() {
   stopTTS();
   const activePreview = document.querySelector('.code-preview-container.active');
@@ -5838,37 +6023,20 @@ function renderCurrentConversation() {
     const btnClose = activePreview.querySelector('.code-preview-close');
     if (btnClose) btnClose.click();
   }
+  if (earlierIO) { earlierIO.disconnect(); earlierIO = null; }
+  earlierFrom = 0;
   messagesInner.innerHTML = '';
   const conv = conversations[currentConvId];
   if (!conv || !Array.isArray(conv.messages) || conv.messages.length === 0) { renderWelcome(); return; }
-  const visibleMessages = conv.messages.filter(m => !m.isHidden);
-  let prevModel = null;
-  conv.messages.forEach((m) => {
-    if (m.isHidden) return;
-    const isLastVisible = m === visibleMessages[visibleMessages.length - 1];
-    const idx = conv.messages.indexOf(m);
-    const contentToShow = (m.role === 'user' && m.displayContent !== undefined) ? m.displayContent : m.content;
 
-    // Recalcul : changer de modèle = ce user msg a un modelLabel différent du user msg précédent
-    if (m.role === 'user' && m.modelLabel) {
-      let prevUserLabel = null;
-      for (let j = idx - 1; j >= 0; j--) {
-        if (conv.messages[j].modelLabel) { prevUserLabel = conv.messages[j].modelLabel; break; }
-      }
-      if (prevUserLabel !== null && prevUserLabel !== m.modelLabel) {
-        addModelSwitchLine(m.modelLabel, m.timestamp);
-      }
-    }
+  let lastVisibleIdx = -1;
+  for (let i = conv.messages.length - 1; i >= 0; i--) {
+    if (!conv.messages[i].isHidden) { lastVisibleIdx = i; break; }
+  }
+  const start = conv.messages.length > RENDER_THRESHOLD ? conv.messages.length - RENDER_WINDOW : 0;
+  for (let i = start; i < conv.messages.length; i++) renderMessageAt(conv, i, i === lastVisibleIdx);
+  if (start > 0) installEarlierLoader(start);
 
-    addMessage(m.role, contentToShow, {
-
-      isLast: isLastVisible, files: m.files, images: m.images, timestamp: m.timestamp,
-      reasoning: m.reasoning, reasoningDuration: m.reasoningDuration,
-      sources: m.sources, webQueries: m.webQueries,
-      skipScroll: true, messageIndex: idx,
-      imagePrompt: m.imagePrompt, imageRatio: m.imageRatio, imageSize: m.imageSize
-    });
-  });
   scrollToBottom(true);
   requestAnimationFrame(() => { scrollToBottom(true); requestAnimationFrame(() => scrollToBottom(true)); });
   updateTokenCounter();
@@ -6280,6 +6448,7 @@ async function streamChatWithPuter(history, callbacks) {
     const model = getCurrentModel();
 
     try {
+        await ensurePuter();
         const response = await puter.ai.chat(apiMessages, {
             model: model,
             stream: true
@@ -9734,16 +9903,16 @@ function applyStaticLanguage(lang) {
       }
     } catch (e) { drafts = {}; }
 
-// 3. Hydrate les images
+// 3. Hydrate seulement la conversation qui va s'afficher (les autres : à l'ouverture)
+const ids = Object.keys(conversations).sort((a,b) => (conversations[b].updated || conversations[b].upd || conversations[b].created||0) - (conversations[a].upd || conversations[a].created||0));
 try {
-  await hydrateConversations();
+  await hydrateConversations(ids.length > 0 ? [ids[0]] : []);
 } catch (e) {
   console.error('[init] hydrate failed:', e);
   showToast((translations[currentLang] || translations.fr).loadImagesError, 'error');
 }
 isHydrating = false;
 
-    const ids = Object.keys(conversations).sort((a,b) => (conversations[b].updated || conversations[b].upd || conversations[b].created||0) - (conversations[a].upd || conversations[a].created||0));
     if (ids.length > 0) loadConversation(ids[0]);
     else newConversation();
     applyLanguage(currentLang);
@@ -10532,6 +10701,28 @@ isHydrating = false;
   }
 })();
 
+// ===== PERFORMANCE : chargement à la demande =====
+(function () {
+  // 1) Puter n'est chargé en avance que si c'est le fournisseur sélectionné (sinon : au premier usage)
+  const prov = document.getElementById('providerSelect');
+  const warm = () => {
+    if (prov && prov.value === 'puter' && typeof ensurePuter === 'function') ensurePuter().catch(() => {});
+  };
+  if (prov) prov.addEventListener('change', warm);
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1200));
+  window.addEventListener('load', () => idle(warm));
+
+  // 2) Les images d'une conversation ne sont rechargées depuis IndexedDB qu'à l'ouverture de cette conversation
+  if (typeof loadConversation === 'function' && typeof hydrateConversation === 'function') {
+    const _load = loadConversation;
+    loadConversation = function (id) {
+      if (!conversations[id] || hydratedConvs.has(id)) return _load.apply(this, arguments);
+      const self = this, args = arguments;
+      return hydrateConversation(id).catch(() => {}).then(() => _load.apply(self, args));
+    };
+  }
+})();
+
 // === SPLASH SCREEN v3 PREMIUM ===
 (function () {
   const splash = document.getElementById('splashScreen');
@@ -10560,9 +10751,9 @@ isHydrating = false;
   }
 
   // Progression en 3 temps : rapide → moyen → lent (jusqu'à 90%)
-  setTimeout(() => bumpProgress(40, 400), 100);
-  setTimeout(() => bumpProgress(75, 900), 500);
-  setTimeout(() => bumpProgress(90, 1100), 1400);
+  setTimeout(() => bumpProgress(40, 220), 40);
+  setTimeout(() => bumpProgress(75, 320), 240);
+  setTimeout(() => bumpProgress(90, 380), 520);
 
   const hide = () => {
     if (hidden) return;
@@ -10577,7 +10768,7 @@ isHydrating = false;
   };
 
   const fontsReady = (document.fonts && document.fonts.ready) || Promise.resolve();
-  const minDelay = new Promise(r => setTimeout(r, 2600));
+  const minDelay = new Promise(r => setTimeout(r, 900));
 
   // Attend la fin de l'hydratation (variable globale isHydrating)
   const hydrationReady = new Promise(r => {
@@ -10593,7 +10784,7 @@ isHydrating = false;
   // Le splash disparaît quand tout est prêt, avec plafond dur de 4.5s
   Promise.race([
     Promise.all([fontsReady, minDelay, hydrationReady]),
-    new Promise(r => setTimeout(r, 4500))
+    new Promise(r => setTimeout(r, 3000))
   ]).then(hide);
 })();
 
