@@ -6165,13 +6165,63 @@ async function restoreConversation(id) {
   updateArchiveBadge();
   showToast(i18n('archiveRestoredToast'), 'success');
 }
+// ===== Animation : la conversation « s'envole » vers le bouton Archives =====
+function flyToArchives(item, title) {
+  return new Promise(resolve => {
+    try {
+      const btn = document.getElementById('archivesBtn');
+      const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!item || !btn || reduce || !item.animate) return resolve(false);
+      const a = item.getBoundingClientRect(), b = btn.getBoundingClientRect();
+      if (!a.width || !b.width || b.bottom < 0 || b.top > window.innerHeight) return resolve(false);
+      const ghost = document.createElement('div');
+      ghost.textContent = (title || item.textContent || '').trim().slice(0, 40);
+      ghost.style.cssText =
+        `position:fixed;left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;` +
+        'box-sizing:border-box;display:flex;align-items:center;padding:0 12px;border-radius:10px;z-index:10000;' +
+        'pointer-events:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:13px;' +
+        'background:var(--bg-hover,#2a2a30);color:var(--text,#eee);border:1px solid var(--accent,#8b5cf6);' +
+        'box-shadow:0 6px 22px rgba(0,0,0,.45),0 0 14px color-mix(in srgb,var(--accent,#8b5cf6) 55%,transparent);';
+      document.body.appendChild(ghost);
+      item.style.visibility = 'hidden';
+      const dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+      const dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+      const anim = ghost.animate([
+        { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1, offset: 0 },
+        { transform: `translate(${dx * 0.15}px,${dy * 0.15 - 14}px) scale(.94) rotate(-2deg)`, opacity: 1, offset: 0.2 },
+        { transform: `translate(${dx}px,${dy}px) scale(.06) rotate(6deg)`, opacity: 0.2, offset: 1 }
+      ], { duration: 640, easing: 'cubic-bezier(.55,.05,.7,.35)', fill: 'forwards' });
+      const end = () => { ghost.remove(); resolve(true); };
+      anim.onfinish = end; anim.oncancel = end;
+      setTimeout(() => { if (ghost.isConnected) end(); }, 1500);   // sécurité
+    } catch (e) { console.warn('[archive anim]', e); resolve(false); }
+  });
+}
+function bounceArchiveBadge() {
+  try {
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const btn = document.getElementById('archivesBtn');
+    const bdg = document.getElementById('archBadge');
+    if (bdg && bdg.animate) bdg.animate(
+      [{ transform: 'scale(1)' }, { transform: 'scale(1.7)', offset: 0.3 }, { transform: 'scale(.85)', offset: 0.55 },
+       { transform: 'scale(1.2)', offset: 0.78 }, { transform: 'scale(1)' }],
+      { duration: 520, easing: 'ease-out' });
+    if (btn && btn.animate) btn.animate(
+      [{ boxShadow: '0 0 0 0 color-mix(in srgb,var(--accent,#8b5cf6) 70%,transparent)' },
+       { boxShadow: '0 0 0 12px transparent' }],
+      { duration: 600, easing: 'ease-out' });
+  } catch (e) { console.warn(e); }
+}
 // Le bouton corbeille de la barre latérale archive désormais la conversation
 async function deleteConversation(id) {
   if (!conversations[id]) return;
 
-  if (document.body.classList.contains('fx')) {
-    const _delItem = Array.from(conversationList.children).find(el => el.dataset && el.dataset.id === id);
-    if (_delItem) {
+  const _delItem = Array.from(conversationList.children).find(el => el.dataset && el.dataset.id === id);
+  let flew = false;
+  if (_delItem) {
+    flew = await flyToArchives(_delItem, conversations[id].title);
+    if (!flew && document.body.classList.contains('fx')) {
       _delItem.classList.add('fx-removing');
       await new Promise(r => setTimeout(r, 240));
     }
@@ -6189,6 +6239,7 @@ async function deleteConversation(id) {
   await saveConversations();
   renderConversations();
   updateArchiveBadge();
+  if (flew) bounceArchiveBadge();
   showToast(i18n('archivedToast'), 'success', 5000);
 }
 let saveQueue = Promise.resolve();
