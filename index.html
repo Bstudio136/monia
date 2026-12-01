@@ -3397,6 +3397,42 @@ body.fx .conv-item-delete:active { transform: scale(.9); }
 /* Compteur de tokens : la jauge se remplit plus doucement, le texte apparaît en fondu */
 body.fx .context-bar { transition: width .6s var(--ease-out), background .3s; }
 body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
+
+/* ============ PARTAGER UNE CONVERSATION ============ */
+.conv-item-share {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  display: none; align-items: center; justify-content: center;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+.conv-item:hover .conv-item-share { display: flex; }
+.conv-item-share:hover { background: var(--accent); color: var(--accent-text); }
+.conv-item-share svg { width: 13px; height: 13px; }
+.share-modal .modal { max-width: 520px; }
+.share-section { margin-bottom: 18px; }
+.share-section h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--text-primary); }
+.share-section p { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; line-height: 1.45; }
+.share-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.share-grid .btn { justify-content: center; }
+.share-input {
+  width: 100%; padding: 9px 12px; margin-bottom: 8px;
+  background: var(--bg-input); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 13px; font-family: inherit;
+}
+.share-input:focus { outline: none; border-color: var(--accent); }
+.share-check { display: flex; align-items: center; gap: 8px; font-size: 12.5px; margin: 6px 0 10px; color: var(--text-secondary); }
+.share-result { margin-top: 10px; display: none; gap: 6px; flex-direction: column; }
+.share-result.show { display: flex; }
+.share-result-row { display: flex; gap: 6px; }
+.share-result-row input { flex: 1; margin: 0; }
+.share-warn { font-size: 11.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+@media (max-width: 768px) {
+  .conv-item-share { width: 32px; height: 32px; min-width: 32px; min-height: 32px; display: flex;
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; }
+  .share-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -4014,6 +4050,43 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
 </div>
 
 <!-- MODALE DE CONFIRMATION ACCORDÉE AU SITE -->
+<div class="modal-overlay share-modal" id="shareModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="shareTitle">Partager la conversation</h2>
+      <button class="icon-btn" id="closeShareBtn" aria-label="Fermer" data-i18n-aria="closeLabel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="share-section">
+        <h4 id="shareLocalH"></h4>
+        <p id="shareLocalP"></p>
+        <div class="share-grid">
+          <button class="btn btn-secondary" id="shareDlHtml"></button>
+          <button class="btn btn-secondary" id="shareDlMd"></button>
+          <button class="btn btn-secondary" id="shareDlJson"></button>
+          <button class="btn btn-secondary" id="shareCopyTxt"></button>
+          <button class="btn btn-primary" id="shareNativeBtn" style="grid-column:1/-1"></button>
+        </div>
+      </div>
+      <div class="share-section">
+        <h4 id="shareOnlineH"></h4>
+        <p id="shareOnlineP"></p>
+        <input type="password" class="share-input" id="shareGhToken" autocomplete="off" spellcheck="false" placeholder="ghp_… / github_pat_…">
+        <label class="share-check"><input type="checkbox" id="sharePublicChk"><span id="sharePublicLbl"></span></label>
+        <button class="btn btn-primary" id="shareGistBtn" style="width:100%;justify-content:center"></button>
+        <div class="share-result" id="shareResult">
+          <div class="share-result-row"><input type="text" class="share-input" id="shareLinkGist" readonly><button class="btn btn-secondary" id="shareCopyGist"></button></div>
+          <div class="share-result-row"><input type="text" class="share-input" id="shareLinkView" readonly><button class="btn btn-secondary" id="shareCopyView"></button></div>
+        </div>
+        <div class="share-warn" id="shareWarn"></div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="modal-overlay confirm-modal" id="confirmModal">
   <div class="modal">
     <div class="modal-header">
@@ -6506,13 +6579,177 @@ function renderConversations() {
     del.title = t.tooltipArchive || t.tooltipDelete;
     del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
     del.onclick = (e) => { e.stopPropagation(); deleteConversation(c.id); };
+    const shareB = document.createElement('button');
+    shareB.className = 'conv-item-share';
+    shareB.title = t.tooltipShare || 'Partager';
+    shareB.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>';
+    shareB.onclick = (e) => { e.stopPropagation(); openShareModal(c.id); };
     item.appendChild(title);
     item.appendChild(edit);
+    item.appendChild(shareB);
     item.appendChild(del);
     item.onclick = () => loadConversation(c.id);
     conversationList.appendChild(item);
   });
 }
+
+// ===== Partage d'une conversation (local + GitHub Gist) =====
+let shareConvId = null;
+
+function shareMessages(conv) {
+  return (conv.messages || []).filter(m => !m.isHidden && (m.role === 'user' || m.role === 'assistant')).map(m => {
+    let text = m.role === 'user' ? (m.displayContent || m.content || '') : (m.content || '');
+    if (typeof text !== 'string') text = '';
+    if (/^data:image\//.test(text)) text = '[Image]';
+    return { role: m.role, text: text, ts: m.timestamp || 0, model: m.modelLabel || m.model || '' };
+  }).filter(m => m.text.trim());
+}
+
+function shareFileName(conv, ext) {
+  const base = (conv.title || 'conversation').replace(/[\\/:*?"<>|\n\r]+/g, ' ').trim().slice(0, 60) || 'conversation';
+  return base + '.' + ext;
+}
+
+function buildShareMarkdown(conv) {
+  const lines = ['# ' + (conv.title || 'Conversation'), ''];
+  shareMessages(conv).forEach(m => {
+    lines.push(m.role === 'user' ? '## 👤 ' + i18n('shareRoleUser') : '## 🤖 ' + (m.model || 'MONIA'), '', m.text, '');
+  });
+  return lines.join('\n');
+}
+
+function buildSharePlainText(conv) {
+  return shareMessages(conv).map(m => (m.role === 'user' ? i18n('shareRoleUser') : (m.model || 'MONIA')) + ' :\n' + m.text).join('\n\n');
+}
+
+function buildShareHtml(conv) {
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#8b5cf6';
+  const items = shareMessages(conv).map(m => {
+    let body;
+    try {
+      const raw = window.marked ? marked.parse(m.text) : escapeHtml(m.text).replace(/\n/g, '<br>');
+      body = window.DOMPurify ? DOMPurify.sanitize(raw) : escapeHtml(m.text).replace(/\n/g, '<br>');
+    } catch (e) { body = escapeHtml(m.text).replace(/\n/g, '<br>'); }
+    const who = m.role === 'user' ? '👤 ' + i18n('shareRoleUser') : '🤖 ' + escapeHtml(m.model || 'MONIA');
+    return '<div class="m ' + m.role + '"><div class="w">' + who + '</div><div class="b">' + body + '</div></div>';
+  }).join('\n');
+  const title = escapeHtml(conv.title || 'Conversation');
+  return '<!DOCTYPE html>\n<html lang="' + escapeHtml(currentLang || 'fr') + '"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' +
+    ':root{--a:' + accent + '}*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,sans-serif;background:#0f0f14;color:#e7e7ee}' +
+    '.wrap{max-width:820px;margin:0 auto;padding:24px 16px 60px}h1{font-size:22px;margin:0 0 4px}.sub{color:#8b8b9a;font-size:12px;margin-bottom:24px}' +
+    '.m{margin:14px 0;padding:12px 16px;border-radius:14px;background:#1a1a22;border:1px solid #2a2a35;overflow-wrap:anywhere}' +
+    '.m.user{background:var(--a);color:#fff;border-color:transparent}.w{font-size:11px;font-weight:700;opacity:.7;margin-bottom:6px}' +
+    'pre{background:#0a0a0f;color:#e7e7ee;padding:12px;border-radius:8px;overflow:auto}code{font-family:ui-monospace,Menlo,monospace;font-size:13px}' +
+    'img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #3a3a48;padding:4px 8px}a{color:#93c5fd}' +
+    '</style></head><body><div class="wrap"><h1>' + title + '</h1><div class="sub">MONIA · ' + new Date().toLocaleDateString() + '</div>' +
+    items + '</div></body></html>';
+}
+
+function shareDownload(content, name, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function shareCopy(text) {
+  try { await navigator.clipboard.writeText(text); }
+  catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } finally { ta.remove(); }
+  }
+  showToast(i18n('shareCopied'), 'success', 2200);
+}
+
+async function shareToGist(conv) {
+  const token = $('shareGhToken').value.trim();
+  if (!token) { showToast(i18n('shareNeedToken'), 'error'); $('shareGhToken').focus(); return; }
+  localStorage.setItem('deepchat_gh_token', token);
+  const btn = $('shareGistBtn');
+  btn.disabled = true; btn.textContent = i18n('shareSending');
+  try {
+    const res = await fetch('https://api.github.com/gists', {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        description: 'MONIA — ' + (conv.title || 'Conversation'),
+        public: $('sharePublicChk').checked,
+        files: {
+          'conversation.html': { content: buildShareHtml(conv) },
+          'conversation.md': { content: buildShareMarkdown(conv) }
+        }
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.message || ('HTTP ' + res.status));
+    const rawHtml = data.files && data.files['conversation.html'] && data.files['conversation.html'].raw_url;
+    $('shareLinkGist').value = data.html_url;
+    $('shareLinkView').value = rawHtml ? 'https://htmlpreview.github.io/?' + rawHtml : data.html_url;
+    $('shareResult').classList.add('show');
+    showToast(i18n('shareDone'), 'success');
+  } catch (err) {
+    showToast(i18n('shareFailed', { m: err.message }), 'error', 6000);
+  } finally {
+    btn.disabled = false; btn.textContent = i18n('shareGistBtn');
+  }
+}
+
+async function openShareModal(id) {
+  const conv = conversations[id];
+  if (!conv) return;
+  await hydrateConversation(id);
+  if (!shareMessages(conv).length) { showToast(i18n('shareEmpty'), 'error'); return; }
+  shareConvId = id;
+  $('shareTitle').textContent = i18n('shareTitle');
+  $('shareLocalH').textContent = i18n('shareLocalH');
+  $('shareLocalP').textContent = i18n('shareLocalP');
+  $('shareDlHtml').textContent = '🌐 ' + i18n('shareDlHtml');
+  $('shareDlMd').textContent = '📝 ' + i18n('shareDlMd');
+  $('shareDlJson').textContent = '🧩 ' + i18n('shareDlJson');
+  $('shareCopyTxt').textContent = '📋 ' + i18n('shareCopyTxt');
+  $('shareNativeBtn').textContent = '📤 ' + i18n('shareNative');
+  $('shareNativeBtn').style.display = navigator.share ? '' : 'none';
+  $('shareOnlineH').textContent = i18n('shareOnlineH');
+  $('shareOnlineP').textContent = i18n('shareOnlineP');
+  $('sharePublicLbl').textContent = i18n('sharePublic');
+  $('shareGistBtn').textContent = i18n('shareGistBtn');
+  $('shareCopyGist').textContent = i18n('shareCopyBtn');
+  $('shareCopyView').textContent = i18n('shareCopyBtn');
+  $('shareWarn').textContent = i18n('shareWarn');
+  $('shareGhToken').value = localStorage.getItem('deepchat_gh_token') || '';
+  $('sharePublicChk').checked = false;
+  $('shareResult').classList.remove('show');
+  $('shareModal').classList.add('open');
+}
+
+function closeShareModal() { $('shareModal').classList.remove('open'); shareConvId = null; }
+
+document.addEventListener('DOMContentLoaded', () => {
+  $('closeShareBtn').addEventListener('click', closeShareModal);
+  $('shareModal').addEventListener('click', e => { if (e.target === $('shareModal')) closeShareModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('shareModal').classList.contains('open')) closeShareModal(); });
+  const cur = () => conversations[shareConvId];
+  $('shareDlHtml').onclick = () => { const c = cur(); if (c) shareDownload(buildShareHtml(c), shareFileName(c, 'html'), 'text/html'); };
+  $('shareDlMd').onclick = () => { const c = cur(); if (c) shareDownload(buildShareMarkdown(c), shareFileName(c, 'md'), 'text/markdown'); };
+  $('shareDlJson').onclick = () => { const c = cur(); if (c) { const o = {}; o[c.id] = c; shareDownload(JSON.stringify(o, null, 2), shareFileName(c, 'json'), 'application/json'); } };
+  $('shareCopyTxt').onclick = () => { const c = cur(); if (c) shareCopy(buildSharePlainText(c)); };
+  $('shareNativeBtn').onclick = async () => {
+    const c = cur(); if (!c || !navigator.share) return;
+    try {
+      const file = new File([buildShareHtml(c)], shareFileName(c, 'html'), { type: 'text/html' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ title: c.title, files: [file] });
+      else await navigator.share({ title: c.title, text: buildSharePlainText(c) });
+    } catch (e) { if (e && e.name !== 'AbortError') showToast(i18n('shareFailed', { m: e.message }), 'error'); }
+  };
+  $('shareGistBtn').onclick = () => { const c = cur(); if (c) shareToGist(c); };
+  $('shareCopyGist').onclick = () => shareCopy($('shareLinkGist').value);
+  $('shareCopyView').onclick = () => shareCopy($('shareLinkView').value);
+});
 
 function modelChangeLabel(prev, cur) {
   if (!prev || !cur || prev === cur) return null;
@@ -9730,6 +9967,28 @@ const translations = {
   idbHint: "Ermöglicht das Speichern mehrerer GB an Unterhaltungen und Bildern (empfohlen)",
   activateLabel: "Aktivieren",
   tooltipRename: "Umbenennen",
+  tooltipShare: "Teilen",
+  shareTitle: "Unterhaltung teilen",
+  shareRoleUser: "Du",
+  shareLocalH: "Lokal",
+  shareLocalP: "Als Datei speichern oder über dein Gerät senden.",
+  shareDlHtml: "HTML-Seite",
+  shareDlMd: "Markdown",
+  shareDlJson: "JSON",
+  shareCopyTxt: "Text kopieren",
+  shareNative: "Über das Gerät teilen…",
+  shareOnlineH: "Online (GitHub Gist)",
+  shareOnlineP: "Erstellt einen Link, den jeder öffnen kann. Du brauchst ein GitHub-Token mit dem Recht „gist“.",
+  sharePublic: "Öffentlich (sonst geheim: nur mit Link)",
+  shareGistBtn: "Auf GitHub veröffentlichen",
+  shareCopyBtn: "Kopieren",
+  shareWarn: "Das Token wird nur in diesem Browser gespeichert. Teile nichts Vertrauliches öffentlich.",
+  shareNeedToken: "GitHub-Token eingeben",
+  shareSending: "Wird gesendet…",
+  shareDone: "Unterhaltung veröffentlicht",
+  shareFailed: "Teilen fehlgeschlagen: {m}",
+  shareEmpty: "Nichts zu teilen",
+  shareCopied: "Kopiert",
   tooltipDelete: "Löschen",
   tooltipAttach: "Datei anhängen",
   tooltipOpenSidebar: "Seitenleiste öffnen",
@@ -10006,6 +10265,28 @@ es: {
   idbHint: "Permite almacenar varios GB de conversaciones e imágenes (recomendado)",
   activateLabel: "Activar",
   tooltipRename: "Renombrar",
+  tooltipShare: "Compartir",
+  shareTitle: "Compartir la conversación",
+  shareRoleUser: "Tú",
+  shareLocalH: "Local",
+  shareLocalP: "Guárdala como archivo o envíala desde tu dispositivo.",
+  shareDlHtml: "Página HTML",
+  shareDlMd: "Markdown",
+  shareDlJson: "JSON",
+  shareCopyTxt: "Copiar el texto",
+  shareNative: "Compartir desde el dispositivo…",
+  shareOnlineH: "En línea (GitHub Gist)",
+  shareOnlineP: "Crea un enlace que cualquiera puede abrir. Necesitas un token de GitHub con el permiso «gist».",
+  sharePublic: "Público (si no, secreto: solo con el enlace)",
+  shareGistBtn: "Publicar en GitHub",
+  shareCopyBtn: "Copiar",
+  shareWarn: "El token solo se guarda en este navegador. No compartas públicamente nada confidencial.",
+  shareNeedToken: "Introduce un token de GitHub",
+  shareSending: "Enviando…",
+  shareDone: "Conversación publicada",
+  shareFailed: "Error al compartir: {m}",
+  shareEmpty: "Nada que compartir",
+  shareCopied: "Copiado",
   tooltipDelete: "Eliminar",
   tooltipAttach: "Adjuntar un archivo",
   tooltipOpenSidebar: "Abrir barra lateral",
@@ -10283,6 +10564,28 @@ es: {
     idbHint: "Permet de stocker plusieurs Go de conversations et d'images (recommandé)",
     activateLabel: "Activer",
     tooltipRename: "Renommer",
+    tooltipShare: "Partager",
+    shareTitle: "Partager la conversation",
+    shareRoleUser: "Vous",
+    shareLocalH: "En local",
+    shareLocalP: "Enregistrez-la en fichier ou envoyez-la depuis votre appareil.",
+    shareDlHtml: "Page HTML",
+    shareDlMd: "Markdown",
+    shareDlJson: "JSON",
+    shareCopyTxt: "Copier le texte",
+    shareNative: "Partager depuis l’appareil…",
+    shareOnlineH: "En ligne (GitHub Gist)",
+    shareOnlineP: "Crée un lien que tout le monde peut ouvrir. Il faut un jeton GitHub avec la permission « gist ».",
+    sharePublic: "Public (sinon secret : accessible uniquement avec le lien)",
+    shareGistBtn: "Publier sur GitHub",
+    shareCopyBtn: "Copier",
+    shareWarn: "Le jeton est conservé uniquement dans ce navigateur. Ne partagez rien de confidentiel publiquement.",
+    shareNeedToken: "Saisissez un jeton GitHub",
+    shareSending: "Envoi…",
+    shareDone: "Conversation publiée",
+    shareFailed: "Échec du partage : {m}",
+    shareEmpty: "Rien à partager",
+    shareCopied: "Copié",
     tooltipDelete: "Supprimer",
     tooltipAttach: "Joindre un fichier",
     tooltipOpenSidebar: "Ouvrir la barre latérale",
@@ -10560,6 +10863,28 @@ es: {
     idbHint: "Allows storing several GB of conversations and images (recommended)",
     activateLabel: "Enable",
     tooltipRename: "Rename",
+    tooltipShare: "Share",
+    shareTitle: "Share conversation",
+    shareRoleUser: "You",
+    shareLocalH: "Local",
+    shareLocalP: "Save it as a file or send it from your device.",
+    shareDlHtml: "HTML page",
+    shareDlMd: "Markdown",
+    shareDlJson: "JSON",
+    shareCopyTxt: "Copy text",
+    shareNative: "Share from device…",
+    shareOnlineH: "Online (GitHub Gist)",
+    shareOnlineP: "Creates a link anyone can open. You need a GitHub token with the “gist” permission.",
+    sharePublic: "Public (otherwise secret: link only)",
+    shareGistBtn: "Publish to GitHub",
+    shareCopyBtn: "Copy",
+    shareWarn: "The token is stored in this browser only. Do not publicly share anything confidential.",
+    shareNeedToken: "Enter a GitHub token",
+    shareSending: "Sending…",
+    shareDone: "Conversation published",
+    shareFailed: "Share failed: {m}",
+    shareEmpty: "Nothing to share",
+    shareCopied: "Copied",
     tooltipDelete: "Delete",
     tooltipAttach: "Attach a file",
     tooltipOpenSidebar: "Open sidebar",
@@ -10837,6 +11162,28 @@ es: {
     idbHint: "Consente di memorizzare diversi GB di conversazioni e immagini (consigliato)",
     activateLabel: "Attiva",
     tooltipRename: "Rinomina",
+    tooltipShare: "Condividi",
+    shareTitle: "Condividi la conversazione",
+    shareRoleUser: "Tu",
+    shareLocalH: "In locale",
+    shareLocalP: "Salvala come file o inviala dal tuo dispositivo.",
+    shareDlHtml: "Pagina HTML",
+    shareDlMd: "Markdown",
+    shareDlJson: "JSON",
+    shareCopyTxt: "Copia il testo",
+    shareNative: "Condividi dal dispositivo…",
+    shareOnlineH: "Online (GitHub Gist)",
+    shareOnlineP: "Crea un link che chiunque può aprire. Serve un token GitHub con il permesso «gist».",
+    sharePublic: "Pubblico (altrimenti segreto: solo con il link)",
+    shareGistBtn: "Pubblica su GitHub",
+    shareCopyBtn: "Copia",
+    shareWarn: "Il token viene salvato solo in questo browser. Non condividere pubblicamente nulla di riservato.",
+    shareNeedToken: "Inserisci un token GitHub",
+    shareSending: "Invio…",
+    shareDone: "Conversazione pubblicata",
+    shareFailed: "Condivisione non riuscita: {m}",
+    shareEmpty: "Niente da condividere",
+    shareCopied: "Copiato",
     tooltipDelete: "Elimina",
     tooltipAttach: "Allega un file",
     tooltipOpenSidebar: "Apri barra laterale",
@@ -11127,6 +11474,28 @@ es: {
     idbHint: "Birkaç GB konuşma ve resim depolamaya olanak tanır (önerilir)",
     activateLabel: "Etkinleştir",
     tooltipRename: "Yeniden adlandır",
+    tooltipShare: "Paylaş",
+    shareTitle: "Konuşmayı paylaş",
+    shareRoleUser: "Sen",
+    shareLocalH: "Yerel",
+    shareLocalP: "Dosya olarak kaydedin veya cihazınızdan gönderin.",
+    shareDlHtml: "HTML sayfası",
+    shareDlMd: "Markdown",
+    shareDlJson: "JSON",
+    shareCopyTxt: "Metni kopyala",
+    shareNative: "Cihazdan paylaş…",
+    shareOnlineH: "Çevrimiçi (GitHub Gist)",
+    shareOnlineP: "Herkesin açabileceği bir bağlantı oluşturur. “gist” izinli bir GitHub jetonu gerekir.",
+    sharePublic: "Herkese açık (aksi halde gizli: yalnızca bağlantıyla)",
+    shareGistBtn: "GitHub’da yayımla",
+    shareCopyBtn: "Kopyala",
+    shareWarn: "Jeton yalnızca bu tarayıcıda saklanır. Gizli hiçbir şeyi herkese açık paylaşmayın.",
+    shareNeedToken: "Bir GitHub jetonu girin",
+    shareSending: "Gönderiliyor…",
+    shareDone: "Konuşma yayımlandı",
+    shareFailed: "Paylaşım başarısız: {m}",
+    shareEmpty: "Paylaşılacak bir şey yok",
+    shareCopied: "Kopyalandı",
     tooltipDelete: "Sil",
     tooltipAttach: "Dosya ekle",
     tooltipOpenSidebar: "Kenar çubuğunu aç",
