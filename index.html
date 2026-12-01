@@ -5335,7 +5335,7 @@ function renderAssistantRich(el, content, msg, opts = {}) {
     } else if (pending.has(mk.idx)) {
       const box = document.createElement('div');
       box.className = 'igi igi-load';
-      box.innerHTML = '<i></i><span>Création de l’image…</span>';
+      box.innerHTML = '<i></i>'; const sp = document.createElement('span'); sp.textContent = i18n('inlineImgLoading'); box.appendChild(sp);
       wrap.appendChild(box);
     }
   });
@@ -8166,9 +8166,10 @@ function initSettingsControls() {
       row = document.createElement('label');
       row.id = 'inlineImgRow';
       row.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer';
-      row.innerHTML = '<input type="checkbox" id="inlineImgToggle"> <span>🎨 Laisser l’IA illustrer ses réponses avec des images (clé Agnes requise)</span>';
+      row.innerHTML = '<input type="checkbox" id="inlineImgToggle"> <span id="inlineImgLabel"></span>';
       ta.insertAdjacentElement('afterend', row);
     }
+    const lbl = $('inlineImgLabel'); if (lbl) lbl.textContent = i18n('inlineImgLabel');
     const cb = $('inlineImgToggle');
     if (cb) { cb.checked = localStorage.getItem('deepchat_inline_images') !== '0'; cb.onchange = () => localStorage.setItem('deepchat_inline_images', cb.checked ? '1' : '0'); }
   })();
@@ -9581,6 +9582,8 @@ const translations = {
   imgCount: "Bild(er)",
   apiKeyMissingAgnes: "Agnes-API-Schlüssel fehlt. Konfiguriere ihn in den Einstellungen.",
   sysPromptPlaceholder: "Leer lassen, um nichts zu senden...",
+  inlineImgLabel: "🎨 Die KI darf ihre Antworten mit Bildern illustrieren (Agnes-Schlüssel erforderlich)",
+  inlineImgLoading: "Bild wird erstellt…",
   developedBy: "Entwickelt von",
   presetDefault: "Standard",
   presetConcise: "Kurz",
@@ -9840,6 +9843,8 @@ es: {
   imgCount: "imagen(es)",
   apiKeyMissingAgnes: "Falta la clave API de Agnes. Configúrala en los ajustes.",
   sysPromptPlaceholder: "Deja vacío para no enviar nada...",
+  inlineImgLabel: "🎨 Permitir que la IA ilustre sus respuestas con imágenes (se requiere clave de Agnes)",
+  inlineImgLoading: "Creando la imagen…",
   developedBy: "Desarrollado por",
   presetDefault: "Predeterminado",
   presetConcise: "Conciso",
@@ -10100,6 +10105,8 @@ es: {
     imgCount: "image(s)",
     apiKeyMissingAgnes: "Clé API Agnes manquante. Configurez-la dans les paramètres.",
     sysPromptPlaceholder: "Laissez vide pour ne rien envoyer…",
+    inlineImgLabel: "🎨 Laisser l’IA illustrer ses réponses avec des images (clé Agnes requise)",
+    inlineImgLoading: "Création de l’image…",
     developedBy: "Développé par",
     presetDefault: "Défaut",
   presetConcise: "Concis",
@@ -10360,6 +10367,8 @@ es: {
     imgCount: "image(s)",
     apiKeyMissingAgnes: "Agnes API key missing. Configure it in settings.",
     sysPromptPlaceholder: "Leave empty to send nothing...",
+    inlineImgLabel: "🎨 Let the AI illustrate its answers with images (Agnes key required)",
+    inlineImgLoading: "Creating the image…",
     developedBy: "Developed by",
     presetDefault: "Default",
   presetConcise: "Concise",
@@ -10620,6 +10629,8 @@ es: {
     imgCount: "immagine(i)",
     apiKeyMissingAgnes: "Chiave API Agnes mancante. Configurala nelle impostazioni.",
     sysPromptPlaceholder: "Lascia vuoto per non inviare nulla...",
+    inlineImgLabel: "🎨 Consenti all’IA di illustrare le risposte con immagini (chiave Agnes richiesta)",
+    inlineImgLoading: "Creazione dell’immagine…",
     developedBy: "Sviluppato da",
     presetDefault: "Predefinito",
     presetConcise: "Conciso",
@@ -10880,6 +10891,8 @@ es: {
     imgCount: "resim",
     apiKeyMissingAgnes: "Agnes API anahtarı eksik. Ayarlardan yapılandırın.",
     sysPromptPlaceholder: "Hiçbir şey göndermemek için boş bırakın...",
+    inlineImgLabel: "🎨 Yapay zekânın yanıtlarını görsellerle zenginleştirmesine izin ver (Agnes anahtarı gerekli)",
+    inlineImgLoading: "Görsel oluşturuluyor…",
     developedBy: "Geliştiren",
     presetDefault: "Varsayılan",
     presetConcise: "Kısa",
@@ -11105,6 +11118,7 @@ document.querySelectorAll('.code-action-btn[data-action]').forEach(btn => {
     
     // 👇 AJOUTS ICI 👇
     $('systemPromptInput').placeholder = t.sysPromptPlaceholder;
+    { const l = document.getElementById('inlineImgLabel'); if (l && t.inlineImgLabel) l.textContent = t.inlineImgLabel; }
     const presets = genTab.querySelectorAll('.preset-btn');
     if (presets.length >= 5) {
       presets[0].textContent = t.presetDefault;
