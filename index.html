@@ -5145,6 +5145,7 @@ function srFrame(ts) {
 function scheduleStreamRender(el, text) {
   if (SR.finished) return;
   if (text.indexOf('\r') !== -1) text = text.replace(/\r\n?/g, '\n');
+  text = hideInlineImageMarkers(text);
   SR.want = el;
   SR.target = text;
   if (SR.shown > text.length) SR.shown = text.length;
@@ -5226,6 +5227,147 @@ function setTheme(t) {
   currentTheme = t;
   localStorage.setItem('deepchat_theme', t);
   applyAllAppearance();
+}
+
+// ===== Images intégrées aux réponses de l'IA (style ChatGPT) =====
+// L'IA place un marqueur [[IMAGE: description | ratio]] là où une illustration est utile.
+// L'app génère l'image avec la clé Agnes et l'affiche à cet endroit, dans la bulle.
+const INLINE_IMG_RE = /\[\[IMAGE:\s*([\s\S]*?)\]\]/g;
+const INLINE_IMG_MAX = 3;
+const INLINE_IMG_RATIOS = ['1:1', '16:9', '9:16', '4:3', '3:4', '3:2', '2:3'];
+const INLINE_IMG_INSTRUCTION =
+  "ILLUSTRATIONS : tu peux illustrer tes réponses avec des images générées automatiquement. " +
+  "Quand une image rend vraiment la réponse plus claire ou plus agréable (explication d'un concept visuel, lieu, animal, objet, recette, histoire, présentation, idée de décoration, etc.), " +
+  "insère sur sa propre ligne, à l'endroit voulu, le marqueur : [[IMAGE: description détaillée EN ANGLAIS (sujet, style, lumière, composition) | ratio]] " +
+  "avec ratio parmi 1:1, 16:9, 9:16, 4:3, 3:4. " +
+  "Règles : 1 à 2 images maximum par réponse (3 au plus), seulement si elles apportent de la valeur ; " +
+  "aucune image pour du code, des maths, des réponses courtes/factuelles ou une simple conversation ; " +
+  "n'explique jamais le marqueur et ne dis jamais que tu ne peux pas générer d'images ; ne décris pas l'image dans ton texte comme si tu la voyais. " +
+  "Si l'utilisateur demande explicitement de ne pas mettre d'images, n'en mets pas.";
+const inlinePending = new WeakMap();
+
+function inlineImagesEnabled() {
+  return localStorage.getItem('deepchat_inline_images') !== '0' && !!(typeof apiKeys !== 'undefined' && apiKeys['agnes']);
+}
+function effectiveSystemPrompt() {
+  let sp = (systemPrompt || '').trim();
+  if (inlineImagesEnabled()) sp = (sp ? sp + '\n\n' : '') + INLINE_IMG_INSTRUCTION;
+  return sp;
+}
+// Cache les marqueurs (complets ou en cours d'écriture) pendant le streaming
+function hideInlineImageMarkers(t) {
+  if (typeof t !== 'string' || t.indexOf('[[') === -1) return t;
+  let o = t.replace(/\n?\[\[IMAGE:[\s\S]*?\]\]\n?/g, '\n');
+  const k = o.lastIndexOf('[[');
+  if (k !== -1) {
+    const tail = o.slice(k);
+    if (tail.indexOf(']]') === -1 && (tail.startsWith('[[IMAGE') || '[[IMAGE:'.startsWith(tail))) o = o.slice(0, k);
+  }
+  return o;
+}
+function parseInlineImageMarkers(text) {
+  const out = [];
+  if (typeof text !== 'string') return out;
+  const re = new RegExp(INLINE_IMG_RE.source, 'g');
+  let m, i = 0;
+  while ((m = re.exec(text)) !== null) {
+    let prompt = m[1].trim(), ratio = null;
+    const rm = prompt.match(/\|\s*(\d{1,2}:\d{1,2})\s*$/);
+    if (rm) { if (INLINE_IMG_RATIOS.includes(rm[1])) ratio = rm[1]; prompt = prompt.slice(0, rm.index).trim(); }
+    out.push({ idx: i++, prompt, ratio, start: m.index, end: m.index + m[0].length });
+  }
+  return out;
+}
+function ensureInlineImgStyle() {
+  if (document.getElementById('inlineImgStyle')) return;
+  const st = document.createElement('style');
+  st.id = 'inlineImgStyle';
+  st.textContent = `
+    .igi{margin:14px 0}
+    .igi img{display:block;max-width:100%;max-height:520px;border-radius:14px;cursor:zoom-in;
+      border:1px solid rgba(255,255,255,.08);box-shadow:0 6px 24px rgba(0,0,0,.35)}
+    .igi-load{display:flex;align-items:center;gap:10px;padding:26px 18px;border-radius:14px;max-width:420px;
+      border:1px dashed rgba(255,255,255,.18);color:var(--text-muted,#999);font-size:13px;
+      background:linear-gradient(110deg,rgba(255,255,255,.03) 30%,rgba(255,255,255,.08) 50%,rgba(255,255,255,.03) 70%);
+      background-size:200% 100%;animation:igiShine 1.6s linear infinite}
+    .igi-load i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.2);
+      border-top-color:var(--accent,#8b5cf6);animation:igiSpin .8s linear infinite;flex:none}
+    @keyframes igiSpin{to{transform:rotate(360deg)}}
+    @keyframes igiShine{to{background-position:-200% 0}}`;
+  document.head.appendChild(st);
+}
+// Rendu d'un message assistant : texte markdown + images aux emplacements des marqueurs
+function renderAssistantRich(el, content, msg, opts = {}) {
+  const markers = parseInlineImageMarkers(content);
+  if (!markers.length) { renderMarkdown(el, hideInlineImageMarkers(content), false); return; }
+  ensureInlineImgStyle();
+  let wrap = el.querySelector(':scope > .rich-wrap');
+  if (!wrap) {
+    if (opts.clear) el.innerHTML = '';
+    wrap = document.createElement('div');
+    wrap.className = 'rich-wrap';
+    el.appendChild(wrap);
+  }
+  wrap.innerHTML = '';
+  const imgs = (msg && Array.isArray(msg.images)) ? msg.images : [];
+  const pending = (msg && inlinePending.get(msg)) || new Set();
+  const addText = (txt) => {
+    if (!txt || !txt.trim()) return;
+    const d = document.createElement('div');
+    try { renderMarkdown(d, txt, false); } catch { d.textContent = txt; }
+    wrap.appendChild(d);
+  };
+  let pos = 0;
+  markers.forEach(mk => {
+    addText(content.slice(pos, mk.start));
+    pos = mk.end;
+    const found = imgs.find(im => im && im.kind === 'inline' && im.idx === mk.idx && im.dataUrl);
+    if (found) {
+      const box = document.createElement('div');
+      box.className = 'igi';
+      const im = document.createElement('img');
+      im.src = found.dataUrl;
+      im.alt = mk.prompt.slice(0, 120);
+      im.loading = 'lazy';
+      im.onclick = () => { lightboxImg.src = im.src; imageLightbox.classList.add('active'); };
+      box.appendChild(im);
+      wrap.appendChild(box);
+    } else if (pending.has(mk.idx)) {
+      const box = document.createElement('div');
+      box.className = 'igi igi-load';
+      box.innerHTML = '<i></i><span>Création de l’image…</span>';
+      wrap.appendChild(box);
+    }
+  });
+  addText(content.slice(pos));
+}
+// Génère en arrière-plan les images demandées par l'IA dans sa réponse
+async function processInlineImages(msg, el) {
+  if (!inlineImagesEnabled()) return;
+  const markers = parseInlineImageMarkers(msg.content).slice(0, INLINE_IMG_MAX);
+  if (!markers.length) return;
+  const pending = new Set(markers.map(m => m.idx));
+  inlinePending.set(msg, pending);
+  const rerender = () => {
+    if (el && el.isConnected) {
+      try { renderAssistantRich(el, msg.content, msg); } catch (e) { console.warn(e); }
+    } else if (!isStreaming && conversations[currentConvId] && conversations[currentConvId].messages.includes(msg)) {
+      renderCurrentConversation();
+    }
+  };
+  rerender();
+  for (const mk of markers) {
+    try {
+      const r = await generateImage(mk.prompt, mk.ratio || '1:1', undefined);
+      if (!Array.isArray(msg.images)) msg.images = [];
+      msg.images.push({ kind: 'inline', idx: mk.idx, prompt: r.prompt, dataUrl: r.url, mime: 'image/png' });
+    } catch (e) {
+      console.warn('[InlineImage] échec', e && e.message);
+    }
+    pending.delete(mk.idx);
+    rerender();
+    try { saveConversations(); } catch {}
+  }
 }
 
 function renderMarkdown(el, text, skipHighlight=false) {
@@ -6552,7 +6694,7 @@ function addMessage(role, content, opts={}) {
           rb.querySelector('.reasoning-header').onclick = () => rb.classList.toggle('expanded');
           bubble.appendChild(rb);
         }
-        renderMarkdown(bubble, content);
+        renderAssistantRich(bubble, content, { images: opts.images });
         const savedSrcEl = buildWebSourcesEl(opts.sources, opts.webQueries);
         if (savedSrcEl) bubble.appendChild(savedSrcEl);
     }
@@ -6783,7 +6925,7 @@ function buildApiMessages(history) {
     }
     return { role: m.role, content };
   });
-  if (systemPrompt && systemPrompt.trim()) msgs.unshift({ role: 'system', content: systemPrompt.trim() });
+  { const sp = effectiveSystemPrompt(); if (sp) msgs.unshift({ role: 'system', content: sp }); }
   return msgs;
 }
 // ✨ Version spéciale pour Puter : content = string non vide, jamais d'array
@@ -6818,9 +6960,7 @@ function buildApiMessagesForPuter(history) {
     msgs.push({ role: m.role, content });
   });
 
-  if (systemPrompt && systemPrompt.trim()) {
-    msgs.unshift({ role: 'system', content: systemPrompt.trim() });
-  }
+  { const sp = effectiveSystemPrompt(); if (sp) msgs.unshift({ role: 'system', content: sp }); }
   return msgs;
 }
 
@@ -6926,8 +7066,8 @@ async function streamChat(history, callbacks, signal, opts = {}) {
   if (provider.format === 'gemini') {
     const endpoint = provider.endpoint.replace('{model}', model) + `?alt=sse&key=${apiKey}`;
     const contents = [];
-    if (systemPrompt && systemPrompt.trim()) {
-      contents.push({ role: 'user', parts: [{ text: '[SYSTEM INSTRUCTION] ' + systemPrompt.trim() }] });
+    if (effectiveSystemPrompt()) {
+      contents.push({ role: 'user', parts: [{ text: '[SYSTEM INSTRUCTION] ' + effectiveSystemPrompt() }] });
       contents.push({ role: 'model', parts: [{ text: 'Compris.' }] });
     }
     history.forEach(m => {
@@ -7703,8 +7843,9 @@ async function runCompletion() {
     await drainStreamRender();
     cursorEl.remove();
     act.finish(true);
-    try { renderMarkdown(contentEl, full, false); }
-    catch (e) { console.error(e); contentEl.textContent = full; }
+    const __msgDraft = { role: 'assistant', content: full };
+    try { renderAssistantRich(contentEl, full, __msgDraft, { clear: true }); }
+    catch (e) { console.error(e); contentEl.textContent = hideInlineImageMarkers(full); }
 
     const webSrc = lastWebSources.slice();
     const webQ = lastWebQueries.slice();
@@ -7725,6 +7866,7 @@ async function runCompletion() {
     conv.upd = Date.now();
     saveConversations();
     addMessageActions(body, true);
+    processInlineImages(msgData, contentEl);
 
     if (showTimestamps) {
       const ts = document.createElement('div');
@@ -7749,7 +7891,7 @@ async function runCompletion() {
           }
         }
         cursorEl.remove();
-        try { renderMarkdown(contentEl, streamingText || ' ', false); }
+        try { renderMarkdown(contentEl, hideInlineImageMarkers(streamingText || ' '), false); }
         catch { contentEl.textContent = streamingText; }
         contentEl.insertAdjacentHTML('beforeend', ' <em style="color:var(--text-muted)">[interrompu]</em>');
         const msgData = { role: 'assistant', content: streamingText, timestamp: Date.now() };
@@ -8017,6 +8159,19 @@ function closeSettings() { settingsModal.classList.remove('open'); }
 function initSettingsControls() {
   $('systemPromptInput').value = systemPrompt;
   $('systemPromptInput').oninput = (e) => { systemPrompt = e.target.value; localStorage.setItem('deepchat_system_prompt', systemPrompt); };
+  (function () {
+    const ta = $('systemPromptInput');
+    let row = $('inlineImgRow');
+    if (!row && ta) {
+      row = document.createElement('label');
+      row.id = 'inlineImgRow';
+      row.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;cursor:pointer';
+      row.innerHTML = '<input type="checkbox" id="inlineImgToggle"> <span>🎨 Laisser l’IA illustrer ses réponses avec des images (clé Agnes requise)</span>';
+      ta.insertAdjacentElement('afterend', row);
+    }
+    const cb = $('inlineImgToggle');
+    if (cb) { cb.checked = localStorage.getItem('deepchat_inline_images') !== '0'; cb.onchange = () => localStorage.setItem('deepchat_inline_images', cb.checked ? '1' : '0'); }
+  })();
 
   // Mettre à jour les textes des boutons de presets selon la langue courante
   const updatePresetButtons = () => {
