@@ -6097,14 +6097,77 @@ function loadConversation(id) {
   updateTokenCounter();
   document.body.classList.remove('sidebar-mobile-open');
 }
+// ===== ARCHIVES : « supprimer » = archiver (1 an max), puis suppression définitive =====
+const ARCHIVE_RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
+
+function activeConvIds() {
+  return Object.keys(conversations)
+    .filter(k => !conversations[k].archivedAt)
+    .sort((a, b) => (conversations[b].created || 0) - (conversations[a].created || 0));
+}
+function archivedConvList() {
+  return Object.values(conversations)
+    .filter(c => c.archivedAt)
+    .sort((a, b) => b.archivedAt - a.archivedAt);
+}
+function updateArchiveBadge() {
+  const bdg = document.getElementById('archBadge');
+  if (!bdg) return;
+  const n = archivedConvList().length;
+  bdg.textContent = n ? String(n) : '';
+  bdg.style.display = n ? '' : 'none';
+}
+// Efface réellement une conversation (et ses images) — sans sauvegarde, l'appelant s'en charge
+async function removeConversationData(id) {
+  const conv = conversations[id];
+  if (!conv) return;
+  const toDelete = [];
+  (conv.messages || []).forEach(m => {
+    if (Array.isArray(m.images)) m.images.forEach(img => { if (img.idbKey) toDelete.push(img.idbKey); });
+    if (m.imageIdbKey) toDelete.push(m.imageIdbKey);
+    if (typeof m.content === 'string' && m.content.startsWith('![IMAGE]idb:')) toDelete.push(m.content.substring(12));
+  });
+  for (const key of toDelete) { try { await idbDeleteImage(key); } catch (e) { console.warn(e); } }
+  delete conversations[id];
+  delete drafts[id];
+}
+async function purgeExpiredArchives() {
+  const now = Date.now();
+  const expired = archivedConvList().filter(c => now - c.archivedAt > ARCHIVE_RETENTION_MS).map(c => c.id);
+  if (!expired.length) return 0;
+  for (const id of expired) await removeConversationData(id);
+  idbSaveDrafts(drafts).catch(() => {});
+  await saveConversations();
+  updateArchiveBadge();
+  return expired.length;
+}
+async function purgeConversation(id) {
+  if (!conversations[id]) return;
+  await removeConversationData(id);
+  idbSaveDrafts(drafts).catch(() => {});
+  await saveConversations();
+  updateArchiveBadge();
+}
+async function purgeAllArchives() {
+  const ids = archivedConvList().map(c => c.id);
+  for (const id of ids) await removeConversationData(id);
+  idbSaveDrafts(drafts).catch(() => {});
+  await saveConversations();
+  updateArchiveBadge();
+}
+async function restoreConversation(id) {
+  const c = conversations[id];
+  if (!c) return;
+  delete c.archivedAt;
+  c.upd = Date.now();
+  await saveConversations();
+  renderConversations();
+  updateArchiveBadge();
+  showToast(i18n('archiveRestoredToast'), 'success');
+}
+// Le bouton corbeille de la barre latérale archive désormais la conversation
 async function deleteConversation(id) {
   if (!conversations[id]) return;
-  const okDeleteConv = await customConfirm((translations[currentLang] || translations.fr).confirmDelete, {
-  title: (translations[currentLang] || translations.fr).tooltipDelete || 'Supprimer',
-  okText: (translations[currentLang] || translations.fr).deleteBtn || 'Supprimer',
-  danger: true
-});
-if (!okDeleteConv) return;
 
   if (document.body.classList.contains('fx')) {
     const _delItem = Array.from(conversationList.children).find(el => el.dataset && el.dataset.id === id);
@@ -6114,27 +6177,19 @@ if (!okDeleteConv) return;
     }
   }
 
-  const conv = conversations[id];
-  const toDelete = [];
-  conv.messages.forEach(m => {
-    if (Array.isArray(m.images)) m.images.forEach(img => { if (img.idbKey) toDelete.push(img.idbKey); });
-    if (m.imageIdbKey) toDelete.push(m.imageIdbKey);
-    if (typeof m.content === 'string' && m.content.startsWith('![IMAGE]idb:')) toDelete.push(m.content.substring(12));
-  });
-  for (const key of toDelete) await idbDeleteImage(key);
-
-  delete conversations[id];
-  delete drafts[id];
-idbSaveDrafts(drafts).catch(() => {});
+  conversations[id].archivedAt = Date.now();
 
   if (currentConvId === id) {
     currentConvId = null;
-    const ids = Object.keys(conversations).sort((a,b) => (conversations[b].created||0) - (conversations[a].created||0));
+    const ids = activeConvIds();
     if (ids.length > 0) loadConversation(ids[0]);
     else newConversation();
   }
+
   await saveConversations();
   renderConversations();
+  updateArchiveBadge();
+  showToast(i18n('archivedToast'), 'success', 5000);
 }
 let saveQueue = Promise.resolve();
 
@@ -6318,6 +6373,7 @@ async function hydrateConversations(ids) {
 function renderConversations() {
   const filter = (searchInput.value || '').toLowerCase().trim();
   const entries = Object.values(conversations)
+    .filter(c => !c.archivedAt)
     .sort((a,b) => {
       const ta = b.upd || b.created || 0;
       const tb = a.upd || a.created || 0;
@@ -6396,7 +6452,7 @@ function renderConversations() {
     edit.onclick = (e) => { e.stopPropagation(); startEdit(); };
     const del = document.createElement('button');
     del.className = 'conv-item-delete';
-    del.title = t.tooltipDelete;
+    del.title = t.tooltipArchive || t.tooltipDelete;
     del.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>';
     del.onclick = (e) => { e.stopPropagation(); deleteConversation(c.id); };
     item.appendChild(title);
@@ -9584,6 +9640,21 @@ const translations = {
   sysPromptPlaceholder: "Leer lassen, um nichts zu senden...",
   inlineImgLabel: "🎨 Die KI darf ihre Antworten mit Bildern illustrieren (Agnes-Schlüssel erforderlich)",
   inlineImgLoading: "Bild wird erstellt…",
+  archivesBtn: "Archiv",
+  archivesTitle: "Archiv",
+  archivesInfo: "Gelöschte Unterhaltungen werden hier 1 Jahr lang aufbewahrt und danach endgültig gelöscht.",
+  archivesEmpty: "Keine archivierten Unterhaltungen.",
+  archiveRestore: "Wiederherstellen",
+  archiveDeleteNow: "Endgültig löschen",
+  archiveEmptyAll: "Archiv leeren",
+  archivedToast: "Unterhaltung archiviert – 1 Jahr lang aufbewahrt (Archiv)",
+  archiveRestoredToast: "Unterhaltung wiederhergestellt",
+  archiveDaysLeft: "Endgültige Löschung in {d} T.",
+  archiveArchivedOn: "Archiviert am {date}",
+  archiveMsgs: "{n} Nachrichten",
+  archiveConfirmDeleteOne: "Diese Unterhaltung endgültig löschen? Das lässt sich nicht rückgängig machen.",
+  archiveConfirmEmptyAll: "Das ganze Archiv leeren? Alle archivierten Unterhaltungen werden endgültig gelöscht.",
+  tooltipArchive: "Archivieren",
   developedBy: "Entwickelt von",
   presetDefault: "Standard",
   presetConcise: "Kurz",
@@ -9845,6 +9916,21 @@ es: {
   sysPromptPlaceholder: "Deja vacío para no enviar nada...",
   inlineImgLabel: "🎨 Permitir que la IA ilustre sus respuestas con imágenes (se requiere clave de Agnes)",
   inlineImgLoading: "Creando la imagen…",
+  archivesBtn: "Archivo",
+  archivesTitle: "Archivo",
+  archivesInfo: "Las conversaciones eliminadas se conservan aquí durante 1 año y después se borran definitivamente.",
+  archivesEmpty: "No hay conversaciones archivadas.",
+  archiveRestore: "Restaurar",
+  archiveDeleteNow: "Eliminar definitivamente",
+  archiveEmptyAll: "Vaciar archivo",
+  archivedToast: "Conversación archivada: se conserva 1 año (Archivo)",
+  archiveRestoredToast: "Conversación restaurada",
+  archiveDaysLeft: "Eliminación definitiva en {d} d.",
+  archiveArchivedOn: "Archivada el {date}",
+  archiveMsgs: "{n} mensajes",
+  archiveConfirmDeleteOne: "¿Eliminar definitivamente esta conversación? No se puede deshacer.",
+  archiveConfirmEmptyAll: "¿Vaciar todo el archivo? Todas las conversaciones archivadas se eliminarán definitivamente.",
+  tooltipArchive: "Archivar",
   developedBy: "Desarrollado por",
   presetDefault: "Predeterminado",
   presetConcise: "Conciso",
@@ -10107,6 +10193,21 @@ es: {
     sysPromptPlaceholder: "Laissez vide pour ne rien envoyer…",
     inlineImgLabel: "🎨 Laisser l’IA illustrer ses réponses avec des images (clé Agnes requise)",
     inlineImgLoading: "Création de l’image…",
+    archivesBtn: "Archives",
+    archivesTitle: "Archives",
+    archivesInfo: "Les conversations supprimées sont conservées ici 1 an, puis effacées définitivement.",
+    archivesEmpty: "Aucune conversation archivée.",
+    archiveRestore: "Restaurer",
+    archiveDeleteNow: "Supprimer définitivement",
+    archiveEmptyAll: "Vider les archives",
+    archivedToast: "Conversation archivée — conservée 1 an (Archives)",
+    archiveRestoredToast: "Conversation restaurée",
+    archiveDaysLeft: "Suppression définitive dans {d} j",
+    archiveArchivedOn: "Archivée le {date}",
+    archiveMsgs: "{n} messages",
+    archiveConfirmDeleteOne: "Supprimer définitivement cette conversation ? Cette action est irréversible.",
+    archiveConfirmEmptyAll: "Vider toutes les archives ? Toutes les conversations archivées seront supprimées définitivement.",
+    tooltipArchive: "Archiver",
     developedBy: "Développé par",
     presetDefault: "Défaut",
   presetConcise: "Concis",
@@ -10369,6 +10470,21 @@ es: {
     sysPromptPlaceholder: "Leave empty to send nothing...",
     inlineImgLabel: "🎨 Let the AI illustrate its answers with images (Agnes key required)",
     inlineImgLoading: "Creating the image…",
+    archivesBtn: "Archive",
+    archivesTitle: "Archive",
+    archivesInfo: "Deleted conversations are kept here for 1 year, then permanently erased.",
+    archivesEmpty: "No archived conversations.",
+    archiveRestore: "Restore",
+    archiveDeleteNow: "Delete permanently",
+    archiveEmptyAll: "Empty archive",
+    archivedToast: "Conversation archived — kept for 1 year (Archive)",
+    archiveRestoredToast: "Conversation restored",
+    archiveDaysLeft: "Permanent deletion in {d} d",
+    archiveArchivedOn: "Archived on {date}",
+    archiveMsgs: "{n} messages",
+    archiveConfirmDeleteOne: "Permanently delete this conversation? This cannot be undone.",
+    archiveConfirmEmptyAll: "Empty the whole archive? All archived conversations will be permanently deleted.",
+    tooltipArchive: "Archive",
     developedBy: "Developed by",
     presetDefault: "Default",
   presetConcise: "Concise",
@@ -10631,6 +10747,21 @@ es: {
     sysPromptPlaceholder: "Lascia vuoto per non inviare nulla...",
     inlineImgLabel: "🎨 Consenti all’IA di illustrare le risposte con immagini (chiave Agnes richiesta)",
     inlineImgLoading: "Creazione dell’immagine…",
+    archivesBtn: "Archivio",
+    archivesTitle: "Archivio",
+    archivesInfo: "Le conversazioni eliminate vengono conservate qui per 1 anno, poi cancellate definitivamente.",
+    archivesEmpty: "Nessuna conversazione archiviata.",
+    archiveRestore: "Ripristina",
+    archiveDeleteNow: "Elimina definitivamente",
+    archiveEmptyAll: "Svuota archivio",
+    archivedToast: "Conversazione archiviata: conservata 1 anno (Archivio)",
+    archiveRestoredToast: "Conversazione ripristinata",
+    archiveDaysLeft: "Eliminazione definitiva tra {d} g",
+    archiveArchivedOn: "Archiviata il {date}",
+    archiveMsgs: "{n} messaggi",
+    archiveConfirmDeleteOne: "Eliminare definitivamente questa conversazione? L’azione è irreversibile.",
+    archiveConfirmEmptyAll: "Svuotare tutto l’archivio? Tutte le conversazioni archiviate verranno eliminate definitivamente.",
+    tooltipArchive: "Archivia",
     developedBy: "Sviluppato da",
     presetDefault: "Predefinito",
     presetConcise: "Conciso",
@@ -10893,6 +11024,21 @@ es: {
     sysPromptPlaceholder: "Hiçbir şey göndermemek için boş bırakın...",
     inlineImgLabel: "🎨 Yapay zekânın yanıtlarını görsellerle zenginleştirmesine izin ver (Agnes anahtarı gerekli)",
     inlineImgLoading: "Görsel oluşturuluyor…",
+    archivesBtn: "Arşiv",
+    archivesTitle: "Arşiv",
+    archivesInfo: "Silinen sohbetler burada 1 yıl saklanır, ardından kalıcı olarak silinir.",
+    archivesEmpty: "Arşivlenmiş sohbet yok.",
+    archiveRestore: "Geri yükle",
+    archiveDeleteNow: "Kalıcı olarak sil",
+    archiveEmptyAll: "Arşivi boşalt",
+    archivedToast: "Sohbet arşivlendi — 1 yıl saklanır (Arşiv)",
+    archiveRestoredToast: "Sohbet geri yüklendi",
+    archiveDaysLeft: "{d} gün sonra kalıcı silinecek",
+    archiveArchivedOn: "{date} tarihinde arşivlendi",
+    archiveMsgs: "{n} mesaj",
+    archiveConfirmDeleteOne: "Bu sohbet kalıcı olarak silinsin mi? Bu işlem geri alınamaz.",
+    archiveConfirmEmptyAll: "Tüm arşiv boşaltılsın mı? Arşivlenen tüm sohbetler kalıcı olarak silinecek.",
+    tooltipArchive: "Arşivle",
     developedBy: "Geliştiren",
     presetDefault: "Varsayılan",
     presetConcise: "Kısa",
@@ -11119,6 +11265,7 @@ document.querySelectorAll('.code-action-btn[data-action]').forEach(btn => {
     // 👇 AJOUTS ICI 👇
     $('systemPromptInput').placeholder = t.sysPromptPlaceholder;
     { const l = document.getElementById('inlineImgLabel'); if (l && t.inlineImgLabel) l.textContent = t.inlineImgLabel; }
+    if (typeof window.refreshArchiveLabels === 'function') window.refreshArchiveLabels();
     const presets = genTab.querySelectorAll('.preset-btn');
     if (presets.length >= 5) {
       presets[0].textContent = t.presetDefault;
@@ -11376,7 +11523,8 @@ function applyStaticLanguage(lang) {
     } catch (e) { drafts = {}; }
 
 // 3. Hydrate seulement la conversation qui va s'afficher (les autres : à l'ouverture)
-const ids = Object.keys(conversations).sort((a,b) => (conversations[b].updated || conversations[b].upd || conversations[b].created||0) - (conversations[a].upd || conversations[a].created||0));
+try { await purgeExpiredArchives(); } catch (e) { console.warn('[archives] purge', e); }
+const ids = Object.keys(conversations).filter(k => !conversations[k].archivedAt).sort((a,b) => (conversations[b].updated || conversations[b].upd || conversations[b].created||0) - (conversations[a].upd || conversations[a].created||0));
 try {
   await hydrateConversations(ids.length > 0 ? [ids[0]] : []);
 } catch (e) {
@@ -11384,6 +11532,7 @@ try {
   showToast((translations[currentLang] || translations.fr).loadImagesError, 'error');
 }
 isHydrating = false;
+try { updateArchiveBadge(); } catch (e) {}
 
     if (ids.length > 0) loadConversation(ids[0]);
     else newConversation();
@@ -11395,6 +11544,119 @@ isHydrating = false;
     if (_initModel) fetchModelLimits(providerSelect.value, _initModel);
   })();
 })();
+
+// ===== UI ARCHIVES =====
+(function () {
+  const st = document.createElement('style');
+  st.textContent = `
+    #archBadge{margin-left:auto;min-width:20px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;
+      background:var(--accent);color:var(--accent-text);text-align:center}
+    #archivesModal{z-index:190}
+    #archivesModal .arch-box{width:min(640px,94vw);max-height:84vh;display:flex;flex-direction:column;
+      background:var(--bg-sidebar);color:var(--text-primary);border:1px solid var(--border);border-radius:16px;overflow:hidden;
+      box-shadow:0 20px 60px rgba(0,0,0,.5)}
+    #archivesModal .arch-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border)}
+    #archivesModal .arch-head h2{font-size:17px;font-weight:600;margin:0}
+    #archivesModal .arch-x{background:none;border:none;color:var(--text-secondary);font-size:22px;cursor:pointer;line-height:1}
+    #archivesModal .arch-info{padding:12px 20px;font-size:13px;color:var(--text-secondary);border-bottom:1px solid var(--border)}
+    #archivesModal .arch-list{overflow-y:auto;padding:10px 12px;flex:1}
+    #archivesModal .arch-empty{padding:40px 10px;text-align:center;color:var(--text-muted);font-size:14px}
+    #archivesModal .arch-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;border:1px solid var(--border);margin:8px 0}
+    #archivesModal .arch-main{flex:1;min-width:0}
+    #archivesModal .arch-title{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #archivesModal .arch-meta{font-size:12px;color:var(--text-muted);margin-top:3px}
+    #archivesModal .arch-meta .soon{color:#ef4444}
+    #archivesModal .arch-btn{border:1px solid var(--border);background:var(--bg-input);color:var(--text-primary);border-radius:8px;
+      padding:6px 10px;font-size:12px;cursor:pointer;white-space:nowrap}
+    #archivesModal .arch-btn:hover{background:var(--bg-hover)}
+    #archivesModal .arch-btn.danger{color:#ef4444}
+    #archivesModal .arch-foot{display:flex;justify-content:flex-end;padding:12px 20px;border-top:1px solid var(--border)}
+    @media (max-width:520px){#archivesModal .arch-item{flex-wrap:wrap}}`;
+  document.head.appendChild(st);
+
+  const settingsBtnEl = document.getElementById('settingsBtn');
+  if (settingsBtnEl && !document.getElementById('archivesBtn')) {
+    const btn = document.createElement('button');
+    btn.className = 'footer-btn';
+    btn.id = 'archivesBtn';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg><span id="archivesBtnLabel"></span><span id="archBadge" style="display:none"></span>';
+    settingsBtnEl.parentNode.insertBefore(btn, settingsBtnEl);
+    btn.onclick = () => window.openArchives();
+  }
+
+  const modal = document.createElement('div');
+  modal.className = 'modal-overlay';
+  modal.id = 'archivesModal';
+  modal.innerHTML = '<div class="arch-box"><div class="arch-head"><h2 id="archTitle"></h2><button class="arch-x" id="archClose" aria-label="×">×</button></div>' +
+    '<div class="arch-info" id="archInfo"></div><div class="arch-list" id="archList"></div>' +
+    '<div class="arch-foot"><button class="arch-btn danger" id="archEmptyAll"></button></div></div>';
+  document.body.appendChild(modal);
+
+  function labels() {
+    const set = (id, k) => { const e = document.getElementById(id); if (e) e.textContent = i18n(k); };
+    set('archivesBtnLabel', 'archivesBtn'); set('archTitle', 'archivesTitle');
+    set('archInfo', 'archivesInfo'); set('archEmptyAll', 'archiveEmptyAll');
+  }
+  window.refreshArchiveLabels = labels;
+
+  function renderList() {
+    labels();
+    const list = document.getElementById('archList');
+    const items = archivedConvList();
+    list.innerHTML = '';
+    document.getElementById('archEmptyAll').style.display = items.length ? '' : 'none';
+    if (!items.length) {
+      const d = document.createElement('div'); d.className = 'arch-empty'; d.textContent = i18n('archivesEmpty');
+      list.appendChild(d); return;
+    }
+    const now = Date.now();
+    items.forEach(c => {
+      const daysLeft = Math.max(0, Math.ceil((c.archivedAt + ARCHIVE_RETENTION_MS - now) / 86400000));
+      const row = document.createElement('div'); row.className = 'arch-item';
+      const main = document.createElement('div'); main.className = 'arch-main';
+      const t = document.createElement('div'); t.className = 'arch-title'; t.textContent = c.title || '…';
+      const meta = document.createElement('div'); meta.className = 'arch-meta';
+      const date = new Date(c.archivedAt).toLocaleDateString(currentLang);
+      const n = (c.messages || []).filter(m => !m.isHidden).length;
+      meta.append(i18n('archiveArchivedOn', { date }) + ' · ' + i18n('archiveMsgs', { n }) + ' · ');
+      const left = document.createElement('span'); if (daysLeft <= 30) left.className = 'soon';
+      left.textContent = i18n('archiveDaysLeft', { d: daysLeft });
+      meta.appendChild(left);
+      main.append(t, meta);
+      const rb = document.createElement('button'); rb.className = 'arch-btn'; rb.textContent = i18n('archiveRestore');
+      rb.onclick = async () => { await restoreConversation(c.id); renderList(); };
+      const db = document.createElement('button'); db.className = 'arch-btn danger'; db.textContent = i18n('archiveDeleteNow');
+      db.onclick = async () => {
+        const ok = await customConfirm(i18n('archiveConfirmDeleteOne'), { title: i18n('archiveDeleteNow'), okText: i18n('archiveDeleteNow'), danger: true });
+        if (!ok) return;
+        await purgeConversation(c.id); renderList();
+      };
+      row.append(main, rb, db);
+      list.appendChild(row);
+    });
+  }
+
+  window.openArchives = async function () {
+    try { await purgeExpiredArchives(); } catch (e) { console.warn(e); }
+    renderList();
+    modal.classList.add('open');
+    document.body.classList.remove('sidebar-mobile-open');
+  };
+  const close = () => modal.classList.remove('open');
+  document.getElementById('archClose').onclick = close;
+  modal.addEventListener('mousedown', e => { if (e.target === modal) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open') && !document.getElementById('confirmModal').classList.contains('open')) close(); });
+  document.getElementById('archEmptyAll').onclick = async () => {
+    const ok = await customConfirm(i18n('archiveConfirmEmptyAll'), { title: i18n('archiveEmptyAll'), okText: i18n('archiveEmptyAll'), danger: true });
+    if (!ok) return;
+    await purgeAllArchives(); renderList();
+  };
+
+  labels();
+  updateArchiveBadge();
+  setInterval(() => { purgeExpiredArchives().catch(() => {}); }, 6 * 60 * 60 * 1000);
+})();
+
 // ===== MINI-CARTE DE CONVERSATION =====
 
 (function () {
