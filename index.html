@@ -7716,7 +7716,7 @@ function showFileUploadIndicator(fileName, done, total) {
   }
   el.classList.remove('ok');
   el.classList.add('show');
-  el.querySelector('.fui-txt').textContent = `Chargement de ${fileName}…`;
+  el.querySelector('.fui-txt').textContent = i18n('fileLoading', { f: fileName });
   el.querySelector('.fui-bar i').style.width = Math.round((done / total) * 100) + '%';
 }
 function finishFileUploadIndicator(fileName, success = true) {
@@ -7724,7 +7724,7 @@ function finishFileUploadIndicator(fileName, success = true) {
   if (!el) return;
   if (success) {
     el.classList.add('ok', 'show');
-    el.querySelector('.fui-txt').textContent = `${fileName} reçu en entier ✓`;
+    el.querySelector('.fui-txt').textContent = i18n('fileReceived', { f: fileName });
     el.querySelector('.fui-bar i').style.width = '100%';
     setTimeout(() => el.classList.remove('show'), 2200);
   } else {
@@ -9858,6 +9858,8 @@ const translations = {
     bgRunning: "Wird im Hintergrund generiert",
     bgWait: "Bitte warten: diese Generierung kann nicht im Hintergrund laufen",
     genCancelled: "[Generierung abgebrochen]",
+    fileLoading: "{f} wird geladen…",
+    fileReceived: "{f} vollständig empfangen ✓",
     toastContinueImage: "Fortsetzen wird für generierte Bilder nicht unterstützt.",
     toastContinueEmpty: "Das Modell hat nichts ergänzt oder nicht an der richtigen Stelle fortgesetzt. Versuchen Sie „Fortsetzen“ erneut.",
     toastContinueError: "Fehler beim Fortsetzen: {m}",
@@ -10160,6 +10162,8 @@ es: {
     bgRunning: "Generando en segundo plano",
     bgWait: "Espera: esta generación no puede pasar a segundo plano",
     genCancelled: "[generación cancelada]",
+    fileLoading: "Cargando {f}…",
+    fileReceived: "{f} recibido por completo ✓",
     toastContinueImage: "Continuar no es compatible con las imágenes generadas.",
     toastContinueEmpty: "El modelo no añadió nada o no retomó en el lugar correcto. Vuelve a probar «Continuar».",
     toastContinueError: "Error al continuar: {m}",
@@ -10462,6 +10466,8 @@ es: {
     bgRunning: "Génération en cours en arrière-plan",
     bgWait: "Patientez : la génération en cours ne peut pas passer en arrière-plan",
     genCancelled: "[génération annulée]",
+    fileLoading: "Chargement de {f}…",
+    fileReceived: "{f} reçu en entier ✓",
     toastContinueImage: "La continuation n'est pas supportée pour les images générées.",
     toastContinueEmpty: "Le modèle n'a rien ajouté ou n'a pas repris au bon endroit. Réessayez « Continuer ».",
     toastContinueError: "Erreur lors de la continuation : {m}",
@@ -10765,6 +10771,8 @@ es: {
     bgRunning: "Generating in the background",
     bgWait: "Please wait: this generation cannot run in the background",
     genCancelled: "[generation cancelled]",
+    fileLoading: "Loading {f}…",
+    fileReceived: "{f} fully received ✓",
     toastContinueImage: "Continuing is not supported for generated images.",
     toastContinueEmpty: "The model added nothing or did not resume at the right place. Try “Continue” again.",
     toastContinueError: "Error while continuing: {m}",
@@ -11063,7 +11071,13 @@ es: {
     toastImagesUnreadable: "Alcune immagini non hanno potuto essere lette.",
     notifImageReady: "🎨 Immagine pronta",
     notifReplyReady: "✅ Risposta pronta",
+    bgDone: "Risposta pronta in «{t}»",
+    bgError: "La risposta in «{t}» non è riuscita",
+    bgRunning: "Generazione in background",
+    bgWait: "Attendi: questa generazione non può passare in background",
     genCancelled: "[generazione annullata]",
+    fileLoading: "Caricamento di {f}…",
+    fileReceived: "{f} ricevuto per intero ✓",
     toastContinueImage: "La continuazione non è supportata per le immagini generate.",
     toastContinueEmpty: "Il modello non ha aggiunto nulla o non ha ripreso nel punto giusto. Riprova «Continua».",
     toastContinueError: "Errore durante la continuazione: {m}",
@@ -11362,7 +11376,13 @@ es: {
     toastImagesUnreadable: "Bazı görseller okunamadı.",
     notifImageReady: "🎨 Görsel hazır",
     notifReplyReady: "✅ Yanıt hazır",
+    bgDone: "Yanıt “{t}” içinde hazır",
+    bgError: "“{t}” içindeki yanıt başarısız oldu",
+    bgRunning: "Arka planda oluşturuluyor",
+    bgWait: "Lütfen bekleyin: bu oluşturma arka plana alınamıyor",
     genCancelled: "[oluşturma iptal edildi]",
+    fileLoading: "{f} yükleniyor…",
+    fileReceived: "{f} tamamen alındı ✓",
     toastContinueImage: "Oluşturulan görseller için devam ettirme desteklenmiyor.",
     toastContinueEmpty: "Model hiçbir şey eklemedi veya doğru yerden devam etmedi. “Devam et”i yeniden deneyin.",
     toastContinueError: "Devam ettirme sırasında hata: {m}",
