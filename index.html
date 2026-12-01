@@ -599,6 +599,8 @@ body.sidebar-collapsed .footer-btn { width: 44px; height: 44px; padding: 0; just
   margin-right: 10px;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+.conv-gen-spin { width: 12px; height: 12px; flex-shrink: 0; margin-left: 6px; border-radius: 50%; border: 2px solid var(--border); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+.conv-unread { width: 8px; height: 8px; flex-shrink: 0; margin-left: 6px; border-radius: 50%; background: var(--accent); }
 .img-actions {
   position: absolute;
   top: 6px; right: 6px;
@@ -4585,6 +4587,28 @@ if (window.speechSynthesis) {
 }
 let isStreaming = false;
 let abortController = null;
+
+// ===== GÉNÉRATION EN ARRIÈRE-PLAN =====
+// Chaque conversation a sa propre génération (gens[convId]). Changer de conversation ne l'interrompt pas :
+// le texte continue d'être reçu, puis enregistré. L'interface « en direct » n'existe que pour la conversation affichée.
+const gens = {};               // convId -> { abort, mount, unmount }
+const unreadConvs = new Set(); // conversations terminées en arrière-plan, pas encore ouvertes
+let fgLock = false;            // opérations non déplaçables en arrière-plan (ex. « Continuer »)
+function syncStreamUI() {
+  isStreaming = !!gens[currentConvId] || fgLock;
+  if (isStreaming) setSendBtnStop(); else setSendBtnSend();
+  const sb = document.getElementById('scrollBottomBtn');
+  if (sb) sb.classList.toggle('streaming', isStreaming);
+}
+function beginGen(id, abort, mount, unmount) { gens[id] = { abort, mount, unmount }; syncStreamUI(); renderConversations(); }
+function endGen(id) { delete gens[id]; syncStreamUI(); renderConversations(); }
+function unmountAllGens() { Object.values(gens).forEach(g => { try { g.unmount && g.unmount(); } catch (e) {} }); }
+function mountCurrentGen() {
+  const g = gens[currentConvId];
+  if (g && g.mount) { userScrolledDuringStream = false; try { g.mount(); } catch (e) { console.error(e); } }
+  syncStreamUI();
+}
+window.addEventListener('beforeunload', e => { if (Object.keys(gens).length) { e.preventDefault(); e.returnValue = ''; } });
 let userScrolledDuringStream = false;
 let editingMessage = null;
 let drafts = {};
@@ -5868,13 +5892,13 @@ function isWebSearchOn(providerKey, model) {
   if (!mode) return false;
   return mode === 'always' || webSearchEnabled;
 }
-function addWebSource(url, title) {
+function addWebSource(url, title, arr = lastWebSources) {
   if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return;
-  if (lastWebSources.some(s => s.url === url)) return;
-  lastWebSources.push({ url, title: String(title || '').slice(0, 200) });
+  if (arr.some(s => s.url === url)) return;
+  arr.push({ url, title: String(title || '').slice(0, 200) });
 }
-function addWebQuery(q) {
-  if (q && typeof q === 'string' && !lastWebQueries.includes(q)) lastWebQueries.push(q);
+function addWebQuery(q, arr = lastWebQueries) {
+  if (q && typeof q === 'string' && !arr.includes(q)) arr.push(q);
 }
 function updateWebSearchButton() {
   const btn = $('webSearchBtn');
@@ -6132,6 +6156,7 @@ function saveDraft() {
   }
 }
 function newConversation() {
+  if (fgLock) { showToast(i18n('bgWait'), 'warning'); return; }
   const curr = conversations[currentConvId];
   if (curr && curr.messages.length === 0) { messageInput.focus(); return; }
   if (currentConvId) {
@@ -6155,7 +6180,8 @@ function newConversation() {
 }
 
 function loadConversation(id) {
-  if (isStreaming) return;
+  if (fgLock) { showToast(i18n('bgWait'), 'warning'); return; }
+  unreadConvs.delete(id);
   if (currentConvId && currentConvId !== id) {
     drafts[currentConvId] = messageInput.value;
     saveDraftsToStorage();
@@ -6289,6 +6315,7 @@ function bounceArchiveBadge() {
 // Le bouton corbeille de la barre latérale archive désormais la conversation
 async function deleteConversation(id) {
   if (!conversations[id]) return;
+  if (gens[id]) { try { gens[id].abort.abort(); } catch (e) {} }
 
   const _delItem = Array.from(conversationList.children).find(el => el.dataset && el.dataset.id === id);
   let flew = false;
@@ -6585,6 +6612,8 @@ function renderConversations() {
     shareB.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>';
     shareB.onclick = (e) => { e.stopPropagation(); openShareModal(c.id); };
     item.appendChild(title);
+    if (gens[c.id]) { const sp = document.createElement('span'); sp.className = 'conv-gen-spin'; sp.title = i18n('bgRunning'); item.appendChild(sp); }
+    else if (unreadConvs.has(c.id)) { const dt = document.createElement('span'); dt.className = 'conv-unread'; item.appendChild(dt); }
     item.appendChild(edit);
     item.appendChild(shareB);
     item.appendChild(del);
@@ -6887,7 +6916,8 @@ function installEarlierLoader(start) {
   }
 }
 
-function renderCurrentConversation() {
+function renderCurrentConversation() { unmountAllGens(); _renderCurrentConversationCore(); mountCurrentGen(); }
+function _renderCurrentConversationCore() {
   stopTTS();
   const activePreview = document.querySelector('.code-preview-container.active');
   if (activePreview) {
@@ -7357,8 +7387,8 @@ async function streamChat(history, callbacks, signal, opts = {}) {
   }
   if (!model) throw new Error(i18n('errSelectModel'));
   const apiMessages = buildApiMessages(history);
-  lastWebSources = [];
-  lastWebQueries = [];
+  const wS = [], wQ = [];
+  lastWebSources = wS; lastWebQueries = wQ;
   const webMode = (!opts.noWeb && isWebSearchOn(providerKey, model)) ? getWebSearchMode(providerKey, model) : null;
 
   if (provider.format === 'openai') {
@@ -7391,21 +7421,21 @@ async function streamChat(history, callbacks, signal, opts = {}) {
     }
 
     if (!res.ok) { const t = await res.text(); throw new Error(`HTTP ${res.status}: ${t.slice(0,200)}`); }
-    return await readSSE(res, d => {
+    return _withWeb(wS, wQ, await readSSE(res, d => {
       const choice = d.choices?.[0] || {};
       const delta = choice.delta || {};
       // Sources : annotations OpenRouter / OpenAI
       const ann = delta.annotations || choice.message?.annotations;
-      if (Array.isArray(ann)) ann.forEach(a => { const u = a.url_citation || a; if (u && u.url) addWebSource(u.url, u.title); });
+      if (Array.isArray(ann)) ann.forEach(a => { const u = a.url_citation || a; if (u && u.url) addWebSource(u.url, u.title, wS); });
       // Sources : outils exécutés côté serveur (Groq)
       const ex = delta.executed_tools || choice.message?.executed_tools;
       if (Array.isArray(ex)) ex.forEach(t => {
         const rs = t.search_results?.results;
-        if (Array.isArray(rs)) rs.forEach(r => addWebSource(r.url, r.title));
-        if (t.arguments) { try { addWebQuery(JSON.parse(t.arguments).query); } catch (e) {} }
+        if (Array.isArray(rs)) rs.forEach(r => addWebSource(r.url, r.title, wS));
+        if (t.arguments) { try { addWebQuery(JSON.parse(t.arguments).query, wQ); } catch (e) {} }
       });
       return { content: delta.content || '', reasoning: delta.reasoning_content || delta.reasoning || delta.thinking || '' };
-    }, onDelta, onReasoning);
+    }, onDelta, onReasoning));
   }
   if (provider.format === 'gemini') {
     const endpoint = provider.endpoint.replace('{model}', model) + `?alt=sse&key=${apiKey}`;
@@ -7452,11 +7482,11 @@ async function streamChat(history, callbacks, signal, opts = {}) {
       res = await doFetch();
     }
     if (!res.ok) { const t = await res.text(); throw new Error(`HTTP ${res.status}: ${t.slice(0,200)}`); }
-    return await readSSE(res, d => {
+    return _withWeb(wS, wQ, await readSSE(res, d => {
       const gm = d.candidates?.[0]?.groundingMetadata;
       if (gm) {
-        (gm.groundingChunks || []).forEach(c => { if (c.web) addWebSource(c.web.uri, c.web.title); });
-        (gm.webSearchQueries || []).forEach(addWebQuery);
+        (gm.groundingChunks || []).forEach(c => { if (c.web) addWebSource(c.web.uri, c.web.title, wS); });
+        (gm.webSearchQueries || []).forEach(q => addWebQuery(q, wQ));
       }
       const parts = d.candidates?.[0]?.content?.parts || [];
       let content = '', reasoning = '';
@@ -7465,11 +7495,12 @@ async function streamChat(history, callbacks, signal, opts = {}) {
         else content += p.text || '';
       }
       return { content, reasoning };
-    }, onDelta, onReasoning);
+    }, onDelta, onReasoning));
   }
   throw new Error(i18n('errFormatUnsupported'));
 }
 
+function _withWeb(s, q, r) { if (r && typeof r === 'object') { r.sources = s; r.queries = q; } return r; }
 async function fetchWithRetry(url, options, maxRetries = 3) {
   for (let i = 0; i < maxRetries; i++) {
     const res = await fetch(url, options);
@@ -7980,10 +8011,16 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
 }
 
 async function runImageGeneration(prompt, ratio, size) {
-    isStreaming = true;
-    setSendBtnStop();
-    const conv = conversations[currentConvId];
-    const { msg, bubble, body } = addMessage('assistant', '', { noActions: true });
+    const convId = currentConvId;
+    const conv = conversations[convId];
+    const ctl = new AbortController();
+    let _ph = addMessage('assistant', '', { noActions: true });
+    const { msg, bubble, body } = _ph;
+    beginGen(convId, ctl, () => {
+        if (_ph && _ph.msg.isConnected) return;
+        _ph = addMessage('assistant', '', { noActions: true });
+        const c = document.createElement('span'); c.className = 'typing-cursor'; _ph.bubble.appendChild(c);
+    }, () => { if (_ph) { _ph.msg.remove(); _ph = null; } });
     const contentEl = document.createElement('div');
     contentEl.className = 'stream-content';
     bubble.appendChild(contentEl);
@@ -7991,10 +8028,9 @@ async function runImageGeneration(prompt, ratio, size) {
     cursorEl.className = 'typing-cursor';
     bubble.appendChild(cursorEl);
 
-    abortController = new AbortController();
 
     try {
-        const result = await generateImage(prompt, ratio, size, abortController.signal);
+        const result = await generateImage(prompt, ratio, size, ctl.signal);
         cursorEl.remove();
         contentEl.innerHTML = '';
         const imgContainer = document.createElement('div');
@@ -8068,10 +8104,9 @@ async function runImageGeneration(prompt, ratio, size) {
             }
         }
     } finally {
-        isStreaming = false;
-        abortController = null;
-        setSendBtnSend();
-        resetStreamRenderState();
+        endGen(convId);
+        if (currentConvId === convId && !msg.isConnected) renderCurrentConversation();
+        if (currentConvId !== convId) { unreadConvs.add(convId); renderConversations(); }
         saveConversations();
     }
 }
@@ -8106,102 +8141,86 @@ async function regenerate() {
 }
 
 async function runCompletion() {
-  isStreaming = true;
+  const convId = currentConvId;
+  const conv = conversations[convId];
+  const _prov = providerSelect.value;
+  const _model = getCurrentModel();
+  const ctl = new AbortController();
+  let ui = null;
+  let reasoningContent = '', reasoningStartTime = null, reasoningEndTime = null, streamingText = '';
+  const vis = () => !!ui && currentConvId === convId && ui.msg.isConnected;
+
+  // Crée (ou recrée au retour dans la conversation) la bulle « en direct »
+  function mount() {
+    if (ui) return;
+    resetStreamRenderState();
+    const { msg, bubble, body } = addMessage('assistant', '', { noActions: true });
+    const contentEl = document.createElement('div');
+    contentEl.className = 'stream-content';
+    bubble.appendChild(contentEl);
+    const cursorEl = document.createElement('span');
+    cursorEl.className = 'typing-cursor';
+    bubble.appendChild(cursorEl);
+    const act = createActivityBlock(bubble, contentEl, () => streamingText, conv);
+    ui = { msg, bubble, body, contentEl, cursorEl, act, reasoningBlock: null };
+    if (reasoningContent && showReasoning) {
+      ui.reasoningBlock = createReasoningBlock();
+      bubble.insertBefore(ui.reasoningBlock, contentEl);
+      updateReasoningBlock(ui.reasoningBlock, reasoningContent);
+      updateReasoningStatus(ui.reasoningBlock, reasoningStartTime);
+    }
+    if (streamingText) { act.phase('write'); scheduleStreamRender(contentEl, streamingText); }
+    scrollToBottom(true);
+  }
+  function unmount() {
+    if (!ui) return;
+    try { ui.act.remove(); } catch (e) {}
+    ui = null;
+    resetStreamRenderState();
+  }
+  const finalizeReasoning = (final) => {
+    if (!ui || !ui.reasoningBlock) return;
+    if ((final || reasoningContent) && (final || reasoningContent).trim()) {
+      const d = reasoningStartTime ? (reasoningEndTime || Date.now()) - reasoningStartTime : null;
+      finalizeReasoningBlock(ui.reasoningBlock, d, true);
+    } else { ui.reasoningBlock.remove(); ui.reasoningBlock = null; }
+  };
+  const onDelta = (partial) => {
+    if (!reasoningEndTime && reasoningContent && reasoningStartTime) reasoningEndTime = Date.now();
+    streamingText = partial;
+    if (vis()) { ui.act.phase('write'); scheduleStreamRender(ui.contentEl, partial); scrollToBottom(); }
+  };
+  const onReasoning = (full) => {
+    reasoningContent = full;
+    if (!reasoningStartTime) reasoningStartTime = Date.now();
+    if (!vis()) return;
+    ui.act.phase('think');
+    if (showReasoning) {
+      if (!ui.reasoningBlock) { ui.reasoningBlock = createReasoningBlock(); ui.bubble.insertBefore(ui.reasoningBlock, ui.contentEl); }
+      updateReasoningBlock(ui.reasoningBlock, full);
+      updateReasoningStatus(ui.reasoningBlock, reasoningStartTime);
+    }
+    scrollToBottom();
+  };
+
   userScrolledDuringStream = false;
-  resetStreamRenderState();
-  $('scrollBottomBtn').classList.add('streaming');
-  setSendBtnStop();
-  const conv = conversations[currentConvId];
-  const { msg, bubble, body } = addMessage('assistant', '', { noActions: true });
-
-  const contentEl = document.createElement('div');
-  contentEl.className = 'stream-content';
-  bubble.appendChild(contentEl);
-
-  const cursorEl = document.createElement('span');
-  cursorEl.className = 'typing-cursor';
-  bubble.appendChild(cursorEl);
-
-  let reasoningBlock = null;
-  let reasoningContent = '';
-  let reasoningStartTime = null;
-  let reasoningEndTime = null;
-  let streamingText = '';
-  abortController = new AbortController();
-  const act = createActivityBlock(bubble, contentEl, () => streamingText, conv);
+  beginGen(convId, ctl, mount, unmount);
+  mount();
 
   try {
-    let result;
-
-    // ✨ Aiguillage vers la bonne fonction de streaming ✨
-    if (providerSelect.value === 'puter') {
-        result = await streamChatWithPuter(conv.messages, {
-            onReasoning: (fullReasoning) => { /* Puter ne gère pas le reasoning pour l'instant */ },
-            onDelta: (partial) => {
-                if (!reasoningEndTime && reasoningContent && reasoningStartTime) reasoningEndTime = Date.now();
-                streamingText = partial;
-                act.phase('write');
-                scheduleStreamRender(contentEl, partial);
-                scrollToBottom();
-            }
-        });
-    } else {
-        result = await streamChat(conv.messages, {
-            onReasoning: (fullReasoning) => {
-                reasoningContent = fullReasoning;
-                act.phase('think');
-                if (!reasoningStartTime) reasoningStartTime = Date.now();
-                if (showReasoning) {
-                    if (!reasoningBlock) {
-                        reasoningBlock = createReasoningBlock();
-                        bubble.insertBefore(reasoningBlock, contentEl);
-                    }
-                    updateReasoningBlock(reasoningBlock, fullReasoning);
-                    updateReasoningStatus(reasoningBlock, reasoningStartTime);
-                }
-                scrollToBottom();
-            },
-            onDelta: (partial) => {
-                if (!reasoningEndTime && reasoningContent && reasoningStartTime) reasoningEndTime = Date.now();
-                streamingText = partial;
-                act.phase('write');
-                scheduleStreamRender(contentEl, partial);
-                scrollToBottom();
-            }
-        }, abortController.signal);
-    }
+    const result = (_prov === 'puter')
+      ? await streamChatWithPuter(conv.messages, { onReasoning: () => {}, onDelta })
+      : await streamChat(conv.messages, { onReasoning, onDelta }, ctl.signal);
 
     const full = result.content;
     const finalReasoning = result.reasoning || reasoningContent;
+    if (vis()) { finalizeReasoning(finalReasoning); await drainStreamRender(); }
 
-    if (reasoningBlock) {
-      if (finalReasoning && finalReasoning.trim()) {
-        const duration = reasoningStartTime ? (reasoningEndTime || Date.now()) - reasoningStartTime : null;
-        finalizeReasoningBlock(reasoningBlock, duration, true);
-      } else {
-        reasoningBlock.remove();
-        reasoningBlock = null;
-      }
-    }
-
-    await drainStreamRender();
-    cursorEl.remove();
-    act.finish(true);
-    const __msgDraft = { role: 'assistant', content: full };
-    try { renderAssistantRich(contentEl, full, __msgDraft, { clear: true }); }
-    catch (e) { console.error(e); contentEl.textContent = hideInlineImageMarkers(full); }
-
-    const webSrc = lastWebSources.slice();
-    const webQ = lastWebQueries.slice();
-    const srcEl = buildWebSourcesEl(webSrc, webQ);
-    if (srcEl) bubble.appendChild(srcEl);
-
+    const webSrc = (result.sources || []).slice();
+    const webQ = (result.queries || []).slice();
     const duration = (reasoningStartTime && reasoningEndTime) ? (reasoningEndTime - reasoningStartTime) : null;
     const msgData = { role: 'assistant', content: full, timestamp: Date.now() };
-    if (webSrc.length) {
-      msgData.sources = webSrc;
-      if (webQ.length) msgData.webQueries = webQ;
-    }
+    if (webSrc.length) { msgData.sources = webSrc; if (webQ.length) msgData.webQueries = webQ; }
     if (finalReasoning && finalReasoning.trim()) {
       msgData.reasoning = finalReasoning;
       if (duration) msgData.reasoningDuration = duration;
@@ -8209,67 +8228,62 @@ async function runCompletion() {
     conv.messages.push(msgData);
     conv.upd = Date.now();
     saveConversations();
-    addMessageActions(body, true);
-    processInlineImages(msgData, contentEl);
 
-    if (showTimestamps) {
-      const ts = document.createElement('div');
-      ts.className = 'message-timestamp';
-      ts.textContent = formatTime(Date.now());
-      body.appendChild(ts);
+    if (vis()) {
+      const { contentEl, cursorEl, act, body, bubble } = ui;
+      cursorEl.remove();
+      act.finish(true);
+      try { renderAssistantRich(contentEl, full, { role: 'assistant', content: full }, { clear: true }); }
+      catch (e) { console.error(e); contentEl.textContent = hideInlineImageMarkers(full); }
+      const srcEl = buildWebSourcesEl(webSrc, webQ);
+      if (srcEl) bubble.appendChild(srcEl);
+      addMessageActions(body, true);
+      processInlineImages(msgData, contentEl);
+      if (showTimestamps) {
+        const ts = document.createElement('div');
+        ts.className = 'message-timestamp';
+        ts.textContent = formatTime(Date.now());
+        body.appendChild(ts);
+      }
+    } else if (currentConvId !== convId) {
+      unreadConvs.add(convId);
+      showToast(i18n('bgDone', { t: (conv.title || '').slice(0, 40) }), 'success');
     }
     playNotification();
     if (document.hidden) showNotification(i18n('notifReplyReady'), (full || '').substring(0, 100));
-    updateTokenCounter();
   } catch (err) {
     if (err.name === 'AbortError') {
-      act.finish(false);
       if (streamingText || reasoningContent) {
-        if (reasoningBlock) {
-          if (reasoningContent && reasoningContent.trim()) {
-            const duration = reasoningStartTime ? (Date.now() - reasoningStartTime) : null;
-            finalizeReasoningBlock(reasoningBlock, duration, true);
-          } else {
-            reasoningBlock.remove();
-            reasoningBlock = null;
-          }
-        }
-        cursorEl.remove();
-        try { renderMarkdown(contentEl, hideInlineImageMarkers(streamingText || ' '), false); }
-        catch { contentEl.textContent = streamingText; }
-        contentEl.insertAdjacentHTML('beforeend', ' <em style="color:var(--text-muted)">[interrompu]</em>');
         const msgData = { role: 'assistant', content: streamingText, timestamp: Date.now() };
         if (reasoningContent && reasoningContent.trim()) msgData.reasoning = reasoningContent;
         conv.messages.push(msgData);
         conv.upd = Date.now();
         saveConversations();
-        addMessageActions(body, true);
-      } else {
-        msg.remove();
-      }
+        if (vis()) {
+          ui.act.finish(false);
+          finalizeReasoning();
+          ui.cursorEl.remove();
+          try { renderMarkdown(ui.contentEl, hideInlineImageMarkers(streamingText || ' '), false); }
+          catch { ui.contentEl.textContent = streamingText; }
+          ui.contentEl.insertAdjacentHTML('beforeend', ' <em style="color:var(--text-muted)">[interrompu]</em>');
+          addMessageActions(ui.body, true);
+        }
+      } else if (ui) { ui.act.remove(); ui.msg.remove(); }
+    } else if (vis()) {
+      ui.act.remove();
+      ui.cursorEl.remove();
+      renderErrorInBubble(ui.contentEl, err, { provider: _prov, model: _model });
     } else {
-      act.remove();
-      cursorEl.remove();
-      renderErrorInBubble(contentEl, err, { provider: providerSelect.value, model: getCurrentModel() });
-      if (false) {
-        const btn = document.createElement('button');
-        btn.className = 'btn btn-primary';
-        btn.style.marginTop = '10px';
-        btn.textContent = i18n('actOpenSettings');
-        btn.onclick = openSettings;
-        contentEl.appendChild(document.createElement('br'));
-        contentEl.appendChild(btn);
-      }
+      if (currentConvId !== convId) unreadConvs.add(convId);
+      showToast(i18n('bgError', { t: (conv.title || '').slice(0, 40) }), 'error', 6000);
     }
   } finally {
-    act.stop();
-    isStreaming = false;
-    abortController = null;
-    setSendBtnSend();
-    $('scrollBottomBtn').classList.remove('streaming');
-    resetStreamRenderState();
+    if (ui) { try { ui.act.stop(); } catch (e) {} }
+    if (currentConvId === convId) resetStreamRenderState();
+    ui = null;
+    endGen(convId);
     saveConversations();
-    updateTokenCounter();
+    if (currentConvId === convId) updateTokenCounter();
   }
 }
 
@@ -8346,7 +8360,7 @@ async function continueGeneration(body, bubble) {
   conv.upd = Date.now();
   saveConversations();
 
-  isStreaming = true;
+  isStreaming = true; fgLock = true;
   userScrolledDuringStream = false;
   resetStreamRenderState();
   $('scrollBottomBtn').classList.add('streaming');
@@ -8470,9 +8484,9 @@ async function continueGeneration(body, bubble) {
       catch { contentEl.textContent = originalContent; }
     }
   } finally {
-    isStreaming = false;
+    fgLock = false;
     abortController = null;
-    setSendBtnSend();
+    syncStreamUI();
     if (actions) actions.style.display = 'flex';
     $('scrollBottomBtn').classList.remove('streaming');
     resetStreamRenderState();
@@ -8489,7 +8503,7 @@ function setSendBtnSend() {
   sendBtn.classList.remove('stop');
   sendBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>';
 }
-function stopStreaming() { if (abortController) abortController.abort(); }
+function stopStreaming() { const g = gens[currentConvId]; if (g) g.abort.abort(); else if (abortController) abortController.abort(); }
 
 function openSettings() {
   renderProviderKeys();
@@ -9839,6 +9853,10 @@ const translations = {
     toastImagesUnreadable: "Einige Bilder konnten nicht gelesen werden.",
     notifImageReady: "🎨 Bild fertig",
     notifReplyReady: "✅ Antwort fertig",
+    bgDone: "Antwort fertig in „{t}“",
+    bgError: "Die Antwort in „{t}“ ist fehlgeschlagen",
+    bgRunning: "Wird im Hintergrund generiert",
+    bgWait: "Bitte warten: diese Generierung kann nicht im Hintergrund laufen",
     genCancelled: "[Generierung abgebrochen]",
     toastContinueImage: "Fortsetzen wird für generierte Bilder nicht unterstützt.",
     toastContinueEmpty: "Das Modell hat nichts ergänzt oder nicht an der richtigen Stelle fortgesetzt. Versuchen Sie „Fortsetzen“ erneut.",
@@ -10137,6 +10155,10 @@ es: {
     toastImagesUnreadable: "No se pudieron leer algunas imágenes.",
     notifImageReady: "🎨 Imagen lista",
     notifReplyReady: "✅ Respuesta lista",
+    bgDone: "Respuesta lista en «{t}»",
+    bgError: "La respuesta en «{t}» falló",
+    bgRunning: "Generando en segundo plano",
+    bgWait: "Espera: esta generación no puede pasar a segundo plano",
     genCancelled: "[generación cancelada]",
     toastContinueImage: "Continuar no es compatible con las imágenes generadas.",
     toastContinueEmpty: "El modelo no añadió nada o no retomó en el lugar correcto. Vuelve a probar «Continuar».",
@@ -10435,6 +10457,10 @@ es: {
     toastImagesUnreadable: "Certaines images n'ont pas pu être lues.",
     notifImageReady: "🎨 Image prête",
     notifReplyReady: "✅ Réponse prête",
+    bgDone: "Réponse prête dans « {t} »",
+    bgError: "La réponse dans « {t} » a échoué",
+    bgRunning: "Génération en cours en arrière-plan",
+    bgWait: "Patientez : la génération en cours ne peut pas passer en arrière-plan",
     genCancelled: "[génération annulée]",
     toastContinueImage: "La continuation n'est pas supportée pour les images générées.",
     toastContinueEmpty: "Le modèle n'a rien ajouté ou n'a pas repris au bon endroit. Réessayez « Continuer ».",
@@ -10734,6 +10760,10 @@ es: {
     toastImagesUnreadable: "Some images could not be read.",
     notifImageReady: "🎨 Image ready",
     notifReplyReady: "✅ Reply ready",
+    bgDone: "Reply ready in “{t}”",
+    bgError: "The reply in “{t}” failed",
+    bgRunning: "Generating in the background",
+    bgWait: "Please wait: this generation cannot run in the background",
     genCancelled: "[generation cancelled]",
     toastContinueImage: "Continuing is not supported for generated images.",
     toastContinueEmpty: "The model added nothing or did not resume at the right place. Try “Continue” again.",
