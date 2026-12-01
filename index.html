@@ -3194,6 +3194,209 @@ body.fx.is-generating .messages-inner > .message.assistant:last-child .bubble::a
   .modal-overlay { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .earlier-btn { min-height: 36px; }
 }
+/* ===== ANIMATIONS, COUCHE 8 (désactivable avec le même réglage « Animations ») ===== */
+@keyframes fxBlockIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes fxExpand  { from { opacity: 0; transform: translateY(-6px); clip-path: inset(0 0 100% 0); } to { opacity: 1; transform: none; clip-path: inset(0 0 0 0); } }
+@keyframes fxBanner  { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fxLinkIn  { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+@keyframes fxCheckPop { 0% { transform: scale(1); } 45% { transform: scale(1.22); } 100% { transform: scale(1); } }
+@keyframes fxCodeLine { from { transform: scaleX(0); opacity: 1; } 70% { opacity: 1; } to { transform: scaleX(1); opacity: 0; } }
+
+/* Réponse en cours : chaque bloc terminé (paragraphe, liste, code…) apparaît en douceur */
+body.fx .stream-content > .md-block { animation: fxBlockIn .4s var(--ease-out) backwards; }
+
+/* Étapes de l'IA : le dépliage se révèle de haut en bas */
+body.fx .act-block.open .act-steps { animation: fxExpand .32s var(--ease-out); }
+
+/* Bannières (mode image, modification) : elles montent en rebondissant légèrement */
+body.fx .image-mode-banner.active, body.fx .edit-banner { animation: fxBanner .32s var(--ease-spring); }
+
+/* Sources web : le cadre apparaît, puis les liens arrivent un par un (seulement sur les derniers messages) */
+body.fx .messages-inner > .message:nth-last-child(-n+4) .web-sources { animation: fxRise .45s var(--ease-out) backwards; }
+body.fx .messages-inner > .message:nth-last-child(-n+4) .web-sources-list a { animation: fxLinkIn .35s var(--ease-out) backwards; }
+body.fx .web-sources-list a:nth-child(1) { animation-delay: .10s; }
+body.fx .web-sources-list a:nth-child(2) { animation-delay: .16s; }
+body.fx .web-sources-list a:nth-child(3) { animation-delay: .22s; }
+body.fx .web-sources-list a:nth-child(4) { animation-delay: .28s; }
+body.fx .web-sources-list a:nth-child(5) { animation-delay: .34s; }
+body.fx .web-sources-list a:nth-child(6) { animation-delay: .40s; }
+
+/* Réglages : les champs d'un onglet arrivent en cascade (classe ajoutée par le script) */
+body.fx .tab-content.fx-in > * { animation: fxRise .4s var(--ease-out) backwards; }
+body.fx .tab-content.fx-in > *:nth-child(1) { animation-delay: .00s; }
+body.fx .tab-content.fx-in > *:nth-child(2) { animation-delay: .04s; }
+body.fx .tab-content.fx-in > *:nth-child(3) { animation-delay: .08s; }
+body.fx .tab-content.fx-in > *:nth-child(4) { animation-delay: .12s; }
+body.fx .tab-content.fx-in > *:nth-child(5) { animation-delay: .16s; }
+body.fx .tab-content.fx-in > *:nth-child(6) { animation-delay: .20s; }
+body.fx .tab-content.fx-in > *:nth-child(7) { animation-delay: .24s; }
+body.fx .tab-content.fx-in > *:nth-child(n+8) { animation-delay: .28s; }
+
+/* Thème, couleur d'accent, boutons des fenêtres */
+body.fx .theme-option { transition: border-color .15s, transform .22s var(--ease-spring), box-shadow .25s; }
+body.fx .theme-option:hover { transform: translateY(-2px); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .4); }
+body.fx .theme-option:active { transform: scale(.96); }
+body.fx .theme-option.active .theme-option-icon { animation: fxCheckPop .45s var(--ease-spring); }
+body.fx .color-swatch.active { animation: fxCheckPop .45s var(--ease-spring); }
+body.fx .btn { transition: background .15s, opacity .15s, transform .18s var(--ease-spring), box-shadow .25s; }
+body.fx .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .45); }
+body.fx .btn:active:not(:disabled) { transform: scale(.96); box-shadow: none; }
+
+/* Barre du haut : halo autour des sélecteurs quand on les utilise */
+body.fx .topbar-group { transition: box-shadow .25s, background .2s; }
+body.fx .topbar-group:focus-within { box-shadow: 0 0 0 2px rgba(251, 191, 36, .3); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 30%, transparent); }
+
+/* Logo de la barre latérale : il « respire » pendant que l'IA répond */
+body.fx.is-generating .brand-icon { border-radius: 26%; animation: fxBreath 2s ease-in-out infinite; }
+
+/* Avatars : petit coup d'œil au survol du message */
+body.fx .avatar { transition: transform .3s var(--ease-spring); }
+@media (hover: hover) {
+  body.fx .message:hover .avatar { transform: rotate(-7deg) scale(1.08); }
+  /* Bulle de l'IA : le contour prend un reflet de la couleur d'accent au survol */
+  body.fx .message.assistant .bubble { transition: border-color .3s, box-shadow .3s; }
+  body.fx .message.assistant:hover .bubble { border-color: rgba(251, 191, 36, .4); border-color: color-mix(in srgb, var(--accent) 38%, var(--border)); }
+  /* Tableaux : la ligne survolée s'éclaire */
+  body.fx .bubble tbody tr { transition: background .15s; }
+  body.fx .bubble tbody tr:hover { background: rgba(251, 191, 36, .07); background: color-mix(in srgb, var(--accent) 7%, transparent); }
+}
+
+/* Blocs de code : un filet lumineux balaie le haut du bloc au survol */
+body.fx .code-block-wrapper::before {
+  content: ''; position: absolute; left: 0; right: 0; top: -1px; height: 2px; z-index: 1; pointer-events: none;
+  border-radius: 8px 8px 0 0; transform-origin: left; opacity: 0; transform: scaleX(0);
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+@media (hover: hover) { body.fx .code-block-wrapper:hover::before { animation: fxCodeLine .9s var(--ease-out); } }
+
+/* Liste des conversations : cascade quand on filtre avec la recherche */
+body.fx .conversation-list.fx-cascade .conv-item { animation: fxRise .35s var(--ease-out) backwards; }
+body.fx .conversation-list.fx-cascade .conv-item:nth-child(2) { animation-delay: .03s; }
+body.fx .conversation-list.fx-cascade .conv-item:nth-child(3) { animation-delay: .06s; }
+body.fx .conversation-list.fx-cascade .conv-item:nth-child(4) { animation-delay: .09s; }
+body.fx .conversation-list.fx-cascade .conv-item:nth-child(5) { animation-delay: .12s; }
+body.fx .conversation-list.fx-cascade .conv-item:nth-child(6) { animation-delay: .15s; }
+body.fx .conversation-list.fx-cascade .conv-item:nth-child(7) { animation-delay: .18s; }
+body.fx .conversation-list.fx-cascade .conv-item:nth-child(n+8) { animation-delay: .21s; }
+/* ===== ANIMATIONS, COUCHE 9 (désactivable avec le même réglage « Animations ») ===== */
+@keyframes fxBarGrow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* Titre de l'accueil : un reflet lumineux le traverse lentement */
+body.fx .welcome h1 {
+  background: linear-gradient(90deg, var(--text-primary) 35%, var(--accent) 50%, var(--text-primary) 65%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: transparent;
+  animation: fxRise .6s var(--ease-out) .05s backwards, fxShimmerText 7s linear 1.2s infinite;
+}
+
+/* Conversation active : la barre d'accent « pousse » au lieu d'apparaître d'un coup */
+body.fx .conv-item.active { border-left-color: transparent; }
+body.fx .conv-item.active::after {
+  content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 2px; border-radius: 2px;
+  background: var(--accent); pointer-events: none; transform-origin: center;
+  animation: fxBarGrow .35s var(--ease-spring);
+}
+
+/* Bords du chat : un dégradé signale qu'il y a du contenu au-dessus / en dessous */
+body.fx .chat-container::before, body.fx .chat-container::after {
+  content: ''; position: absolute; left: 0; right: 0; height: 30px; z-index: 3;
+  pointer-events: none; opacity: 0; transition: opacity .3s ease;
+}
+body.fx .chat-container::before { top: 0; background: linear-gradient(to bottom, var(--bg-main), transparent); }
+body.fx .chat-container::after  { bottom: 0; background: linear-gradient(to top, var(--bg-main), transparent); }
+body.fx.fx-scrolled .chat-container::before { opacity: 1; }
+body.fx.fx-more-below .chat-container::after { opacity: 1; }
+
+/* Raisonnement terminé : l'ouverture / fermeture est animée par le script (hauteur), on coupe l'ancien fondu */
+body.fx .reasoning-block.expanded:not(.streaming) .reasoning-content { animation: none; }
+
+/* Étapes de l'IA : la coche « pop » quand une étape ou toute l'activité se termine */
+body.fx .act-block:not(.running) .act-spin { animation: fxCheckPop .45s var(--ease-spring); }
+body.fx .messages-inner > .message:nth-last-child(-n+4) .act-steps li.done .act-ic { animation: fxCheckPop .4s var(--ease-spring); }
+
+/* Barre latérale : au démarrage, les éléments arrivent en cascade (bureau) */
+@media (min-width: 769px) {
+  body.fx.fx-enter .sidebar .search-box { animation: fxRise .5s var(--ease-out) .30s backwards; }
+  body.fx.fx-enter .sidebar .new-chat-btn { animation: fxRise .5s var(--ease-out) .22s backwards; }
+  body.fx.fx-enter .sidebar .footer-btn { animation: fxRise .5s var(--ease-out) backwards; }
+  body.fx.fx-enter .sidebar .footer-btn:nth-child(1) { animation-delay: .40s; }
+  body.fx.fx-enter .sidebar .footer-btn:nth-child(2) { animation-delay: .46s; }
+  body.fx.fx-enter .sidebar .footer-btn:nth-child(3) { animation-delay: .52s; }
+  body.fx.fx-enter .sidebar .footer-btn:nth-child(n+4) { animation-delay: .58s; }
+}
+
+/* Actions sous les messages de l'IA : les boutons remontent l'un après l'autre au survol (souris uniquement) */
+@media (hover: hover) {
+  body.fx .message.assistant .message-actions .action-btn {
+    translate: 0 6px;
+    transition: background .15s, color .15s, transform .18s var(--ease-spring), translate .3s var(--ease-out) var(--d, 0s);
+  }
+  body.fx .message.assistant:hover .message-actions .action-btn { translate: 0 0; }
+  body.fx .message.assistant .message-actions .action-btn:nth-child(2) { --d: .04s; }
+  body.fx .message.assistant .message-actions .action-btn:nth-child(3) { --d: .08s; }
+  body.fx .message.assistant .message-actions .action-btn:nth-child(4) { --d: .12s; }
+  body.fx .message.assistant .message-actions .action-btn:nth-child(n+5) { --d: .16s; }
+}
+/* ===== COUCHE 10 : fluidité (discret, désactivable avec le réglage « Animations ») ===== */
+/* Le défilement d'une liste ne « déborde » plus sur la page derrière */
+.chat-messages, .conversation-list { overscroll-behavior: contain; }
+/* Petites transitions qui manquaient sur des éléments cliquables */
+body.fx .topbar-group select, body.fx .topbar-group input { transition: background .15s, color .15s; }
+body.fx .edit-banner button, body.fx .image-mode-banner button { transition: background .15s, transform .18s var(--ease-spring); }
+body.fx .edit-banner button:active, body.fx .image-mode-banner button:active { transform: scale(.94); }
+/* ===== MOBILE : ACTIONS SUR UNE LIGNE (Copier · Lire · Régénérer · Continuer) ===== */
+@media (max-width: 768px) {
+  .message.assistant .message-actions {
+    flex-wrap: nowrap; gap: 4px; padding: 4px 2px;
+    overflow-x: auto; overflow-y: hidden;                 /* dernier recours : défilement latéral plutôt que retour à la ligne */
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .message.assistant .message-actions::-webkit-scrollbar { display: none; }
+  .message.assistant .message-actions .action-btn {
+    flex: 0 1 auto; white-space: nowrap; justify-content: center;
+    min-height: 34px; gap: 4px;
+    padding: 6px clamp(5px, 1.5vw, 9px);
+    font-size: clamp(10.5px, 3vw, 12.5px);
+  }
+  .message.assistant .message-actions .action-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+}
+/* Très petits écrans : on garde seulement le texte pour que tout tienne */
+@media (max-width: 360px) {
+  .message.assistant .message-actions .action-btn svg { display: none; }
+}
+/* ===== ANIMATIONS, COUCHE 11 (désactivable avec le même réglage « Animations ») ===== */
+@keyframes fxGradDrift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@property --fx-et { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fx-eb { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes fxEdgeTop { to { --fx-et: 22px; } }
+@keyframes fxEdgeBot { from { --fx-eb: 22px; } to { --fx-eb: 0px; } }
+
+/* Avatar de l'IA : le dégradé glisse doucement pendant qu'elle répond (en plus de l'onde déjà présente) */
+body.fx.is-generating .messages-inner > .message.assistant:last-child .avatar-ai {
+  background-size: 220% 220%;
+  animation: fxRing 1.6s ease-out infinite, fxGradDrift 3.2s ease-in-out infinite;
+}
+
+/* Liste des conversations : bouton de suppression qui apparaît en fondu, et bords qui s'estompent quand la liste défile
+   (le fondu des bords n'est actif que sur les navigateurs qui savent lier une animation au défilement) */
+body.fx .conv-item-delete { transition: background .15s, color .15s, transform .2s var(--ease-spring); }
+body.fx .conv-item:hover .conv-item-delete { animation: fxFadeIn .18s ease; }
+body.fx .conv-item-delete:hover { transform: scale(1.12); }
+body.fx .conv-item-delete:active { transform: scale(.9); }
+@supports (animation-timeline: scroll()) {
+  body.fx:not(.sidebar-collapsed) .conversation-list {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fx-et), #000 calc(100% - var(--fx-eb)), transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0, #000 var(--fx-et), #000 calc(100% - var(--fx-eb)), transparent 100%);
+    animation: fxFadeIn .3s ease .12s backwards, fxEdgeTop linear both, fxEdgeBot linear both;
+    animation-timeline: auto, scroll(self block), scroll(self block);
+    animation-range: normal, 0 24px, calc(100% - 24px) 100%;
+  }
+}
+
+/* Compteur de tokens : la jauge se remplit plus doucement, le texte apparaît en fondu */
+body.fx .context-bar { transition: width .6s var(--ease-out), background .3s; }
+body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
 </style>
 </head>
 <body>
@@ -6451,7 +6654,7 @@ function getTTSVoice(lang) {
 
 function getMessageTextForSpeech(bubble) {
   const clone = bubble.cloneNode(true);
-  clone.querySelectorAll('.code-block-wrapper, .reasoning-block, .message-actions, .typing-cursor, .img-actions, .image-prompt-preview').forEach(el => el.remove());
+  clone.querySelectorAll('.code-block-wrapper, .reasoning-block, .act-block, .web-sources, .message-actions, .typing-cursor, .img-actions, .image-prompt-preview').forEach(el => el.remove());
   return (clone.innerText || '').trim();
 }
 
@@ -6965,65 +7168,127 @@ function splitFileIntoChunks(content, maxChars = 15000) {
   return chunks;
 }
 
+// ===== Indicateur discret pendant l'envoi d'un long fichier (aucun message dans le chat) =====
+function showFileUploadIndicator(fileName, done, total) {
+  let el = document.getElementById('fileUploadIndicator');
+  if (!el) {
+    if (!document.getElementById('fileUploadIndicatorStyle')) {
+      const st = document.createElement('style');
+      st.id = 'fileUploadIndicatorStyle';
+      st.textContent = `
+        #fileUploadIndicator{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(10px);
+          z-index:9999;display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:999px;
+          background:rgba(24,24,28,.94);color:#eee;border:1px solid rgba(255,255,255,.12);
+          box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:13px;opacity:0;transition:opacity .25s,transform .25s;
+          pointer-events:none;max-width:90vw;backdrop-filter:blur(8px)}
+        #fileUploadIndicator.show{opacity:1;transform:translateX(-50%) translateY(0)}
+        #fileUploadIndicator .fui-spin{width:16px;height:16px;border-radius:50%;flex:none;
+          border:2px solid rgba(255,255,255,.2);border-top-color:var(--accent,#8b5cf6);animation:fuiSpin .8s linear infinite}
+        #fileUploadIndicator.ok .fui-spin{animation:none;border-color:#22c55e;background:#22c55e;position:relative}
+        #fileUploadIndicator.ok .fui-spin::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;
+          justify-content:center;font-size:11px;color:#fff;line-height:1}
+        #fileUploadIndicator .fui-bar{width:90px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;flex:none}
+        #fileUploadIndicator .fui-bar i{display:block;height:100%;width:0;background:var(--accent,#8b5cf6);transition:width .2s}
+        #fileUploadIndicator .fui-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        @keyframes fuiSpin{to{transform:rotate(360deg)}}`;
+      document.head.appendChild(st);
+    }
+    el = document.createElement('div');
+    el.id = 'fileUploadIndicator';
+    el.innerHTML = '<div class="fui-spin"></div><div class="fui-txt"></div><div class="fui-bar"><i></i></div>';
+    document.body.appendChild(el);
+    void el.offsetWidth;
+  }
+  el.classList.remove('ok');
+  el.classList.add('show');
+  el.querySelector('.fui-txt').textContent = `Chargement de ${fileName}…`;
+  el.querySelector('.fui-bar i').style.width = Math.round((done / total) * 100) + '%';
+}
+function finishFileUploadIndicator(fileName, success = true) {
+  const el = document.getElementById('fileUploadIndicator');
+  if (!el) return;
+  if (success) {
+    el.classList.add('ok', 'show');
+    el.querySelector('.fui-txt').textContent = `${fileName} reçu en entier ✓`;
+    el.querySelector('.fui-bar i').style.width = '100%';
+    setTimeout(() => el.classList.remove('show'), 2200);
+  } else {
+    el.classList.remove('show');
+  }
+}
+
 async function sendLongFileInChunks(fileName, ext, content, userInstruction, maxChars = 15000) {
   const chunks = splitFileIntoChunks(content, maxChars);
   const totalParts = chunks.length;
-  let lastResponse = '';
 
   const conv = conversations[currentConvId];
   if (!conv) return '';
-  const startIndex = conv.messages.length; // 📌 mémorise la position avant les chunks
 
-  for (let idx = 0; idx < totalParts; idx++) {
-    const partNumber = idx + 1;
-    const isLast = partNumber === totalParts;
-
-    let promptText = '';
-    if (totalParts === 1) {
-      promptText = userInstruction
-        ? `${userInstruction}\n\n### Fichier joint : ${fileName} (${ext})\n\`\`\`${ext}\n${chunks[0]}\n\`\`\``
-        : `Voici le fichier joint \`${fileName}\` à analyser :\n\n### Fichier joint : ${fileName} (${ext})\n\`\`\`${ext}\n${chunks[0]}\n\`\`\``;
-    } else if (!isLast) {
-      promptText =
-        `Partie ${partNumber}/${totalParts} du fichier \`${fileName}\` (envoi automatique en plusieurs parties). ` +
-        `D'autres parties vont suivre : confirme brièvement la réception de cette partie et attends la suite sans conclure.\n\n` +
-        `### Fichier joint : ${fileName} (${ext}) — Partie ${partNumber}/${totalParts}\n` +
-        `\`\`\`${ext}\n${chunks[idx]}\n\`\`\``;
-    } else {
-      const requestPart = userInstruction ? `\n\nDemande : ${userInstruction}` : '';
-      promptText =
-        `Dernière partie (${partNumber}/${totalParts}) du fichier \`${fileName}\`. Le fichier est maintenant complet.${requestPart}\n\n` +
-        `### Fichier joint : ${fileName} (${ext}) — Partie ${partNumber}/${totalParts}\n` +
-        `\`\`\`${ext}\n${chunks[idx]}\n\`\`\``;
-    }
-
-    lastResponse = await sendSingleAutoMessage(promptText, {
-      displayContent: totalParts > 1
-        ? `📎 Envoi automatique de \`${fileName}\` — Partie ${partNumber}/${totalParts}${isLast && userInstruction ? `\n${userInstruction}` : ''}`
-        : (userInstruction || `📎 Fichier joint : \`${fileName}\``),
-      files: [{ name: fileName, size: content.length, type: 'text/plain' }],
-      isHidden: totalParts > 1 && !isLast
-    });
-  }
-
-  // ✨ FUSION : regrouper toutes les réponses IA en UNE SEULE bulle
+  // Parties intermédiaires : ajoutées en SILENCE (messages cachés, aucun appel au modèle,
+  // aucune bulle de réponse). Seule la dernière partie déclenche une vraie réponse.
   if (totalParts > 1) {
-    const newMsgs = conv.messages.slice(startIndex);
-    const assistantMsgs = newMsgs.filter(m => m.role === 'assistant');
-    if (assistantMsgs.length > 1) {
-      const userMsgs = newMsgs.filter(m => m.role === 'user');
-      const mergedContent = assistantMsgs.map(m => m.content || '').join('\n\n');
-      const mergedMsg = {
-        role: 'assistant',
-        content: mergedContent,
-        timestamp: Date.now()
-      };
-      // Remplace tous les messages ajoutés par : les messages user + 1 seule bulle IA
-      conv.messages.splice(startIndex, conv.messages.length - startIndex, ...userMsgs, mergedMsg);
+    try {
+      for (let idx = 0; idx < totalParts - 1; idx++) {
+        const partNumber = idx + 1;
+        showFileUploadIndicator(fileName, partNumber, totalParts);
+        conv.messages.push({
+          role: 'user',
+          content:
+            `Partie ${partNumber}/${totalParts} du fichier \`${fileName}\` (envoi automatique en plusieurs parties). ` +
+            `D'autres parties vont suivre.\n\n` +
+            `### Fichier joint : ${fileName} (${ext}) — Partie ${partNumber}/${totalParts}\n` +
+            `\`\`\`${ext}\n${chunks[idx]}\n\`\`\``,
+          displayContent: `📎 ${fileName} — Partie ${partNumber}/${totalParts}`,
+          files: [{ name: fileName, size: content.length, type: 'text/plain' }],
+          timestamp: Date.now(),
+          isHidden: true
+        });
+        // Accusé de réception caché : garde l'alternance user/assistant valide pour l'API
+        conv.messages.push({
+          role: 'assistant',
+          content: `Partie ${partNumber}/${totalParts} reçue.`,
+          timestamp: Date.now(),
+          isHidden: true
+        });
+        // laisse respirer l'interface pour que l'animation reste fluide
+        await new Promise(r => setTimeout(r, 0));
+      }
       conv.upd = Date.now();
       await saveConversations();
-      renderCurrentConversation();
+    } catch (e) {
+      finishFileUploadIndicator(fileName, false);
+      throw e;
     }
+  }
+
+  // Dernière partie (ou fichier unique) : une seule réponse de l'IA
+  const lastIdx = totalParts - 1;
+  const partNumber = totalParts;
+  let promptText = '';
+  if (totalParts === 1) {
+    promptText = userInstruction
+      ? `${userInstruction}\n\n### Fichier joint : ${fileName} (${ext})\n\`\`\`${ext}\n${chunks[0]}\n\`\`\``
+      : `Voici le fichier joint \`${fileName}\` à analyser :\n\n### Fichier joint : ${fileName} (${ext})\n\`\`\`${ext}\n${chunks[0]}\n\`\`\``;
+  } else {
+    const requestPart = userInstruction
+      ? `\n\nDemande : ${userInstruction}`
+      : `\n\nConfirme simplement en une courte phrase que tu as bien reçu le fichier complet, et attends ma prochaine instruction.`;
+    promptText =
+      `Dernière partie (${partNumber}/${totalParts}) du fichier \`${fileName}\`. Le fichier est maintenant complet.${requestPart}\n\n` +
+      `### Fichier joint : ${fileName} (${ext}) — Partie ${partNumber}/${totalParts}\n` +
+      `\`\`\`${ext}\n${chunks[lastIdx]}\n\`\`\``;
+  }
+
+  if (totalParts > 1) showFileUploadIndicator(fileName, totalParts, totalParts);
+  let lastResponse = '';
+  try {
+    lastResponse = await sendSingleAutoMessage(promptText, {
+      displayContent: userInstruction || `📎 Fichier joint : \`${fileName}\``,
+      files: [{ name: fileName, size: content.length, type: 'text/plain' }],
+      isHidden: false
+    });
+  } finally {
+    if (totalParts > 1) finishFileUploadIndicator(fileName, true);
   }
 
   return lastResponse;
@@ -11737,6 +12002,257 @@ isHydrating = false;
     document.addEventListener('touchend', finish, { passive: true });
     document.addEventListener('touchcancel', finish, { passive: true });
   }
+})();
+
+// ===== ANIMATIONS, COUCHE 8 =====
+(function () {
+  const on = () => document.body.classList.contains('fx');
+
+  // 1) Réglages : les champs de l'onglet affiché arrivent en cascade (à l'ouverture et à chaque changement d'onglet)
+  function stagger(tab) {
+    if (!on() || !tab || !tab.classList.contains('active')) return;
+    tab.classList.remove('fx-in');
+    void tab.offsetWidth;
+    tab.classList.add('fx-in');
+    clearTimeout(tab.__fxT);
+    tab.__fxT = setTimeout(() => tab.classList.remove('fx-in'), 900);
+  }
+  document.querySelectorAll('.tab-content').forEach((tab) => {
+    let was = tab.classList.contains('active');
+    new MutationObserver(() => {
+      const now = tab.classList.contains('active');
+      if (now && !was) stagger(tab);
+      was = now;
+    }).observe(tab, { attributes: true, attributeFilter: ['class'] });
+  });
+  document.querySelectorAll('.modal-overlay').forEach((ov) => {
+    let was = ov.classList.contains('open');
+    new MutationObserver(() => {
+      const now = ov.classList.contains('open');
+      if (now && !was) ov.querySelectorAll('.tab-content.active').forEach(stagger);
+      was = now;
+    }).observe(ov, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  // 2) Recherche : les conversations filtrées apparaissent en cascade
+  const search = document.getElementById('searchInput');
+  const list = document.getElementById('conversationList');
+  if (search && list) {
+    let t = null;
+    search.addEventListener('input', () => {
+      if (!on()) return;
+      list.classList.add('fx-cascade');
+      clearTimeout(t);
+      t = setTimeout(() => list.classList.remove('fx-cascade'), 700);
+    });
+  }
+})();
+
+// ===== ANIMATIONS, COUCHE 9 =====
+(function () {
+  const on = () => document.body.classList.contains('fx');
+  const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const sc = document.getElementById('chatMessages');
+  const inner = document.getElementById('messagesInner');
+
+  // 1) Longs messages : « Voir plus / moins » ouvre et ferme en glissant (au lieu de sauter)
+  //    (écouteur en phase de capture : le bouton arrête la propagation de son propre clic)
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest && e.target.closest('.msg-toggle-btn');
+    if (!btn || !on() || reduced()) return;
+    requestAnimationFrame(() => {                       // après le clic du bouton, avant l'affichage : aucun saut visible
+      const bubble = btn.parentElement;
+      const wrap = bubble && bubble.querySelector('.msg-content-wrap');
+      if (!wrap || !wrap.animate) return;
+      const inside = wrap.firstElementChild;
+      const full = inside ? inside.offsetHeight : wrap.scrollHeight;
+      const small = window.innerWidth <= 768 ? 140 : 100;
+      const open = wrap.classList.contains('expanded');
+      wrap.style.overflow = 'hidden';
+      const a = wrap.animate(
+        open ? [{ maxHeight: small + 'px' }, { maxHeight: full + 'px' }] : [{ maxHeight: full + 'px' }, { maxHeight: small + 'px' }],
+        { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' }
+      );
+      const done = () => { wrap.style.overflow = ''; };
+      a.onfinish = done; a.oncancel = done;
+      const fade = bubble.querySelector('.msg-content-fade');
+      if (fade && !open && fade.animate) fade.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, easing: 'ease-out' });
+    });
+  }, true);
+
+  // 2) Raisonnement terminé : le bloc s'ouvre et se referme en glissant
+  document.addEventListener('click', (e) => {
+    const h = e.target.closest && e.target.closest('.reasoning-header');
+    if (!h || !on() || reduced()) return;
+    const block = h.closest('.reasoning-block');
+    if (!block || block.classList.contains('streaming')) return;
+    const content = block.querySelector('.reasoning-content');
+    if (!content || !content.animate) return;
+    const EASE = 'cubic-bezier(.2,.8,.2,1)';
+
+    if (block.classList.contains('expanded')) {
+      // fermeture : on anime d'abord, puis on retire la classe
+      e.stopPropagation();
+      if (block.__fxBusy) return;
+      block.__fxBusy = true;
+      const h0 = content.offsetHeight;
+      content.style.overflow = 'hidden';
+      const a = content.animate(
+        [{ height: h0 + 'px', paddingBottom: '12px', opacity: 1 }, { height: '0px', paddingBottom: '0px', opacity: 0 }],
+        { duration: 260, easing: EASE }
+      );
+      const end = () => { block.classList.remove('expanded'); content.style.overflow = ''; block.__fxBusy = false; };
+      a.onfinish = end; a.oncancel = end;
+    } else {
+      // ouverture : le script d'origine ajoute « expanded », puis on anime la hauteur avant l'affichage
+      requestAnimationFrame(() => {
+        if (!block.classList.contains('expanded')) return;
+        const h1 = content.offsetHeight;
+        content.style.overflow = 'hidden';
+        const a = content.animate(
+          [{ height: '0px', paddingBottom: '0px', opacity: 0 }, { height: h1 + 'px', paddingBottom: '12px', opacity: 1 }],
+          { duration: 300, easing: EASE }
+        );
+        const end = () => { content.style.overflow = ''; };
+        a.onfinish = end; a.oncancel = end;
+      });
+    }
+  }, true);
+
+  // 3) Dégradé du bas : affiché tant qu'il reste des messages sous la zone visible
+  if (sc && inner) {
+    let frame = 0;
+    const edge = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        document.body.classList.toggle('fx-more-below', sc.scrollHeight - sc.clientHeight - sc.scrollTop > 40);
+      });
+    };
+    sc.addEventListener('scroll', edge, { passive: true });
+    window.addEventListener('resize', edge, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(edge).observe(inner);
+    edge();
+  }
+})();
+
+// ===== COUCHE 10 : fluidité (zone de saisie, défilement) =====
+(function () {
+  const on = () => document.body.classList.contains('fx');
+  const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const ta = document.getElementById('messageInput');
+  const sc = document.getElementById('chatMessages');
+
+  // 1) La zone de saisie grandit et rétrécit en douceur quand on ajoute ou retire des lignes
+  if (ta && typeof autoResize === 'function') {
+    const _auto = autoResize;
+    autoResize = function () {
+      if (!on() || reduced()) return _auto.apply(this, arguments);
+      const h0 = ta.offsetHeight;
+      const r = _auto.apply(this, arguments);
+      const target = ta.style.height;
+      const h1 = ta.offsetHeight;
+      if (h0 > 0 && h1 > 0 && Math.abs(h1 - h0) >= 2) {
+        ta.style.transition = 'none';
+        ta.style.height = h0 + 'px';
+        void ta.offsetHeight;
+        ta.style.transition = 'height .16s cubic-bezier(.2,.8,.2,1)';
+        ta.style.height = target;
+        clearTimeout(ta.__fxT);
+        ta.__fxT = setTimeout(() => { ta.style.transition = ''; }, 220);
+      }
+      return r;
+    };
+  }
+
+  if (!sc) return;
+
+  // 2) Pendant qu'une réponse s'écrit, le chat « suit » le texte avec un glissement doux au lieu de sauter ligne par ligne
+  if (typeof scrollToBottom === 'function') {
+    const _stb = scrollToBottom;
+    let follow = 0;
+    const stop = () => { if (follow) { cancelAnimationFrame(follow); follow = 0; } };
+    // si la personne reprend la main (molette, doigt, barre de défilement), on s'arrête tout de suite
+    ['wheel', 'touchstart', 'pointerdown'].forEach((ev) => sc.addEventListener(ev, stop, { passive: true }));
+    scrollToBottom = function (force) {
+      if (force || !on() || reduced()) { stop(); return _stb.apply(this, arguments); }
+      if (!autoScrollEnabled) return;
+      if (isStreaming && userScrolledDuringStream) return;
+      if (follow) return;
+      let first = true;
+      follow = requestAnimationFrame(function step() {
+        const dist = sc.scrollHeight - sc.clientHeight - sc.scrollTop;
+        if (first) { first = false; if (dist >= 150) { follow = 0; return; } }   // même règle que l'original : trop loin = on ne force pas
+        if ((isStreaming && userScrolledDuringStream) || dist <= 0.5) { follow = 0; return; }
+        sc.scrollTop += dist < 3 ? dist : dist * 0.28;
+        follow = requestAnimationFrame(step);
+      });
+    };
+  }
+
+  // 3) Si la zone de saisie grandit alors qu'on est en bas, le bas de la conversation reste visible (pas de texte caché)
+  if (window.ResizeObserver) {
+    let pinned = true;
+    let lastH = sc.clientHeight;
+    sc.addEventListener('scroll', () => {
+      pinned = sc.scrollHeight - sc.clientHeight - sc.scrollTop < 24;
+    }, { passive: true });
+    new ResizeObserver(() => {
+      const h = sc.clientHeight;
+      if (h === lastH) return;
+      lastH = h;
+      if (on() && pinned && !(isStreaming && userScrolledDuringStream)) sc.scrollTop = sc.scrollHeight;
+    }).observe(sc);
+  }
+})();
+
+// ===== ANIMATIONS, COUCHE 11 =====
+(function () {
+  const on = () => document.body.classList.contains('fx');
+  const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const EASE = 'cubic-bezier(.2,.8,.2,1)';
+
+  // 1) Liste des conversations : quand l'ordre change (une conversation remonte en tête après un message,
+  //    une autre est supprimée…), les éléments glissent vers leur nouvelle place au lieu de sauter
+  const list = document.getElementById('conversationList');
+  if (list) {
+    const tops = new Map();
+    const snapshot = () => {
+      tops.clear();
+      list.querySelectorAll('.conv-item[data-id]').forEach((el) => tops.set(el.dataset.id, el.offsetTop));
+    };
+    new MutationObserver(() => {
+      if (!list.offsetParent) { tops.clear(); return; }          // barre latérale repliée : rien à mesurer
+      if (on() && !reduced() && !list.classList.contains('fx-cascade') && tops.size) {
+        list.querySelectorAll('.conv-item[data-id]').forEach((el) => {
+          const prev = tops.get(el.dataset.id);
+          if (prev === undefined || el.classList.contains('fx-new') || !el.animate) return;
+          const d = prev - el.offsetTop;
+          if (Math.abs(d) < 2 || Math.abs(d) > 600) return;
+          el.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 380, easing: EASE });
+        });
+      }
+      snapshot();
+    }).observe(list, { childList: true });
+    snapshot();
+  }
+
+  // 2) Compteurs sous la zone de saisie : le texte apparaît en fondu la première fois (pas à chaque frappe)
+  ['tokenInfo', 'contextInfo'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let prev = el.textContent;
+    new MutationObserver(() => {
+      const now = el.textContent;
+      if (!prev && now && on()) {
+        el.classList.remove('fx-tick');
+        void el.offsetWidth;
+        el.classList.add('fx-tick');
+        setTimeout(() => el.classList.remove('fx-tick'), 400);
+      }
+      prev = now;
+    }).observe(el, { childList: true, characterData: true, subtree: true });
+  });
 })();
 
 // ===== PERFORMANCE : chargement à la demande =====
