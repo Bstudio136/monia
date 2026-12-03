@@ -5872,25 +5872,39 @@ const WEB_I18N = {
 };
 function webT(k) { return (WEB_I18N[currentLang] || WEB_I18N.fr)[k]; }
 
-let webSearchEnabled = localStorage.getItem('deepchat_websearch') === '1';
+// ===== RECHERCHE WEB : allumée par défaut sur tous les modèles compatibles =====
 let lastWebSources = [];
 let lastWebQueries = [];
+
+// On ne mémorise QUE les modèles où l'utilisateur a explicitement coupé la recherche.
+let webSearchOff = new Set();
+try { webSearchOff = new Set(JSON.parse(localStorage.getItem('deepchat_websearch_off') || '[]')); } catch (e) {}
+function saveWebSearchOff() {
+  try { localStorage.setItem('deepchat_websearch_off', JSON.stringify([...webSearchOff])); } catch (e) {}
+}
+function webSearchKey(providerKey, model) { return providerKey + '::' + (model || ''); }
 
 // Retourne le mode de recherche web natif du modèle, ou null s'il n'est pas compatible
 function getWebSearchMode(providerKey, model) {
   model = model || '';
-  if (providerKey === 'gemini') return 'gemini';        // outil google_search
-  if (providerKey === 'openrouter') return 'openrouter'; // outil serveur openrouter:web_search
+  if (providerKey === 'gemini') return 'gemini';          // outil google_search
+  if (providerKey === 'openrouter') return 'openrouter';  // outil serveur openrouter:web_search
   if (providerKey === 'groq') {
     if (/^groq\/compound/i.test(model)) return 'always';  // recherche intégrée, toujours active
     if (/^openai\/gpt-oss-(20b|120b|safeguard-20b)$/i.test(model)) return 'groq'; // browser_search
   }
+  // 👇 AJOUT : TokenHarbor (deepseek-v4.1-flash:free, mimo-*…)
+  if (providerKey === 'tokenharbor') return 'tokenharbor';
+  // Tentatives sur d'autres fournisseurs (repli automatique si l'API refuse l'outil)
+  if (providerKey === 'mistral') return 'mistral';
+  if (providerKey === 'agnes') return 'agnes';
   return null;
 }
 function isWebSearchOn(providerKey, model) {
   const mode = getWebSearchMode(providerKey, model);
   if (!mode) return false;
-  return mode === 'always' || webSearchEnabled;
+  if (mode === 'always') return true;                              // recherche intégrée au modèle
+  return !webSearchOff.has(webSearchKey(providerKey, model));      // actif par défaut
 }
 function addWebSource(url, title, arr = lastWebSources) {
   if (!url || typeof url !== 'string' || !/^https?:\/\//i.test(url)) return;
@@ -5903,22 +5917,30 @@ function addWebQuery(q, arr = lastWebQueries) {
 function updateWebSearchButton() {
   const btn = $('webSearchBtn');
   if (!btn) return;
-  const mode = getWebSearchMode(providerSelect.value, getCurrentModel());
-  if (!mode) { btn.style.display = 'none'; return; }
+  const prov = providerSelect.value;
+  const model = getCurrentModel();
+  const mode = getWebSearchMode(prov, model);
+  if (!mode) { btn.style.display = 'none'; btn.classList.remove('active'); return; }
   btn.style.display = 'flex';
-  const on = mode === 'always' || webSearchEnabled;
+  const on = isWebSearchOn(prov, model);
   btn.classList.toggle('active', on);
-  btn.title = webT('title') + ' — ' + (mode === 'always' ? webT('always') : (on ? webT('on') : webT('off')));
+  btn.title = webT('title') + ' — ' +
+    (mode === 'always' ? webT('always') : (on ? webT('on') : webT('off')));
 }
 function toggleWebSearch() {
-  const mode = getWebSearchMode(providerSelect.value, getCurrentModel());
+  const prov = providerSelect.value;
+  const model = getCurrentModel();
+  const mode = getWebSearchMode(prov, model);
   if (!mode) return;
   if (mode === 'always') { showToast(webT('always'), 'info'); return; }
-  webSearchEnabled = !webSearchEnabled;
-  localStorage.setItem('deepchat_websearch', webSearchEnabled ? '1' : '0');
+  const k = webSearchKey(prov, model);
+  const turningOn = webSearchOff.has(k);   // s'il était coupé → on rallume
+  if (turningOn) webSearchOff.delete(k); else webSearchOff.add(k);
+  saveWebSearchOff();
   updateWebSearchButton();
-  showToast(webSearchEnabled ? webT('on') : webT('off'), 'info');
+  showToast(turningOn ? webT('on') : webT('off'), 'info');
 }
+
 function buildWebSourcesEl(sources, queries) {
   if (!Array.isArray(sources) || sources.length === 0) return null;
   const box = document.createElement('div');
@@ -7406,6 +7428,7 @@ async function streamChat(history, callbacks, signal, opts = {}) {
     if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
     if (webMode === 'groq') body.tools = [{ type: 'browser_search' }];
     else if (webMode === 'openrouter') body.tools = [{ type: 'openrouter:web_search' }];
+    else if (webMode === 'tokenharbor' || webMode === 'mistral' || webMode === 'agnes') body.tools = [{ type: 'web_search' }];
     const doFetch = () => fetchWithRetry(provider.endpoint, {
       method: 'POST',
       headers,
