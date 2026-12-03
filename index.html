@@ -2009,59 +2009,94 @@ html, body {
     padding: 6px 8px calc(8px + env(safe-area-inset-bottom)); 
   }
   
+  /* Wrapper principal : 2 lignes au lieu d'1 ligne horizontale */
   .input-wrapper {
-    padding: 4px 6px;
-    border-radius: 10px;
-    gap: 4px;
-    flex-wrap: nowrap;
-    box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+    flex-wrap: wrap;
+    align-items: flex-start;
+    padding: 8px 8px 6px 12px;
+    gap: 8px;
+    border-radius: 14px;
+    row-gap: 8px;
   }
   
+  /* Le texte occupe TOUTE la largeur de la ligne du haut */
   .input-wrapper textarea {
-    font-size: 16px; /* Empêche le zoom automatique iOS */
+    flex: 1 1 100%;
+    order: 1;
+    font-size: 16px;
     min-height: 38px;
     max-height: 120px;
     padding: 4px 2px;
     line-height: 1.4;
     min-width: 0;
-    flex: 1;
   }
   
-  /* Boutons mobiles compacts (cibles tactiles minimum 32px) */
-  .send-btn, .upload-btn, #imageBtn {
+  /* Les boutons d'outils : en ligne 2, à gauche */
+  .input-wrapper .upload-btn,
+  .input-wrapper #imageBtn,
+  .input-wrapper #webSearchBtn {
+    order: 2;
     min-width: 32px; min-height: 32px;
     width: 32px; height: 32px;
-    border-radius: 6px;
+    border-radius: 8px;
+    flex: 0 0 auto;
   }
-  .send-btn svg, .upload-btn svg, #imageBtn svg { 
+  .input-wrapper .upload-btn svg,
+  .input-wrapper #imageBtn svg,
+  .input-wrapper #webSearchBtn svg { 
     width: 16px; height: 16px;
   }
-
-  /* Fichiers */
-  #filePreviews { padding: 0 2px; gap: 4px; margin: 0 0 4px; }
+  
+  /* Le bouton d'envoi : en ligne 2, à droite, rond comme DeepSeek */
+  .send-btn {
+    order: 3;
+    margin-left: auto;
+    min-width: 38px; min-height: 38px;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto;
+  }
+  .send-btn svg { width: 18px; height: 18px; }
+  
+  /* Les bannières (image mode / edit) prennent aussi toute la largeur */
+  .image-mode-banner,
+  .edit-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 6px 8px;
+  }
+  
+  /* Fichiers joints : ligne du haut */
+  #filePreviews { padding: 0 2px; gap: 4px; margin: 0 0 4px; flex-wrap: wrap; }
   .file-chip { max-width: 90px; min-height: 28px; font-size: 10px; padding: 2px 6px; }
   .file-chip.image-chip { width: 44px; height: 44px; }
   .file-chip-remove { width: 16px; height: 16px; font-size: 12px; }
-
+  
   /* Token counter */
   .token-counter { font-size: 10px; padding: 0 2px; margin-top: 2px; }
   .context-bar-wrap { max-width: 60px; height: 3px; }
-
-  /* Bannières (restantes) */
-  .image-mode-banner { flex-direction: column; gap: 4px; padding: 6px 8px; }
-  .image-mode-options { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-  .image-mode-options label { flex-direction: column; align-items: flex-start; gap: 2px; font-size: 11px; }
-  .image-mode-options select { width: 100%; min-height: 32px; font-size: 13px; padding: 4px 6px; }
-  .edit-banner { flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px; font-size: 12px; }
-  .edit-banner button { min-height: 32px; padding: 4px 10px; font-size: 12px; }
-
-  /* Scroll bottom */
+  
+  /* Options image mode : grille 2 colonnes */
+  .image-mode-options { 
+    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; 
+  }
+  .image-mode-options label { 
+    flex-direction: column; align-items: flex-start; gap: 2px; font-size: 11px; 
+  }
+  .image-mode-options select { 
+    width: 100%; min-height: 32px; font-size: 13px; padding: 4px 6px; 
+  }
+  
+  /* Bouton scroll bottom (décalé pour le clavier) */
   .scroll-bottom-btn {
     width: 36px; height: 36px;
     bottom: calc(8px + env(safe-area-inset-bottom));
     right: 8px;
   }
 }
+
 
 /* ---------- MODALES ---------- */
 @media (max-width: 768px) {
