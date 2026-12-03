@@ -13289,5 +13289,64 @@ if ('serviceWorker' in navigator) {
 }
 </script>
 
+
+<!-- ===== ADSTERRA : Banner toutes les 3 réponses de l'IA ===== -->
+<style>
+.ad-slot { width: 100%; max-width: 760px; margin: 6px auto; padding: 8px 10px 10px; border: 1px dashed var(--border); border-radius: 12px; box-sizing: border-box; text-align: center; }
+.ad-slot .ad-label { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted, #888); margin: 0 0 6px 2px; text-align: left; }
+.ad-slot iframe { border: 0; display: block; margin: 0 auto; max-width: 100%; background: transparent; }
+</style>
+<script>
+(function () {
+  const EVERY = 3; // 1 pub toutes les 3 réponses de l'IA
+  const BANNERS = {
+    wide:  { key: '0a2b100f9249d917513db31a9392924f', w: 468, h: 60 }, // Banner 468x60 (ordinateur / grand écran)
+    small: { key: '72a6bd312a412ec26439106daa9faf67', w: 320, h: 50 }  // Banner 320x50 (téléphone)
+  };
+
+  const inner = document.getElementById('messagesInner');
+  if (!inner) return;
+
+  function makeAd() {
+    const b = inner.clientWidth >= 500 ? BANNERS.wide : BANNERS.small;
+    const slot = document.createElement('div');
+    slot.className = 'ad-slot';
+    slot.innerHTML = '<div class="ad-label">Publicité</div>';
+    const f = document.createElement('iframe');
+    f.width = b.w; f.height = b.h;
+    f.setAttribute('scrolling', 'no');
+    f.setAttribute('title', 'Publicité');
+    f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style></head><body>' +
+      '<script>atOptions={"key":"' + b.key + '","format":"iframe","height":' + b.h + ',"width":' + b.w + ',"params":{}};<\/script>' +
+      '<script src="https://www.highperformanceformat.com/' + b.key + '/invoke.js"><\/script></body></html>';
+    slot.appendChild(f);
+    return slot;
+  }
+
+  function placeAds() {
+    if (document.body.classList.contains('is-generating')) return schedule();
+    let count = 0;
+    const keep = new Set(), todo = [];
+    Array.from(inner.children).forEach(el => {
+      if (el.classList.contains('message') && el.classList.contains('assistant')) {
+        count++;
+        if (count % EVERY === 0) {
+          const next = el.nextElementSibling;
+          if (next && next.classList.contains('ad-slot')) keep.add(next);
+          else todo.push(el);
+        }
+      }
+    });
+    inner.querySelectorAll(':scope > .ad-slot').forEach(s => { if (!keep.has(s)) s.remove(); });
+    todo.forEach(el => el.after(makeAd()));
+  }
+
+  let timer = null;
+  function schedule() { clearTimeout(timer); timer = setTimeout(placeAds, 800); }
+  new MutationObserver(schedule).observe(inner, { childList: true });
+  schedule();
+})();
+</script>
+<!-- ===== FIN ADSTERRA ===== -->
 </body>
 </html>
