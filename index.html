@@ -3470,6 +3470,56 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
     background: var(--bg-input); border: 1px solid var(--border); border-radius: 6px; }
   .share-grid { grid-template-columns: 1fr; }
 }
+
+/* ============ COMPARAISON DE MODÈLES ============ */
+.cmp-modal { max-width: 1280px; width: 96vw; height: 90vh; max-height: 90vh; }
+.cmp-controls { padding: 14px 22px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 10px; flex-shrink: 0; }
+.cmp-controls textarea {
+  width: 100%; resize: vertical; min-height: 64px; max-height: 180px;
+  background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  padding: 10px 12px; font-size: var(--base-font-size); line-height: 1.5; outline: none;
+}
+.cmp-controls textarea:focus { border-color: var(--accent); }
+.cmp-slots { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 10px; }
+.cmp-slot { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.cmp-slot-label { font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.cmp-sel {
+  width: 100%; min-width: 0; background: var(--bg-input); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; font-size: 13px; outline: none;
+}
+.cmp-sel:focus { border-color: var(--accent); }
+.cmp-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.cmp-spacer { flex: 1; }
+.cmp-check { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-secondary); cursor: pointer; }
+.cmp-results { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); overflow: hidden; }
+.cmp-results:empty::before { content: attr(data-hint); grid-column: 1 / -1; align-self: center; text-align: center; color: var(--text-muted); font-size: 13px; padding: 20px; }
+.cmp-col { display: flex; flex-direction: column; min-width: 0; min-height: 0; border-right: 1px solid var(--border); }
+.cmp-col:last-child { border-right: none; }
+.cmp-col-head { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.cmp-col-name { flex: 1; min-width: 0; font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cmp-badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: rgba(34,197,94,0.15); color: var(--success); white-space: nowrap; }
+.cmp-state { font-size: 11.5px; color: var(--text-muted); white-space: nowrap; }
+.cmp-state.streaming { color: var(--accent); }
+.cmp-state.done { color: var(--success); }
+.cmp-state.error { color: var(--danger); }
+.cmp-col-body { flex: 1; min-height: 0; overflow-y: auto; padding: 12px 14px; line-height: 1.6; word-wrap: break-word; overflow-wrap: anywhere; }
+.cmp-col-body pre { overflow-x: auto; }
+.cmp-col-body .cmp-error { color: var(--danger); font-size: 13px; white-space: pre-wrap; }
+.cmp-col-body .cmp-thinking { color: var(--text-muted); font-style: italic; font-size: 13px; }
+.cmp-col-body details.cmp-reasoning { margin-bottom: 10px; font-size: 12.5px; color: var(--text-secondary); }
+.cmp-col-body details.cmp-reasoning summary { cursor: pointer; }
+.cmp-col-body details.cmp-reasoning div { white-space: pre-wrap; margin-top: 6px; }
+.cmp-col-foot { padding: 8px 14px; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex-shrink: 0; min-height: 50px; }
+.cmp-meta { flex: 1; min-width: 0; font-size: 11.5px; color: var(--text-muted); }
+.cmp-col-foot .btn { padding: 6px 10px; font-size: 12px; }
+@media (max-width: 768px) {
+  .cmp-modal { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+  .cmp-controls { padding: 12px 14px; }
+  .cmp-slots { grid-template-columns: 1fr; }
+  .cmp-results { display: flex; flex-direction: column; overflow-y: auto; }
+  .cmp-col { border-right: none; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .cmp-col-body { max-height: 55vh; min-height: 120px; flex: none; }
+}
 </style>
 </head>
 <body>
@@ -3671,6 +3721,11 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
       <input type="text" id="hfModelInput" placeholder="ID modèle HF" data-i18n-placeholder="inputHfModel" style="display:none">
     </div>
     <div class="topbar-right">
+      <button class="icon-btn" id="compareBtn" title="Comparer des modèles" data-i18n-title="cmpTooltip">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/>
+        </svg>
+      </button>
       <button class="icon-btn" id="galleryBtn" title="Galerie d'images" data-i18n-title="tooltipGallery">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
@@ -3770,7 +3825,7 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
           <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
         </svg>
       </button>
-      <input type="file" id="fileInput" style="display:none;" multiple accept="image/*,.txt,.md,.py,.js,.html,.css,.json,.cpp,.java,.cs,.go,.rs,.php,.sh,.yml,.yaml,.xml">
+      <input type="file" id="fileInput" style="display:none;" multiple accept="image/*,.pdf,.docx,.csv,.txt,.md,.py,.js,.html,.css,.json,.cpp,.java,.cs,.go,.rs,.php,.sh,.yml,.yaml,.xml">
       <textarea id="messageInput" placeholder="Écrivez votre message…" rows="1"></textarea>
       <button class="send-btn" id="sendBtn" title="Envoyer" data-i18n-title="tipSend">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -3793,6 +3848,29 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
     <button class="lb-action-btn" id="lbDownloadBtn" title="Télécharger l'image">⬇ Télécharger</button>
   </div>
   <img id="lightboxImg" src="" alt="Image générée" data-i18n-alt="imgGenerated">
+</div>
+
+<div class="modal-overlay" id="compareModal">
+  <div class="modal cmp-modal">
+    <div class="modal-header">
+      <h2 data-i18n="cmpTitle">Comparer des modèles</h2>
+      <button class="icon-btn" id="cmpCloseBtn" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="cmp-controls">
+      <textarea id="cmpPrompt" rows="3" placeholder="Écrivez le prompt à envoyer à tous les modèles…" data-i18n-placeholder="cmpPromptPh"></textarea>
+      <div class="cmp-slots" id="cmpSlots"></div>
+      <div class="cmp-bar">
+        <label class="cmp-check"><input type="checkbox" id="cmpCtx"><span data-i18n="cmpIncludeCtx">Inclure le contexte de la conversation</span></label>
+        <button class="btn btn-secondary" id="cmpToggle3" type="button"></button>
+        <span class="cmp-spacer"></span>
+        <button class="btn btn-secondary" id="cmpStopBtn" type="button" style="display:none" data-i18n="cmpStop">Arrêter</button>
+        <button class="btn btn-primary" id="cmpRunBtn" type="button" data-i18n="cmpRun">Comparer</button>
+      </div>
+    </div>
+    <div class="cmp-results" id="cmpResults" data-hint=""></div>
+  </div>
 </div>
 
 <div class="modal-overlay" id="settingsModal">
@@ -7396,12 +7474,12 @@ function buildApiMessagesForPuter(history) {
 }
 
 // ✨ FONCTION : Streaming avec Puter.js ✨
-async function streamChatWithPuter(history, callbacks) {
+async function streamChatWithPuter(history, callbacks, modelOverride) {
     const onDelta = callbacks.onDelta;
     // Puter ne gère pas le "reasoning" nativement dans cet appel, on l'ignore.
     
     const apiMessages = buildApiMessagesForPuter(history);
-    const model = getCurrentModel();
+    const model = modelOverride || getCurrentModel();
 
     try {
         await ensurePuter();
@@ -7428,10 +7506,10 @@ async function streamChatWithPuter(history, callbacks) {
 async function streamChat(history, callbacks, signal, opts = {}) {
   const onDelta = callbacks.onDelta;
   const onReasoning = callbacks.onReasoning;
-  const providerKey = providerSelect.value;
+  const providerKey = opts.provider || providerSelect.value;
   const provider = PROVIDERS[providerKey];
   const apiKey = apiKeys[providerKey];
-  const model = getCurrentModel();
+  const model = opts.model || getCurrentModel();
 
   // Modèle image uniquement : chat/completions désactivé
   if (providerKey === 'agnes' && isImageOnlyModel(model)) {
@@ -7919,12 +7997,13 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
 
   if (textFilesToRead.length > 0) {
     try {
+      if (textFilesToRead.some(isDocFile)) showToast(i18n('docReading'), 'info', 2500);
       const fileContents = await Promise.all(textFilesToRead.map(f => readFileContent(f)));
       hasLongTextFile = fileContents.some(c => c.length > maxChunkChars);
 
       if (!hasLongTextFile) {
         const fileContext = fileContents.map((content, i) => {
-          const ext = textFilesToRead[i].name.split('.').pop();
+          const ext = fenceLang(textFilesToRead[i]);
           const fileName = textFilesToRead[i].name;
           return `\n\n### Fichier joint : ${fileName} (${ext})\n\`\`\`${ext}\n${content}\n\`\`\``;
         }).join('');
@@ -7970,7 +8049,7 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
 
         for (let i = 0; i < textFilesToRead.length; i++) {
           const f = textFilesToRead[i];
-          const ext = f.name.split('.').pop();
+          const ext = fenceLang(f);
           await sendLongFileInChunks(
             f.name,
             ext,
@@ -7985,6 +8064,10 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
       }
     } catch (err) {
       console.error("Erreur de lecture fichier", err);
+      if (err && err.isDoc) {   // document illisible : on prévient et on garde le message pour que l'utilisateur corrige
+        showToast(err.message, 'error', 7000);
+        return;
+      }
     }
   }
 
@@ -9635,7 +9718,7 @@ uploadBtn.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', (e) => {
   const files = Array.from(e.target.files);
   files.forEach(file => {
-    if (file.size > 4 * 1024 * 1024) { showToast(i18n('toastFileTooBig', { f: file.name }), 'error'); return; }
+    if (!acceptFileSize(file)) return;
     currentAttachedFiles.push(file);
   });
   renderFilePreviews();
@@ -9710,6 +9793,8 @@ function renderFilePreviews() {
     } else {
       let icon = '📄';
       if (file.name.endsWith('.js') || file.name.endsWith('.py')) icon = '⚙️';
+      else if (/\.pdf$/i.test(file.name)) icon = '📕';
+      else if (/\.docx$/i.test(file.name)) icon = '📘';
       const shortName = file.name.length > 10 ? file.name.substring(0, 8) + '...' : file.name;
       chip.innerHTML = `
         <span class="file-chip-icon">${icon}</span>
@@ -9739,11 +9824,134 @@ const TEXT_EXTENSIONS = [
   'yml','yaml','xml','csv','tsv','rb','swift','kt','sql','log','ini','toml','env'
 ];
 
+const DOC_EXTENSIONS = ['pdf', 'docx'];
+const DOC_MAX_BYTES = 15 * 1024 * 1024;   // 15 Mo pour PDF / Word
+const DOC_MAX_PAGES = 200;                // pages PDF lues au maximum
+const DOC_MAX_CHARS = 300000;             // caractères conservés au maximum
+const PDFJS_VER = '3.11.174';
+const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/pdf.min.js';
+const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/' + PDFJS_VER + '/pdf.worker.min.js';
+const MAMMOTH_URL = 'https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
+
+function fileExt(file) { return ((file && file.name || '').split('.').pop() || '').toLowerCase(); }
+function isDocFile(file) { return !!file && DOC_EXTENSIONS.includes(fileExt(file)); }
+// Langage de la clôture ``` : « text » pour les documents extraits
+function fenceLang(file) { return isDocFile(file) ? 'text' : (file.name.split('.').pop() || ''); }
+
+function acceptFileSize(file) {
+  if (isDocFile(file)) {
+    if (file.size > DOC_MAX_BYTES) { showToast(i18n('toastDocTooBig', { f: file.name, mb: 15 }), 'error'); return false; }
+    return true;
+  }
+  if (file.size > 4 * 1024 * 1024) { showToast(i18n('toastFileTooBig', { f: file.name }), 'error'); return false; }
+  return true;
+}
+
 function isTextFile(file) {
   if (!file) return false;
+  if (isDocFile(file)) return true;   // PDF / DOCX : traités comme du texte après extraction
   if (file.type && file.type.startsWith('text/')) return true;
-  const ext = (file.name.split('.').pop() || '').toLowerCase();
-  return TEXT_EXTENSIONS.includes(ext);
+  return TEXT_EXTENSIONS.includes(fileExt(file));
+}
+
+// Chargement à la demande des bibliothèques (rien n'est téléchargé tant qu'on n'attache pas de PDF/DOCX)
+const _scriptPromises = {};
+function loadScriptOnce(src) {
+  if (_scriptPromises[src]) return _scriptPromises[src];
+  _scriptPromises[src] = new Promise((resolve, reject) => {
+    const sc = document.createElement('script');
+    sc.src = src; sc.async = true;
+    sc.onload = () => resolve();
+    sc.onerror = () => { delete _scriptPromises[src]; sc.remove(); reject(new Error('Chargement impossible : ' + src)); };
+    document.head.appendChild(sc);
+  });
+  return _scriptPromises[src];
+}
+async function ensurePdfJs() {
+  if (!window.pdfjsLib) await loadScriptOnce(PDFJS_URL);
+  if (window.pdfjsLib && !pdfjsLib.GlobalWorkerOptions.workerSrc) pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+}
+async function ensureMammoth() {
+  if (!window.mammoth) await loadScriptOnce(MAMMOTH_URL);
+}
+
+function docError(file, err) {
+  const e = new Error(
+    (err && err.name === 'PasswordException')
+      ? i18n('docPassword', { f: file.name })
+      : i18n('docReadFail', { f: file.name, m: (err && err.message) || err })
+  );
+  e.isDoc = true;
+  return e;
+}
+
+// Nettoyage commun : pas de ``` (casserait la clôture), pas de lignes vides en rafale
+function cleanExtracted(text) {
+  return String(text || '')
+    .replace(/\u0000/g, '')
+    .replace(/```/g, 'ˋˋˋ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+async function extractPdfText(file) {
+  try {
+    await ensurePdfJs();
+    const buf = await file.arrayBuffer();
+    const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+    const total = pdf.numPages;
+    const last = Math.min(total, DOC_MAX_PAGES);
+    const parts = [];
+    let chars = 0, truncated = total > last;
+    for (let p = 1; p <= last; p++) {
+      const page = await pdf.getPage(p);
+      const tc = await page.getTextContent();
+      const lines = [];
+      let line = '', lastY = null;
+      for (const it of tc.items) {
+        if (typeof it.str !== 'string') continue;
+        const y = it.transform ? it.transform[5] : null;
+        if (lastY !== null && y !== null && Math.abs(y - lastY) > 2) { lines.push(line); line = ''; }
+        line += it.str;
+        lastY = y;
+        if (it.hasEOL) { lines.push(line); line = ''; lastY = null; }
+      }
+      if (line) lines.push(line);
+      page.cleanup();
+      const txt = lines.join('\n').trim();
+      if (txt) {
+        parts.push('[Page ' + p + ' / ' + total + ']\n' + txt);
+        chars += txt.length;
+      }
+      if (chars > DOC_MAX_CHARS) { truncated = true; break; }
+    }
+    try { await pdf.destroy(); } catch (e) {}
+    let out = cleanExtracted(parts.join('\n\n'));
+    if (!out) throw Object.assign(new Error(i18n('docNoText', { f: file.name })), { isDoc: true });
+    if (out.length > DOC_MAX_CHARS) { out = out.slice(0, DOC_MAX_CHARS); truncated = true; }
+    if (truncated) showToast(i18n('docTruncated', { f: file.name, n: out.length.toLocaleString() }), 'warning', 6000);
+    return out;
+  } catch (err) {
+    throw err && err.isDoc ? err : docError(file, err);
+  }
+}
+
+async function extractDocxText(file) {
+  try {
+    await ensureMammoth();
+    const arrayBuffer = await file.arrayBuffer();
+    const res = await mammoth.extractRawText({ arrayBuffer });
+    let out = cleanExtracted(res.value);
+    if (!out) throw Object.assign(new Error(i18n('docNoText', { f: file.name })), { isDoc: true });
+    if (out.length > DOC_MAX_CHARS) {
+      out = out.slice(0, DOC_MAX_CHARS);
+      showToast(i18n('docTruncated', { f: file.name, n: out.length.toLocaleString() }), 'warning', 6000);
+    }
+    return out;
+  } catch (err) {
+    throw err && err.isDoc ? err : docError(file, err);
+  }
 }
 
 function readFileAsDataURL(file) {
@@ -9756,6 +9964,9 @@ function readFileAsDataURL(file) {
 }
 
 function readFileContent(file) {
+  const _ext = fileExt(file);
+  if (_ext === 'pdf') return extractPdfText(file);
+  if (_ext === 'docx') return extractDocxText(file);
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
@@ -9809,10 +10020,8 @@ if (dropZone) {
     dragOverlay.classList.remove('active');
     const files = Array.from(e.dataTransfer.files);
     files.forEach(file => {
-      if (file.size > 4 * 1024 * 1024) { showToast(i18n('toastFileTooBig', { f: file.name }), 'error'); return; }
-      const allowedExtensions = ['txt','md','py','js','html','css','json','cpp','java','cs','go','rs','php','sh','yml','yaml','xml','png','jpg','jpeg','gif','webp'];
-      const fileExt = file.name.split('.').pop().toLowerCase();
-      if (file.type.startsWith('image/') || allowedExtensions.includes(fileExt)) currentAttachedFiles.push(file);
+      if (!acceptFileSize(file)) return;
+      if (file.type.startsWith('image/') || isTextFile(file)) currentAttachedFiles.push(file);
       else showToast(i18n('toastFileTypeUnsupported', { f: file.name }), 'error');
     });
     renderFilePreviews();
@@ -9951,6 +10160,39 @@ const translations = {
     clearKeysOk: "Schlüssel zurücksetzen",
     toastKeysCleared: "Schlüssel gelöscht",
     toastFileTooBig: "Die Datei „{f}“ überschreitet 4 MB.",
+    toastDocTooBig: "Die Datei „{f}“ überschreitet {mb} MB.",
+    docReading: "Dokument wird gelesen…",
+    docNoText: "Kein verwertbarer Text in „{f}“ (gescanntes PDF oder Bild?). OCR wird nicht unterstützt.",
+    docReadFail: "„{f}“ konnte nicht gelesen werden: {m}",
+    docPassword: "„{f}“ ist passwortgeschützt.",
+    docTruncated: "„{f}“ ist sehr lang: Es wurde nur der Anfang ({n} Zeichen) übernommen.",
+    cmpTitle: "Modelle vergleichen",
+    cmpTooltip: "Modelle nebeneinander vergleichen",
+    cmpPromptPh: "Schreiben Sie den Prompt für alle Modelle…",
+    cmpIncludeCtx: "Kontext der Unterhaltung einbeziehen",
+    cmpRun: "Vergleichen",
+    cmpStop: "Stopp",
+    cmpAdd3: "+ 3. Modell",
+    cmpRemove3: "− 3. Modell entfernen",
+    cmpModelN: "Modell {n}",
+    cmpModelId: "Modell-ID",
+    cmpNoKey: "API-Schlüssel für {p} fehlt. Fügen Sie ihn in den Einstellungen hinzu.",
+    cmpWaiting: "Wartet",
+    cmpStreaming: "Antwort läuft…",
+    cmpDone: "Fertig",
+    cmpError: "Fehler",
+    cmpStopped: "Gestoppt",
+    cmpCopy: "Kopieren",
+    cmpCopied: "Kopiert",
+    cmpUse: "Mit diesem Modell fortfahren",
+    cmpUsed: "Austausch zur Unterhaltung hinzugefügt",
+    cmpNeedPrompt: "Schreiben Sie zuerst einen Prompt.",
+    cmpSame: "Wählen Sie unterschiedliche Modelle.",
+    cmpFirstTok: "1. Token",
+    cmpFastest: "Am schnellsten",
+    cmpReasoning: "Reasoning",
+    cmpThinking: "Denkt nach…",
+    cmpHint: "Die Modelle antworten parallel, ohne Websuche.",
     toastPastedTooBig: "Das eingefügte Bild überschreitet 4 MB.",
     toastImagePasted: "Bild eingefügt!",
     toastFileTypeUnsupported: "Nicht unterstützter Dateityp: {f}",
@@ -10255,6 +10497,39 @@ es: {
     clearKeysOk: "Restablecer claves",
     toastKeysCleared: "Claves eliminadas",
     toastFileTooBig: "El archivo «{f}» supera los 4 MB.",
+    toastDocTooBig: "El archivo «{f}» supera los {mb} MB.",
+    docReading: "Leyendo el documento…",
+    docNoText: "No hay texto utilizable en «{f}» (¿PDF escaneado o imagen?). El OCR no está soportado.",
+    docReadFail: "No se puede leer «{f}»: {m}",
+    docPassword: "«{f}» está protegido con contraseña.",
+    docTruncated: "«{f}» es muy largo: solo se conservó el principio ({n} caracteres).",
+    cmpTitle: "Comparar modelos",
+    cmpTooltip: "Comparar modelos lado a lado",
+    cmpPromptPh: "Escribe el prompt para todos los modelos…",
+    cmpIncludeCtx: "Incluir el contexto de la conversación",
+    cmpRun: "Comparar",
+    cmpStop: "Detener",
+    cmpAdd3: "+ 3.er modelo",
+    cmpRemove3: "− Quitar el 3.er modelo",
+    cmpModelN: "Modelo {n}",
+    cmpModelId: "ID del modelo",
+    cmpNoKey: "Falta la clave API de {p}. Añádela en los ajustes.",
+    cmpWaiting: "En espera",
+    cmpStreaming: "Respondiendo…",
+    cmpDone: "Terminado",
+    cmpError: "Error",
+    cmpStopped: "Detenido",
+    cmpCopy: "Copiar",
+    cmpCopied: "Copiado",
+    cmpUse: "Continuar con este modelo",
+    cmpUsed: "Intercambio añadido a la conversación",
+    cmpNeedPrompt: "Escribe primero un prompt.",
+    cmpSame: "Elige modelos distintos.",
+    cmpFirstTok: "1.er token",
+    cmpFastest: "El más rápido",
+    cmpReasoning: "Razonamiento",
+    cmpThinking: "Pensando…",
+    cmpHint: "Los modelos responden en paralelo, sin búsqueda web.",
     toastPastedTooBig: "La imagen pegada supera los 4 MB.",
     toastImagePasted: "¡Imagen pegada!",
     toastFileTypeUnsupported: "Tipo de archivo no compatible: {f}",
@@ -10559,6 +10834,39 @@ es: {
     clearKeysOk: "Réinitialiser les clés",
     toastKeysCleared: "Clés supprimées",
     toastFileTooBig: "Le fichier « {f} » dépasse 4 Mo.",
+    toastDocTooBig: "Le fichier « {f} » dépasse {mb} Mo.",
+    docReading: "Lecture du document…",
+    docNoText: "Aucun texte exploitable dans « {f} » (PDF scanné ou image ?). L'OCR n'est pas pris en charge.",
+    docReadFail: "Impossible de lire « {f} » : {m}",
+    docPassword: "« {f} » est protégé par un mot de passe.",
+    docTruncated: "« {f} » est très long : seul le début ({n} caractères) a été conservé.",
+    cmpTitle: "Comparer des modèles",
+    cmpTooltip: "Comparer des modèles côte à côte",
+    cmpPromptPh: "Écrivez le prompt à envoyer à tous les modèles…",
+    cmpIncludeCtx: "Inclure le contexte de la conversation",
+    cmpRun: "Comparer",
+    cmpStop: "Arrêter",
+    cmpAdd3: "+ 3ᵉ modèle",
+    cmpRemove3: "− Retirer le 3ᵉ modèle",
+    cmpModelN: "Modèle {n}",
+    cmpModelId: "ID du modèle",
+    cmpNoKey: "Clé API manquante pour {p}. Ajoutez-la dans les réglages.",
+    cmpWaiting: "En attente",
+    cmpStreaming: "Réponse en cours…",
+    cmpDone: "Terminé",
+    cmpError: "Erreur",
+    cmpStopped: "Arrêté",
+    cmpCopy: "Copier",
+    cmpCopied: "Copié",
+    cmpUse: "Continuer avec ce modèle",
+    cmpUsed: "Échange ajouté à la conversation",
+    cmpNeedPrompt: "Écrivez d'abord un prompt.",
+    cmpSame: "Choisissez des modèles différents.",
+    cmpFirstTok: "1er token",
+    cmpFastest: "Le plus rapide",
+    cmpReasoning: "Raisonnement",
+    cmpThinking: "Réflexion en cours…",
+    cmpHint: "Les modèles répondent en parallèle, sans recherche web.",
     toastPastedTooBig: "L'image collée dépasse 4 Mo.",
     toastImagePasted: "Image collée !",
     toastFileTypeUnsupported: "Type de fichier non supporté : {f}",
@@ -10864,6 +11172,39 @@ es: {
     clearKeysOk: "Reset keys",
     toastKeysCleared: "Keys deleted",
     toastFileTooBig: "The file “{f}” exceeds 4 MB.",
+    toastDocTooBig: "The file “{f}” exceeds {mb} MB.",
+    docReading: "Reading document…",
+    docNoText: "No usable text in “{f}” (scanned PDF or image?). OCR is not supported.",
+    docReadFail: "Could not read “{f}”: {m}",
+    docPassword: "“{f}” is password-protected.",
+    docTruncated: "“{f}” is very long: only the beginning ({n} characters) was kept.",
+    cmpTitle: "Compare models",
+    cmpTooltip: "Compare models side by side",
+    cmpPromptPh: "Write the prompt to send to all models…",
+    cmpIncludeCtx: "Include the conversation context",
+    cmpRun: "Compare",
+    cmpStop: "Stop",
+    cmpAdd3: "+ 3rd model",
+    cmpRemove3: "− Remove 3rd model",
+    cmpModelN: "Model {n}",
+    cmpModelId: "Model ID",
+    cmpNoKey: "API key missing for {p}. Add it in settings.",
+    cmpWaiting: "Waiting",
+    cmpStreaming: "Answering…",
+    cmpDone: "Done",
+    cmpError: "Error",
+    cmpStopped: "Stopped",
+    cmpCopy: "Copy",
+    cmpCopied: "Copied",
+    cmpUse: "Continue with this model",
+    cmpUsed: "Exchange added to the conversation",
+    cmpNeedPrompt: "Write a prompt first.",
+    cmpSame: "Pick different models.",
+    cmpFirstTok: "1st token",
+    cmpFastest: "Fastest",
+    cmpReasoning: "Reasoning",
+    cmpThinking: "Thinking…",
+    cmpHint: "Models answer in parallel, without web search.",
     toastPastedTooBig: "The pasted image exceeds 4 MB.",
     toastImagePasted: "Image pasted!",
     toastFileTypeUnsupported: "Unsupported file type: {f}",
@@ -11169,6 +11510,39 @@ es: {
     clearKeysOk: "Reimposta chiavi",
     toastKeysCleared: "Chiavi eliminate",
     toastFileTooBig: "Il file «{f}» supera i 4 MB.",
+    toastDocTooBig: "Il file «{f}» supera i {mb} MB.",
+    docReading: "Lettura del documento…",
+    docNoText: "Nessun testo utilizzabile in «{f}» (PDF scansionato o immagine?). L'OCR non è supportato.",
+    docReadFail: "Impossibile leggere «{f}»: {m}",
+    docPassword: "«{f}» è protetto da password.",
+    docTruncated: "«{f}» è molto lungo: è stato conservato solo l'inizio ({n} caratteri).",
+    cmpTitle: "Confronta modelli",
+    cmpTooltip: "Confronta modelli affiancati",
+    cmpPromptPh: "Scrivi il prompt da inviare a tutti i modelli…",
+    cmpIncludeCtx: "Includi il contesto della conversazione",
+    cmpRun: "Confronta",
+    cmpStop: "Ferma",
+    cmpAdd3: "+ 3° modello",
+    cmpRemove3: "− Rimuovi il 3° modello",
+    cmpModelN: "Modello {n}",
+    cmpModelId: "ID del modello",
+    cmpNoKey: "Chiave API mancante per {p}. Aggiungila nelle impostazioni.",
+    cmpWaiting: "In attesa",
+    cmpStreaming: "Risposta in corso…",
+    cmpDone: "Completato",
+    cmpError: "Errore",
+    cmpStopped: "Fermato",
+    cmpCopy: "Copia",
+    cmpCopied: "Copiato",
+    cmpUse: "Continua con questo modello",
+    cmpUsed: "Scambio aggiunto alla conversazione",
+    cmpNeedPrompt: "Scrivi prima un prompt.",
+    cmpSame: "Scegli modelli diversi.",
+    cmpFirstTok: "1° token",
+    cmpFastest: "Il più veloce",
+    cmpReasoning: "Ragionamento",
+    cmpThinking: "Sto pensando…",
+    cmpHint: "I modelli rispondono in parallelo, senza ricerca web.",
     toastPastedTooBig: "L'immagine incollata supera i 4 MB.",
     toastImagePasted: "Immagine incollata!",
     toastFileTypeUnsupported: "Tipo di file non supportato: {f}",
@@ -11474,6 +11848,39 @@ es: {
     clearKeysOk: "Anahtarları sıfırla",
     toastKeysCleared: "Anahtarlar silindi",
     toastFileTooBig: "“{f}” dosyası 4 MB'ı aşıyor.",
+    toastDocTooBig: "“{f}” dosyası {mb} MB'ı aşıyor.",
+    docReading: "Belge okunuyor…",
+    docNoText: "“{f}” içinde kullanılabilir metin yok (taranmış PDF veya görsel mi?). OCR desteklenmiyor.",
+    docReadFail: "“{f}” okunamadı: {m}",
+    docPassword: "“{f}” parola korumalı.",
+    docTruncated: "“{f}” çok uzun: yalnızca başlangıç kısmı ({n} karakter) alındı.",
+    cmpTitle: "Modelleri karşılaştır",
+    cmpTooltip: "Modelleri yan yana karşılaştır",
+    cmpPromptPh: "Tüm modellere gönderilecek istemi yazın…",
+    cmpIncludeCtx: "Sohbet bağlamını dahil et",
+    cmpRun: "Karşılaştır",
+    cmpStop: "Durdur",
+    cmpAdd3: "+ 3. model",
+    cmpRemove3: "− 3. modeli kaldır",
+    cmpModelN: "Model {n}",
+    cmpModelId: "Model kimliği",
+    cmpNoKey: "{p} için API anahtarı eksik. Ayarlardan ekleyin.",
+    cmpWaiting: "Bekliyor",
+    cmpStreaming: "Yanıtlıyor…",
+    cmpDone: "Tamamlandı",
+    cmpError: "Hata",
+    cmpStopped: "Durduruldu",
+    cmpCopy: "Kopyala",
+    cmpCopied: "Kopyalandı",
+    cmpUse: "Bu modelle devam et",
+    cmpUsed: "Alışveriş sohbete eklendi",
+    cmpNeedPrompt: "Önce bir istem yazın.",
+    cmpSame: "Farklı modeller seçin.",
+    cmpFirstTok: "1. token",
+    cmpFastest: "En hızlı",
+    cmpReasoning: "Akıl yürütme",
+    cmpThinking: "Düşünüyor…",
+    cmpHint: "Modeller web araması olmadan paralel yanıt verir.",
     toastPastedTooBig: "Yapıştırılan görsel 4 MB'ı aşıyor.",
     toastImagePasted: "Görsel yapıştırıldı!",
     toastFileTypeUnsupported: "Desteklenmeyen dosya türü: {f}",
@@ -13337,6 +13744,346 @@ try { updateArchiveBadge(); } catch (e) {}
 })();
 
 </script>
+<script>
+/* ===== COMPARAISON DE MODÈLES : même prompt, 2 ou 3 modèles en parallèle ===== */
+(function () {
+  const $c = (id) => document.getElementById(id);
+  const MAX_SLOTS = 3;
+  const SEL_KEY = 'deepchat_compare_sel';
+  let slotsCount = 2;
+  let pickers = [];
+  let cols = [];
+  let running = false;
+
+  const hasKey = (pk) => { const p = PROVIDERS[pk]; return !!p && (!!apiKeys[pk] || !!p.noKey); };
+  const modelsOf = (pk) => {
+    const p = PROVIDERS[pk]; if (!p) return [];
+    return (p.models || []).filter(m => !(pk === 'agnes' && isImageOnlyModel(m)));
+  };
+  const labelOf = (pk, m) => (PROVIDERS[pk] ? PROVIDERS[pk].label : pk) + ' · ' + m;
+
+  // ---------- sélection par défaut ----------
+  function defaultSelection() {
+    const all = [];
+    Object.keys(PROVIDERS).filter(hasKey).forEach(pk => modelsOf(pk).forEach(m => all.push({ p: pk, m })));
+    const picked = [];
+    const add = (x) => { if (x && !picked.some(y => y.p === x.p && y.m === x.m)) picked.push(x); };
+    // 1) restaurer la dernière sélection si elle est encore valide
+    try {
+      const saved = JSON.parse(localStorage.getItem(SEL_KEY) || '[]');
+      saved.forEach(x => { if (x && hasKey(x.p) && (modelsOf(x.p).includes(x.m) || (!modelsOf(x.p).length && x.m))) add(x); });
+    } catch (e) {}
+    // 2) sinon le modèle actif, puis un autre fournisseur, puis n'importe quel autre modèle
+    if (!picked.length) {
+      const cur = getCurrentModel();
+      if (hasKey(providerSelect.value) && cur) add({ p: providerSelect.value, m: cur });
+    }
+    // 3) un modèle par fournisseur avant de répéter un même fournisseur
+    Object.keys(PROVIDERS).filter(hasKey).forEach(pk => {
+      if (!picked.some(y => y.p === pk)) { const m = modelsOf(pk)[0]; if (m) add({ p: pk, m }); }
+    });
+    all.forEach(add);
+    while (picked.length < MAX_SLOTS) picked.push(null);
+    return picked.slice(0, MAX_SLOTS);
+  }
+
+  // ---------- sélecteurs fournisseur / modèle ----------
+  function buildPicker(i, init) {
+    const wrap = document.createElement('div');
+    wrap.className = 'cmp-slot';
+    const lab = document.createElement('div');
+    lab.className = 'cmp-slot-label';
+    lab.textContent = i18n('cmpModelN', { n: i + 1 });
+    const ps = document.createElement('select');
+    ps.className = 'cmp-sel';
+    Object.keys(PROVIDERS).forEach(k => {
+      const o = document.createElement('option');
+      o.value = k;
+      o.textContent = PROVIDERS[k].label + (hasKey(k) ? '' : ' 🔒');
+      o.disabled = !hasKey(k);
+      ps.appendChild(o);
+    });
+    const ms = document.createElement('select'); ms.className = 'cmp-sel';
+    const mi = document.createElement('input'); mi.type = 'text'; mi.className = 'cmp-sel';
+    mi.placeholder = i18n('cmpModelId');
+
+    function fill(prefer) {
+      const list = modelsOf(ps.value);
+      ms.innerHTML = '';
+      if (list.length) {
+        list.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; ms.appendChild(o); });
+        if (prefer && list.includes(prefer)) ms.value = prefer;
+        ms.style.display = ''; mi.style.display = 'none';
+      } else {
+        ms.style.display = 'none'; mi.style.display = '';
+        if (prefer) mi.value = prefer;
+      }
+    }
+    if (init && hasKey(init.p)) ps.value = init.p;
+    else { const firstOk = Object.keys(PROVIDERS).find(hasKey); if (firstOk) ps.value = firstOk; }
+    fill(init ? init.m : null);
+    ps.onchange = () => fill(null);
+    wrap.append(lab, ps, ms, mi);
+    wrap._get = () => ({ provider: ps.value, model: (modelsOf(ps.value).length ? ms.value : mi.value.trim()) });
+    return wrap;
+  }
+
+  function buildSlots() {
+    const box = $c('cmpSlots');
+    const defs = defaultSelection();
+    box.innerHTML = '';
+    pickers = [];
+    for (let i = 0; i < MAX_SLOTS; i++) {
+      const pk = buildPicker(i, defs[i]);
+      pickers.push(pk);
+      if (i < slotsCount) box.appendChild(pk);
+    }
+    applyCount();
+  }
+  function applyCount() {
+    const box = $c('cmpSlots');
+    box.style.setProperty('--n', slotsCount);
+    box.innerHTML = '';
+    pickers.slice(0, slotsCount).forEach(p => box.appendChild(p));
+    $c('cmpToggle3').textContent = slotsCount === 2 ? i18n('cmpAdd3') : i18n('cmpRemove3');
+  }
+
+  // ---------- colonnes de résultats ----------
+  function fmtSec(ms) { return (ms / 1000).toFixed(ms < 10000 ? 1 : 0) + ' s'; }
+  function tokensOf(text) { return typeof estimateTokens === 'function' ? estimateTokens(text) : Math.ceil((text || '').length / 3.5); }
+
+  function makeCol(sel, prompt) {
+    const el = document.createElement('div'); el.className = 'cmp-col';
+    const head = document.createElement('div'); head.className = 'cmp-col-head';
+    const name = document.createElement('div'); name.className = 'cmp-col-name';
+    name.textContent = labelOf(sel.provider, sel.model); name.title = name.textContent;
+    const state = document.createElement('span'); state.className = 'cmp-state';
+    head.append(name, state);
+    const body = document.createElement('div'); body.className = 'cmp-col-body';
+    const foot = document.createElement('div'); foot.className = 'cmp-col-foot';
+    const meta = document.createElement('div'); meta.className = 'cmp-meta';
+    const copyBtn = document.createElement('button'); copyBtn.className = 'btn btn-secondary'; copyBtn.type = 'button';
+    copyBtn.textContent = i18n('cmpCopy'); copyBtn.disabled = true;
+    const useBtn = document.createElement('button'); useBtn.className = 'btn btn-primary'; useBtn.type = 'button';
+    useBtn.textContent = i18n('cmpUse'); useBtn.disabled = true;
+    foot.append(meta, copyBtn, useBtn);
+    el.append(head, body, foot);
+    const c = { el, head, name, state, body, foot, meta, copyBtn, useBtn,
+      provider: sel.provider, model: sel.model, prompt,
+      text: '', reasoning: '', error: '', status: 'wait', ctl: null, stopped: false,
+      t0: 0, tFirst: null, tEnd: null, raf: 0 };
+    copyBtn.onclick = async () => {
+      try { await navigator.clipboard.writeText(c.text); showToast(i18n('cmpCopied'), 'success', 1500); } catch (e) {}
+    };
+    useBtn.onclick = () => adopt(c);
+    return c;
+  }
+
+  function setStatus(c, st) {
+    c.status = st;
+    c.state.className = 'cmp-state ' + st;
+    c.state.textContent = ({ wait: i18n('cmpWaiting'), streaming: i18n('cmpStreaming'), done: i18n('cmpDone'),
+      error: i18n('cmpError'), stopped: i18n('cmpStopped') })[st] || '';
+    const finished = st === 'done' || st === 'stopped' || st === 'error';
+    c.copyBtn.disabled = !(finished && c.text);
+    c.useBtn.disabled = !(finished && c.text);
+    if (finished) draw(c, true);
+  }
+
+  function draw(c, final) {
+    c.raf = 0;
+    const b = c.body;
+    if (c.status === 'error') {
+      b.innerHTML = '';
+      const d = document.createElement('div'); d.className = 'cmp-error'; d.textContent = c.error;
+      b.appendChild(d);
+      if (c.text) { const t = document.createElement('div'); renderMarkdown(t, c.text, true); b.appendChild(t); }
+      return;
+    }
+    if (!c.text) {
+      b.innerHTML = '';
+      if (c.status === 'streaming') {
+        const d = document.createElement('div'); d.className = 'cmp-thinking'; d.textContent = i18n('cmpThinking');
+        b.appendChild(d);
+      }
+      return;
+    }
+    const stick = b.scrollHeight - b.clientHeight - b.scrollTop < 40;
+    b.innerHTML = '';
+    if (final && c.reasoning && c.reasoning.trim()) {
+      const det = document.createElement('details'); det.className = 'cmp-reasoning';
+      const sm = document.createElement('summary'); sm.textContent = i18n('cmpReasoning');
+      const dv = document.createElement('div'); dv.textContent = c.reasoning;
+      det.append(sm, dv); b.appendChild(det);
+    }
+    const t = document.createElement('div');
+    renderMarkdown(t, c.text, !final);
+    b.appendChild(t);
+    if (stick && !final) b.scrollTop = b.scrollHeight;
+  }
+  function schedule(c) { if (!c.raf) c.raf = requestAnimationFrame(() => draw(c, false)); }
+
+  function updateMeta(c) {
+    if (!c.tEnd || c.status === 'error') { c.meta.textContent = ''; return; }
+    const total = c.tEnd - c.t0;
+    const gen = c.tEnd - (c.tFirst || c.t0);
+    const tk = tokensOf(c.text);
+    const parts = [fmtSec(total)];
+    if (c.tFirst) parts.push(i18n('cmpFirstTok') + ' ' + fmtSec(c.tFirst - c.t0));
+    parts.push('≈ ' + tk + ' tok');
+    if (gen > 300 && tk > 5) parts.push(Math.round(tk / (gen / 1000)) + ' tok/s');
+    c.meta.textContent = parts.join(' · ');
+  }
+
+  function markFastest() {
+    const done = cols.filter(c => c.status === 'done' && c.tEnd);
+    if (done.length < 2) return;
+    const best = done.reduce((a, b) => ((a.tEnd - a.t0) <= (b.tEnd - b.t0) ? a : b));
+    const badge = document.createElement('span'); badge.className = 'cmp-badge'; badge.textContent = '⚡ ' + i18n('cmpFastest');
+    best.head.insertBefore(badge, best.state);
+  }
+
+  // ---------- exécution ----------
+  function buildHistory(prompt) {
+    const h = [];
+    if ($c('cmpCtx').checked) {
+      const conv = conversations[currentConvId];
+      if (conv) conv.messages.forEach(m => {
+        if ((m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
+          h.push({ role: m.role, content: m.content, images: m.images, imagePrompt: m.imagePrompt });
+      });
+    }
+    h.push({ role: 'user', content: prompt });
+    return h;
+  }
+
+  async function runCol(c, history) {
+    const ctl = new AbortController();
+    c.ctl = ctl; c.t0 = performance.now();
+    setStatus(c, 'streaming'); draw(c, false);
+    const cb = {
+      onDelta: (full) => { if (c.stopped) return; if (c.tFirst == null) c.tFirst = performance.now(); c.text = full; schedule(c); },
+      onReasoning: (r) => { if (c.stopped) return; c.reasoning = r; }
+    };
+    try {
+      const res = c.provider === 'puter'
+        ? await streamChatWithPuter(history, cb, c.model)
+        : await streamChat(history, cb, ctl.signal, { provider: c.provider, model: c.model, noWeb: true });
+      if (c.stopped) throw Object.assign(new Error('stopped'), { name: 'AbortError' });
+      if (res) { c.text = res.content || c.text; c.reasoning = res.reasoning || c.reasoning; }
+      c.tEnd = performance.now();
+      setStatus(c, 'done');
+    } catch (e) {
+      c.tEnd = performance.now();
+      if (c.stopped || (e && e.name === 'AbortError')) setStatus(c, 'stopped');
+      else { c.error = (e && e.message) || String(e); setStatus(c, 'error'); }
+    }
+    updateMeta(c);
+  }
+
+  async function run() {
+    if (running) return;
+    const prompt = $c('cmpPrompt').value.trim();
+    if (!prompt) { showToast(i18n('cmpNeedPrompt'), 'warning'); return; }
+    const picks = pickers.slice(0, slotsCount).map(p => p._get());
+    if (picks.some(x => !x.model)) { showToast(i18n('errSelectModel'), 'warning'); return; }
+    if (new Set(picks.map(x => x.provider + '|' + x.model)).size < picks.length) { showToast(i18n('cmpSame'), 'warning'); return; }
+    try { localStorage.setItem(SEL_KEY, JSON.stringify(picks.map(x => ({ p: x.provider, m: x.model })))); } catch (e) {}
+
+    const history = buildHistory(prompt);
+    const box = $c('cmpResults');
+    box.innerHTML = '';
+    box.style.setProperty('--n', picks.length);
+    cols = picks.map(sel => makeCol(sel, prompt));
+    cols.forEach(c => { box.appendChild(c.el); setStatus(c, 'wait'); });
+
+    running = true;
+    $c('cmpRunBtn').style.display = 'none';
+    $c('cmpStopBtn').style.display = '';
+    await Promise.all(cols.map(c => {
+      if (!hasKey(c.provider)) {
+        c.error = i18n('cmpNoKey', { p: PROVIDERS[c.provider] ? PROVIDERS[c.provider].label : c.provider });
+        c.tEnd = performance.now(); c.t0 = c.tEnd;
+        setStatus(c, 'error'); return Promise.resolve();
+      }
+      return runCol(c, history);
+    }));
+    running = false;
+    $c('cmpRunBtn').style.display = '';
+    $c('cmpStopBtn').style.display = 'none';
+    markFastest();
+  }
+
+  function stopAll() {
+    cols.forEach(c => { if (c.status === 'streaming' || c.status === 'wait') { c.stopped = true; try { c.ctl && c.ctl.abort(); } catch (e) {} } });
+  }
+
+  // ---------- reprendre une réponse dans la conversation ----------
+  function adopt(c) {
+    if (!c.text) return;
+    let conv = conversations[currentConvId];
+    if (!conv) { newConversation(); conv = conversations[currentConvId]; }
+    if (!conv) return;
+    const label = labelOf(c.provider, c.model);
+    const now = Date.now();
+    conv.messages.push({ role: 'user', content: c.prompt, displayContent: c.prompt, files: [], timestamp: now,
+      model: c.model, provider: c.provider, modelLabel: label });
+    const a = { role: 'assistant', content: c.text, timestamp: now + 1 };
+    if (c.reasoning && c.reasoning.trim()) a.reasoning = c.reasoning;
+    conv.messages.push(a);
+    conv.upd = now;
+    if (conv.messages.length === 2) conv.title = c.prompt.slice(0, 50) + (c.prompt.length > 50 ? '…' : '');
+
+    // le modèle choisi devient le modèle actif
+    try {
+      if (modelsOf(c.provider).length) localStorage.setItem('deepchat_model_' + c.provider, c.model);
+      else localStorage.setItem('deepchat_hfmodel', c.model);
+    } catch (e) {}
+    providerSelect.value = c.provider;
+    providerSelect.dispatchEvent(new Event('change'));
+
+    saveConversations();
+    renderConversations();
+    renderCurrentConversation();
+    updateTokenCounter();
+    closeModal();
+    showToast(i18n('cmpUsed'), 'success', 2500);
+  }
+
+  // ---------- ouverture / fermeture ----------
+  function openModal() {
+    if (!Object.keys(PROVIDERS).some(hasKey)) { showToast(i18n('errKeyMissing', { p: '' }), 'warning'); return; }
+    const modal = $c('compareModal');
+    if (!running) {
+      $c('cmpPrompt').value = messageInput.value || $c('cmpPrompt').value;
+      buildSlots();
+      $c('cmpResults').innerHTML = '';
+      cols = [];
+    }
+    $c('cmpResults').setAttribute('data-hint', i18n('cmpHint'));
+    applyI18nAttrs();
+    $c('cmpToggle3').textContent = slotsCount === 2 ? i18n('cmpAdd3') : i18n('cmpRemove3');
+    modal.classList.add('open');
+    setTimeout(() => $c('cmpPrompt').focus(), 50);
+  }
+  function closeModal() {
+    if (running) stopAll();
+    $c('compareModal').classList.remove('open');
+  }
+
+  $c('compareBtn').addEventListener('click', openModal);
+  $c('cmpCloseBtn').addEventListener('click', closeModal);
+  $c('compareModal').addEventListener('click', (e) => { if (e.target === $c('compareModal')) closeModal(); });
+  $c('cmpRunBtn').addEventListener('click', run);
+  $c('cmpStopBtn').addEventListener('click', stopAll);
+  $c('cmpToggle3').addEventListener('click', () => { slotsCount = slotsCount === 2 ? 3 : 2; applyCount(); });
+  $c('cmpPrompt').addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); run(); } });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $c('compareModal').classList.contains('open')) closeModal();
+  });
+})();
+</script>
+
 <script>
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
