@@ -7971,6 +7971,120 @@ async function sendSingleAutoMessage(promptText, opts = {}) {
   return (lastMsg && lastMsg.role === 'assistant') ? (lastMsg.content || '') : '';
 }
 
+// === DÉTECTION ET GESTION DES MONTAGES PHOTOS (IMAGE EDITING) ===
+const EDIT_KEYWORDS = ['change', 'remplace', 'retire', 'ajoute', 'montage', 'retouche', 'modifie', 'supprime', 'ajuste', 'fix', 'remove', 'add', 'replace', 'change'];
+
+function isImageEditRequest(text, hasImage) {
+    if (!hasImage) return false;
+    const lower = text.toLowerCase();
+    return EDIT_KEYWORDS.some(k => lower.includes(k));
+}
+
+async function runImageEditCompletion(promptText, imageDataUrl, mime) {
+    const conv = conversations[currentConvId];
+    const convId = currentConvId;
+    const ctl = new AbortController();
+    
+    // 1. Affichage d'un message "en cours"
+    let ui = addMessage('assistant', '', { noActions: true });
+    const { msg, bubble } = ui;
+    const contentEl = document.createElement('div');
+    contentEl.className = 'stream-content';
+    bubble.appendChild(contentEl);
+    
+    const cursor = document.createElement('span');
+    cursor.className = 'typing-cursor';
+    bubble.appendChild(cursor);
+
+    try {
+        // 2. On utilise le modèle Agnes 3.0 (Flash) pour ANALYSER l'image et la demande
+        //    On lui demande de générer le prompt de génération final.
+        const analysisPrompt = `
+        Tu es un expert en génération d'image.
+        Voici une image de référence et une demande de modification de l'utilisateur.
+        Génère un prompt en ANGLAIS très détaillé pour un modèle de génération d'image (type DALL-E ou Midjourney) qui reproduit cette image AVEC la modification demandée.
+        IMPORTANT : Sois très précis sur le visage, la pose et les vêtements pour garder l'identité de la personne.
+
+        Demande de l'utilisateur : "${promptText}"
+        
+        Réponds UNIQUEMENT avec le prompt de génération.
+        `;
+
+        // On envoie l'image + le prompt d'analyse à Agnes 3.0
+        // (On suppose que Agnes 3.0 supporte la vision dans ton config OpenAI-like, 
+        // sinon il faudra utiliser un autre modèle vision. 
+        // Pour l'instant, on utilise l'endpoint standard chat completions avec l'image en base64)
+        
+        const apiMessages = [
+            { role: 'system', content: 'Tu es un assistant de montage photo.' },
+            { 
+                role: 'user', 
+                content: [
+                    { type: 'text', text: analysisPrompt },
+                    { type: 'image_url', image_url: { url: imageDataUrl } }
+                ]
+            }
+        ];
+
+        const res = await fetch(PROVIDERS['agnes'].endpoint, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${apiKeys['agnes']}`
+            },
+            body: JSON.stringify({
+                model: 'agnes-3.0-flash',
+                messages: apiMessages,
+                temperature: 0.2, // Précision maximale
+                max_tokens: 500
+            })
+        });
+
+        if (!res.ok) throw new Error('Erreur d\'analyse de l\'image');
+        
+        const data = await res.json();
+        const generatedPrompt = data.choices[0].message.content;
+
+        cursor.remove();
+        contentEl.innerHTML = `<div class="stream-content"><p>🎨 Analyse de l'image terminée.<br>Génération du montage...</p></div>`;
+        
+        // 3. On génère l'image avec Agnes Image 2.5 en utilisant le prompt créé
+        const result = await generateImage(generatedPrompt, imageRatio, imageSize, ctl.signal);
+        
+        // 4. Affichage
+        contentEl.innerHTML = '';
+        const imgContainer = document.createElement('div');
+        imgContainer.className = 'generated-image-container';
+        const img = document.createElement('img');
+        img.src = result.url;
+        img.alt = 'Image modifiée';
+        imgContainer.appendChild(img);
+        
+        const actions = buildImageActions({ imageUrl: result.url, messageIndex: conv.messages.length });
+        imgContainer.appendChild(actions);
+        contentEl.appendChild(imgContainer);
+        
+        // Sauvegarde
+        conv.messages.push({
+            role: 'assistant',
+            content: `![IMAGE]${result.url}`,
+            timestamp: Date.now(),
+            imagePrompt: generatedPrompt,
+            imageRatio: imageRatio,
+            imageSize: imageSize
+        });
+        conv.upd = Date.now();
+        saveConversations();
+        
+        addMessageActions(ui.body, true);
+
+    } catch (err) {
+        cursor.remove();
+        contentEl.innerHTML = `<div class="error-block"><strong>Erreur montage</strong><br>${err.message}</div>`;
+        if (err.name === 'AbortError') msg.remove();
+    }
+}
+
 async function sendMessage() {
   const rawText = messageInput.value.trim();
     if (isHydrating) { showToast(i18n('toastLoadingRetry'), 'warning'); return; }
@@ -8072,6 +8186,33 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
   }
 
   const hasImage = currentAttachedFiles.some(f => f.type.startsWith('image/'));
+  
+  // ASTUCE MONTAGE : Si image + texte de modification
+  if (hasImage && text && isImageEditRequest(text, hasImage)) {
+      const imageFile = currentAttachedFiles.find(f => f.type.startsWith('image/'));
+      const dataUrl = await readFileAsDataURL(imageFile);
+      
+      // On enregistre le message utilisateur
+      conv.messages.push({
+        role: 'user', content: text, displayContent: text,
+        files: [{ name: imageFile.name, size: imageFile.size, type: imageFile.type }],
+        timestamp: Date.now(),
+        images: [{ name: imageFile.name, mime: imageFile.type, dataUrl: dataUrl, base64: dataUrl.split(',')[1] }]
+      });
+      
+      addMessage('user', text, { images: [{ dataUrl, name: imageFile.name }] });
+      
+      // On lance le montage special
+      await runImageEditCompletion(text, dataUrl, imageFile.type);
+      
+      // On nettoie et on sort
+      currentAttachedFiles = [];
+      renderFilePreviews();
+      messageInput.value = '';
+      return; 
+  }
+  
+  // Si pas de montage special, on continue comme avant
   if (hasImage && !text) {
     finalPromptContent = "Décris cette image en détail." + (finalPromptContent ? '\n' + finalPromptContent : '');
   }
