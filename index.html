@@ -3520,6 +3520,14 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
   .cmp-col { border-right: none; border-bottom: 1px solid var(--border); flex-shrink: 0; }
   .cmp-col-body { max-height: 55vh; min-height: 120px; flex: none; }
 }
+
+/* ===== Fluidité du streaming (réflexion / texte / code) ===== */
+.reasoning-content { overscroll-behavior: contain; contain: content; }
+
+.stream-content .md-tail { min-height: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .reasoning-block.streaming .brain-icon, .reasoning-dots span { animation: none; }
+}
 </style>
 </head>
 <body>
@@ -5128,7 +5136,9 @@ function scrollToBottom(force=false) {
     scrollScheduled = false;
     const { scrollHeight, clientHeight, scrollTop } = chatMessages;
     const distance = scrollHeight - clientHeight - scrollTop;
-    if (distance < 150) chatMessages.scrollTop = scrollHeight;
+    // Pendant la génération on colle au bas tant que l'utilisateur n'a pas remonté lui-même.
+    // (avant : un gros bloc de code faisait dépasser 150px et le suivi se bloquait pour de bon)
+    if ((isStreaming && !userScrolledDuringStream) || distance < 150) chatMessages.scrollTop = scrollHeight;
   });
 }
 
@@ -5197,7 +5207,8 @@ const SR = {
   committed: 0, scanPos: 0,
   inFence: false, fenceCh: '', fenceLen: 0,
   prevBlank: false, hasContent: false, isList: false,
-  opensFence: false, headerStart: -1, headerEnd: -1, live: null
+  opensFence: false, headerStart: -1, headerEnd: -1, live: null,
+  tailTs: 0, tailGap: 0, tailDirty: false
 };
 
 function srResetChunk() {
@@ -5229,6 +5240,7 @@ function srCommit(to) {
   if (SR.tail.firstChild) SR.tail.textContent = '';
   SR.live = null;
   SR.committed = to;
+  SR.tailDirty = false;
   srResetChunk();
 }
 
@@ -5292,7 +5304,7 @@ function srRenderLiveCode() {
     pre.appendChild(code);
     SR.tail.textContent = '';
     SR.tail.appendChild(pre);
-    SR.live = { text: text, len: 0 };
+    SR.live = { text: text, code: code, lang: lang.toLowerCase(), len: 0, hlLen: 0, hlTs: 0, hlGap: 220 };
   }
   let body = T.slice(SR.headerEnd, SR.shown);
   const lastNl = body.lastIndexOf('\n');
@@ -5302,6 +5314,29 @@ function srRenderLiveCode() {
     SR.live.text.appendData(body.slice(SR.live.len));
     SR.live.len = body.length;
   }
+  srLiveHighlight(body);
+}
+
+// Colore le code PENDANT qu'il s'écrit : on recolore les lignes complètes de temps en temps
+// (jamais à chaque image), le reste de la ligne en cours reste du texte brut.
+function srLiveHighlight(body) {
+  const L = SR.live;
+  if (!L || !L.lang || !window.hljs || body.length > 14000) return;
+  const now = performance.now();
+  if (now - L.hlTs < L.hlGap) return;
+  const cut = body.lastIndexOf('\n') + 1;
+  if (cut - L.hlLen < 30) return;
+  if (!hljs.getLanguage(L.lang)) { L.lang = ''; return; }
+  try {
+    const t0 = performance.now();
+    const html = hljs.highlight(body.slice(0, cut), { language: L.lang, ignoreIllegals: true }).value;
+    L.code.innerHTML = html;
+    const tn = document.createTextNode(body.slice(cut));
+    L.code.appendChild(tn);
+    L.text = tn; L.hlLen = cut;
+    L.hlGap = Math.max(220, (performance.now() - t0) * 6);
+  } catch (e) { L.lang = ''; }
+  L.hlTs = performance.now();
 }
 
 function srRender() {
@@ -5309,13 +5344,20 @@ function srRender() {
   if (SR.broken) { renderMarkdown(SR.el, SR.target.slice(0, SR.shown), false); return; }
   srScan();
   if (SR.inFence && SR.opensFence && SR.headerEnd > 0 && SR.headerEnd <= SR.shown) {
+    SR.tailDirty = false;
     srRenderLiveCode();
     return;
   }
   SR.live = null;
   const tailText = SR.target.slice(SR.committed, SR.shown);
-  if (!tailText.trim()) { if (SR.tail.firstChild) SR.tail.textContent = ''; return; }
+  if (!tailText.trim()) { if (SR.tail.firstChild) SR.tail.textContent = ''; SR.tailDirty = false; return; }
+  // Un long paragraphe / tableau coûte cher à re-parser : on espace les rendus selon leur coût réel
+  const now = performance.now();
+  if (!SR.draining && now - SR.tailTs < SR.tailGap) { SR.tailDirty = true; return; }
   renderMarkdown(SR.tail, tailText, true);   // true = sans coloration ni boutons (bloc encore ouvert)
+  const t1 = performance.now();
+  SR.tailGap = (t1 - now) > 4 ? Math.min(140, (t1 - now) * 2.2) : 0;
+  SR.tailTs = t1; SR.tailDirty = false;
 }
 
 function srFinish() {
@@ -5347,7 +5389,9 @@ function srFrame(ts) {
     catch (e) { console.warn('[DeepChat] rendu par blocs désactivé :', e); SR.broken = true; try { srRender(); } catch (e2) {} }
     scrollToBottom();
   }
-  if (SR.shown < SR.target.length) SR.raf = requestAnimationFrame(srFrame);
+  // rendu "en retard" de la fin de bloc : on le rattrape même si plus aucun texte n'arrive
+  if (backlog <= 0 && SR.tailDirty) { try { srRender(); } catch (e) {} scrollToBottom(); }
+  if (SR.shown < SR.target.length || SR.tailDirty) SR.raf = requestAnimationFrame(srFrame);
   else { SR.lastTs = 0; if (SR.draining) srFinish(); }
 }
 
@@ -5391,6 +5435,7 @@ function resetStreamRenderState() {
   SR.committed = 0; SR.scanPos = 0;
   SR.inFence = false; SR.fenceCh = ''; SR.fenceLen = 0;
   SR.live = null;
+  SR.tailTs = 0; SR.tailGap = 0; SR.tailDirty = false;
   srResetChunk();
 }
 
@@ -5580,6 +5625,27 @@ async function processInlineImages(msg, el) {
   }
 }
 
+// Cache de coloration : un même bloc n'est jamais recoloré deux fois (rendu en direct puis rendu final)
+const HL_CACHE = new Map();
+const HL_AUTO_SUBSET = ['javascript','typescript','python','html','xml','css','json','bash','sql','java','c','cpp','csharp','php','go','rust','yaml','markdown','kotlin','swift','ruby'];
+function hlRun(lang, codeText) {
+  const key = (lang || '') + '\u0001' + codeText;
+  const hit = HL_CACHE.get(key);
+  if (hit) return hit;
+  let res;
+  if (lang && hljs.getLanguage(lang)) {
+    res = { html: hljs.highlight(codeText, { language: lang, ignoreIllegals: true }).value, lang: null };
+  } else {
+    const a = codeText.length > 1500 ? hljs.highlightAuto(codeText, HL_AUTO_SUBSET) : hljs.highlightAuto(codeText);
+    res = { html: a.value, lang: a.language || null };
+  }
+  if (codeText.length < 80000) {
+    HL_CACHE.set(key, res);
+    if (HL_CACHE.size > 80) HL_CACHE.delete(HL_CACHE.keys().next().value);
+  }
+  return res;
+}
+
 function renderMarkdown(el, text, skipHighlight=false) {
   const t = translations[currentLang] || translations.fr;
   let cleanText = text.replace(/```([a-zA-Z0-9]+)\s+/g, '```$1\n');
@@ -5615,15 +5681,9 @@ function renderMarkdown(el, text, skipHighlight=false) {
         const lang = m ? m[1].toLowerCase() : null;
         const codeText = codeEl.textContent || '';
         if (!codeText.trim()) return;
-        let highlighted;
-        if (lang && hljs.getLanguage(lang)) {
-          highlighted = hljs.highlight(codeText, { language: lang, ignoreIllegals: true }).value;
-        } else {
-          const auto = hljs.highlightAuto(codeText);
-          highlighted = auto.value;
-          if (auto.language) codeEl.classList.add('language-' + auto.language);
-        }
-        codeEl.innerHTML = highlighted;
+        const hr = hlRun(lang, codeText);
+        if (hr.lang) codeEl.classList.add('language-' + hr.lang);
+        codeEl.innerHTML = hr.html;
         codeEl.classList.add('hljs');
       } catch (err) { console.warn('[DeepChat] Highlight error:', err); }
     });
@@ -5797,7 +5857,7 @@ function createReasoningBlock() {
     <div class="reasoning-header">
       ${BRAIN_ICON}
       <span class="reasoning-label">${t.reasoning}</span>
-      <span class="reasoning-status">${t.reasoningInProgress}<span class="reasoning-dots"><span></span><span></span><span></span></span></span>
+      <span class="reasoning-status"><span class="rs-txt">${t.reasoningInProgress}</span><span class="reasoning-dots"><span></span><span></span><span></span></span></span>
       ${CHEVRON_ICON}
     </div>
     <div class="reasoning-content"></div>
@@ -5813,22 +5873,84 @@ function updateReasoningStatus(block, startTime) {
   const t = translations[currentLang] || translations.fr;
   const status = block.querySelector('.reasoning-status');
   if (!status) return;
-  const elapsed = Math.round((Date.now() - startTime) / 1000);
-  status.innerHTML = `${t.reasoningInProgress} (${elapsed}s)<span class="reasoning-dots"><span></span><span></span><span></span></span>`;
+  let txt = status.querySelector('.rs-txt');
+  if (!txt) {   // construit une seule fois : on ne recrée plus les points à chaque morceau (ça relançait leur animation)
+    status.innerHTML = '<span class="rs-txt"></span><span class="reasoning-dots"><span></span><span></span><span></span></span>';
+    txt = status.querySelector('.rs-txt');
+  }
+  const label = `${t.reasoningInProgress} (${Math.round((Date.now() - startTime) / 1000)}s)`;
+  if (txt.textContent !== label) txt.textContent = label;
 }
 
+// Réflexion : le texte reçu par à-coups est révélé de façon régulière (ajout dans un nœud texte, sans tout réécrire)
 function updateReasoningBlock(block, content) {
-  const contentEl = block.querySelector('.reasoning-content');
-  if (contentEl) contentEl.textContent = content;
+  const el = block.querySelector('.reasoning-content');
+  if (!el) return;
+  let st = block.__r;
+  if (!st) {
+    const node = document.createTextNode('');
+    el.textContent = '';
+    el.appendChild(node);
+    const shown = Math.max(0, content.length - 240);   // retour dans la conversation : pas de re-frappe depuis zéro
+    node.data = content.slice(0, shown);
+    st = block.__r = { el: el, node: node, target: content, shown: shown, raf: 0, last: 0 };
+  }
+  st.target = content;
+  if (!st.raf && st.shown < content.length) st.raf = requestAnimationFrame(ts => reasoningFrame(block, ts));
+}
+function reasoningFrame(block, ts) {
+  const st = block.__r;
+  if (!st) return;
+  st.raf = 0;
+  const dt = st.last ? Math.min(100, ts - st.last) : 16;
+  st.last = ts;
+  if (st.target.length < st.shown) { st.node.data = st.target; st.shown = st.target.length; }
+  const backlog = st.target.length - st.shown;
+  if (backlog > 0) {
+    let step = Math.ceil(backlog * (1 - Math.exp(-dt / 180)));
+    step = Math.max(step, Math.ceil(dt * 90 / 1000));
+    const from = st.shown;
+    st.shown = Math.min(st.target.length, st.shown + step);
+    const c = st.target.charCodeAt(st.shown - 1);
+    if (c >= 0xD800 && c <= 0xDBFF && st.shown < st.target.length) st.shown++;
+    const stick = st.el.scrollHeight - st.el.scrollTop - st.el.clientHeight < 48;
+    st.node.appendData(st.target.slice(from, st.shown));
+    if (stick) st.el.scrollTop = st.el.scrollHeight;   // la zone de réflexion suit la dernière ligne
+  }
+  if (st.shown < st.target.length) st.raf = requestAnimationFrame(t2 => reasoningFrame(block, t2));
+  else st.last = 0;
+}
+function reasoningFlush(block) {
+  const st = block.__r;
+  if (!st) return;
+  if (st.raf) cancelAnimationFrame(st.raf);
+  st.raf = 0;
+  st.node.data = st.target;
+  st.shown = st.target.length;
 }
 
 function finalizeReasoningBlock(block, durationMs, hasContent) {
   const t = translations[currentLang] || translations.fr;
+  reasoningFlush(block);
   if (!hasContent) { block.remove(); return; }
+  const contentEl = block.querySelector('.reasoning-content');
+  const h0 = contentEl ? contentEl.offsetHeight : 0;
   block.classList.remove('streaming');
   block.classList.remove('expanded');
   const status = block.querySelector('.reasoning-status');
   status.textContent = t.reasoningFinished + (durationMs ? ' · ' + formatDuration(durationMs) : '');
+  // Repli en douceur (avant : le bloc disparaissait d'un coup et tout le texte en dessous sautait)
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (contentEl && h0 > 0 && contentEl.animate && !reduce) {
+    contentEl.style.display = 'block';
+    contentEl.style.overflow = 'hidden';
+    const a = contentEl.animate(
+      [{ height: h0 + 'px', paddingBottom: '12px', opacity: 1 }, { height: '0px', paddingBottom: '0px', opacity: 0 }],
+      { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' }
+    );
+    const done = () => { contentEl.style.display = ''; contentEl.style.overflow = ''; };
+    a.onfinish = done; a.oncancel = done;
+  }
 }
 
 // ===== ACTIVITÉ EN DIRECT : étapes visibles pendant que l'IA travaille =====
@@ -5924,6 +6046,20 @@ function createActivityBlock(bubble, beforeEl, getText, conv) {
   setTitle(actT('read'));
   setTimeout(() => { if (!ended && cur && cur.key === 'read') phase('send'); }, 450);
 
+  // compte les mots en ne lisant que le texte NOUVEAU (avant : tout le texte était re-découpé 5 fois par seconde)
+  let wcLen = 0, wcCount = 0, wcIn = false;
+  function wordCount() {
+    const tx = getText() || '';
+    if (tx.length < wcLen) { wcLen = 0; wcCount = 0; wcIn = false; }
+    for (let i = wcLen; i < tx.length; i++) {
+      const c = tx.charCodeAt(i);
+      const ws = c === 32 || c === 10 || c === 9 || c === 13 || c === 160;
+      if (ws) wcIn = false; else if (!wcIn) { wcCount++; wcIn = true; }
+    }
+    wcLen = tx.length;
+    return wcCount;
+  }
+
   function tick() {
     const now = Date.now();
     timeEl.textContent = fmt(now - started);
@@ -5935,7 +6071,7 @@ function createActivityBlock(bubble, beforeEl, getText, conv) {
       if (s) setDetail(s, q.map(x => '› ' + x).join('\n'));
     }
     if (cur && cur.key === 'write') {
-      const n = (getText() || '').trim().split(/\s+/).filter(Boolean).length;
+      const n = wordCount();
       setDetail(cur, n + ' ' + actT('words'));
     }
     if (cur && !cur.t1) cur.durEl.textContent = fmt(now - cur.t0);
@@ -5947,7 +6083,7 @@ function createActivityBlock(bubble, beforeEl, getText, conv) {
   function finish(ok) {
     if (ended) return;
     if (cur && cur.key === 'write') {
-      const n = (getText() || '').trim().split(/\s+/).filter(Boolean).length;
+      const n = wordCount();
       setDetail(cur, n + ' ' + actT('words'));
     }
     ended = true; stop();
@@ -9801,6 +9937,15 @@ chatMessages.addEventListener('wheel', (e) => {
 }, { passive: true });
 chatMessages.addEventListener('touchmove', () => {
   if (isStreaming) userScrolledDuringStream = true;
+}, { passive: true });
+// Glisser la barre de défilement ou utiliser le clavier = l'utilisateur reprend la main
+chatMessages.addEventListener('pointerdown', (e) => {
+  if (!isStreaming || e.target !== chatMessages) return;
+  const r = chatMessages.getBoundingClientRect();
+  if (e.clientX > r.left + chatMessages.clientWidth) userScrolledDuringStream = true;
+}, { passive: true });
+document.addEventListener('keydown', (e) => {
+  if (isStreaming && (e.key === 'PageUp' || e.key === 'Home' || (e.key === 'ArrowUp' && document.activeElement === document.body))) userScrolledDuringStream = true;
 }, { passive: true });
 $('scrollBottomBtn').addEventListener('click', () => {
   userScrolledDuringStream = false;
@@ -14241,6 +14386,14 @@ if ('serviceWorker' in navigator) {
 .ad-slot { width: 100%; max-width: 760px; margin: 6px auto; padding: 8px 10px 10px; border: 1px dashed var(--border); border-radius: 12px; box-sizing: border-box; text-align: center; }
 .ad-slot .ad-label { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted, #888); margin: 0 0 6px 2px; text-align: left; }
 .ad-slot iframe { border: 0; display: block; margin: 0 auto; max-width: 100%; background: transparent; }
+
+/* ===== Fluidité du streaming (réflexion / texte / code) ===== */
+.reasoning-content { overscroll-behavior: contain; contain: content; }
+
+.stream-content .md-tail { min-height: 1px; }
+@media (prefers-reduced-motion: reduce) {
+  .reasoning-block.streaming .brain-icon, .reasoning-dots span { animation: none; }
+}
 </style>
 <script>
 (function () {
