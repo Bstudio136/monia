@@ -6833,6 +6833,7 @@ function renderConversations() {
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
   const yesterdayStart = todayStart - 86400000;
   const weekAgo = todayStart - 7 * 86400000;
+  const monthAgo = todayStart - 30 * 86400000;
   let lastGroup = null;
 
   entries.forEach(c => {
@@ -6842,7 +6843,12 @@ function renderConversations() {
     if (ts >= todayStart) group = t.today;
     else if (ts >= yesterdayStart) group = t.yesterday;
     else if (ts >= weekAgo) group = t.last7;
-    else group = t.older;
+    else if (ts >= monthAgo) group = t.last30;
+    else {
+      // Plus d'1 mois : groupe par année-mois (ex : 2026-11)
+      const d = new Date(ts);
+      group = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
     if (group !== lastGroup) {
       const sep = document.createElement('div');
       sep.className = 'conv-date-separator';
@@ -10605,7 +10611,7 @@ const translations = {
   card1T: "🎨 Bild generieren", card1D: "Astronautenkatze (Agnes)",
   card2T: "SOLID-Prinzipien", card2D: "Erklärungen mit JS-Beispielen",
   card4T: "Vergleich", card4D: "React vs Vue vs Svelte",
-  today: "Heute", yesterday: "Gestern", last7: "Letzte 7 Tage", older: "Älter",
+  today: "Heute", yesterday: "Gestern", last7: "Letzte 7 Tage", last30: "Letzte 30 Tage", older: "Älter",
   emptySearch: "Keine Ergebnisse", emptyChat: "Keine Unterhaltungen", noImages: "In dieser Unterhaltung wurden keine Bilder generiert.",
   tabApi: "API-Schlüssel", tabGen: "Generierung", tabApp: "Erscheinungsbild", tabChat: "Chat", tabData: "Daten", tabShort: "Tastenkürzel", tabAbout: "Über",
   apiDesc: "Deine Schlüssel werden nur lokal in diesem Browser gespeichert. Teste sie, um ihre Gültigkeit zu prüfen.",
@@ -10942,7 +10948,7 @@ es: {
   card1T: "🎨 Generar una imagen", card1D: "Gato astronauta (Agnes)",
   card2T: "Principios SOLID", card2D: "Explicaciones con ejemplos JS",
   card4T: "Comparación", card4D: "React vs Vue vs Svelte",
-  today: "Hoy", yesterday: "Ayer", last7: "Últimos 7 días", older: "Más antiguo",
+  today: "Hoy", yesterday: "Ayer", last7: "Últimos 7 días", last30: "Últimos 30 días", older: "Más antiguo",
   emptySearch: "Sin resultados", emptyChat: "Sin conversaciones", noImages: "No hay imágenes generadas en esta conversación.",
   tabApi: "Claves API", tabGen: "Generación", tabApp: "Apariencia", tabChat: "Chat", tabData: "Datos", tabShort: "Atajos", tabAbout: "Acerca de",
   apiDesc: "Tus claves se guardan localmente en este navegador. Pruébalas para verificar su validez.",
@@ -11279,7 +11285,7 @@ es: {
     card1T: "🎨 Générer une image", card1D: "Chat astronaute (Agnes)",
     card2T: "Principes SOLID", card2D: "Explications avec exemples JS",
     card4T: "Comparaison", card4D: "React vs Vue vs Svelte",
-    today: "Aujourd'hui", yesterday: "Hier", last7: "7 derniers jours", older: "Plus ancien",
+    today: "Aujourd'hui", yesterday: "Hier", last7: "7 derniers jours", last30: "30 derniers jours", older: "Plus ancien",
     emptySearch: "Aucun résultat", emptyChat: "Aucune conversation", noImages: "Aucune image générée dans cette conversation.",
     tabApi: "Clés API", tabGen: "Génération", tabApp: "Apparence", tabChat: "Chat", tabData: "Données", tabShort: "Raccourcis", tabAbout: "À propos",
     apiDesc: "Vos clés sont stockées localement dans ce navigateur uniquement. Testez-les pour vérifier leur validité.",
@@ -11617,7 +11623,7 @@ es: {
     card1T: "🎨 Generate an image", card1D: "Astronaut cat (Agnes)",
     card2T: "SOLID Principles", card2D: "Explanations with JS examples",
     card4T: "Comparison", card4D: "React vs Vue vs Svelte",
-    today: "Today", yesterday: "Yesterday", last7: "Last 7 days", older: "Older",
+    today: "Today", yesterday: "Yesterday", last7: "Last 7 days", last30: "Last 30 days", older: "Older",
     emptySearch: "No results", emptyChat: "No conversations", noImages: "No images generated in this conversation.",
     tabApi: "API Keys", tabGen: "Generation", tabApp: "Appearance", tabChat: "Chat", tabData: "Data", tabShort: "Shortcuts", tabAbout: "About",
     apiDesc: "Your keys are stored locally in this browser only. Test them to verify their validity.",
@@ -11955,7 +11961,7 @@ es: {
     card1T: "🎨 Genera un'immagine", card1D: "Gatto astronauta (Agnes)",
     card2T: "Principi SOLID", card2D: "Spiegazioni con esempi JS",
     card4T: "Confronto", card4D: "React vs Vue vs Svelte",
-    today: "Oggi", yesterday: "Ieri", last7: "Ultimi 7 giorni", older: "Più vecchio",
+    today: "Oggi", yesterday: "Ieri", last7: "Ultimi 7 giorni", last30: "Ultimi 30 giorni", older: "Più vecchio",
     emptySearch: "Nessun risultato", emptyChat: "Nessuna conversazione", noImages: "Nessuna immagine generata in questa conversazione.",
     tabApi: "Chiavi API", tabGen: "Generazione", tabApp: "Aspetto", tabChat: "Chat", tabData: "Dati", tabShort: "Scorciatoie", tabAbout: "Informazioni",
     apiDesc: "Le tue chiavi sono memorizzate localmente in questo browser. Testale per verificarne la validità.",
@@ -12293,7 +12299,7 @@ es: {
     card1T: "🎨 Resim oluştur", card1D: "Astronot kedi (Agnes)",
     card2T: "SOLID İlkeleri", card2D: "JS örnekleriyle açıklamalar",
     card4T: "Karşılaştırma", card4D: "React vs Vue vs Svelte",
-    today: "Bugün", yesterday: "Dün", last7: "Son 7 gün", older: "Daha eski",
+    today: "Bugün", yesterday: "Dün", last7: "Son 7 gün", last30: "Son 30 gün", older: "Daha eski",
     emptySearch: "Sonuç yok", emptyChat: "Sohbet yok", noImages: "Bu sohbette oluşturulmuş resim yok.",
     tabApi: "API Anahtarları", tabGen: "Oluşturma", tabApp: "Görünüm", tabChat: "Sohbet", tabData: "Veriler", tabShort: "Kısayollar", tabAbout: "Hakkında",
     apiDesc: "Anahtarlarınız yalnızca bu tarayıcıda yerel olarak saklanır. Geçerliliğini test edin.",
