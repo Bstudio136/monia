@@ -8,7 +8,7 @@
 <div id="english"></div>
 🇬🇧<br>
 
-# 🧠 DeepChat | Multi-Provider AI
+# 🧠 Monia | Multi-Provider AI
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
@@ -18,7 +18,7 @@
 A powerful, 100% client-side, multi-provider AI chat interface delivered as a **single HTML file**. Connect to Puter.js (free models), Hugging Face, or any custom OpenAI-compatible API from a single, beautiful interface. No backend, no data collection — your API keys and conversations never leave your browser.
 
 ## 🔗 Live Demo
-👉 **[Test DeepChat here](https://bstudio136.github.io/monia/)**
+👉 **[Test Monia here](https://bstudio136.github.io/monia/)**
 
 ## ✨ Features
 
@@ -105,7 +105,7 @@ Any contribution submitted becomes the property of the author. Any use of the co
 <div id="francais"></div>
 🇫🇷<br>
 
-# 🧠 DeepChat | Chat IA Multi-Fournisseurs
+# 🧠 Monia | Chat IA Multi-Fournisseurs
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
@@ -115,7 +115,7 @@ Any contribution submitted becomes the property of the author. Any use of the co
 Une interface de chat IA puissante, 100% côté client, compatible avec de multiples fournisseurs, livrée en **un seul fichier HTML**. Connectez-vous à Puter.js (modèles gratuits), Hugging Face ou n'importe quelle API personnalisée compatible OpenAI depuis une interface unique et magnifique. Aucun serveur, aucune collecte de données — vos clés API et conversations ne quittent jamais votre navigateur.
 
 ## 🔗 Démo en direct
-👉 **[Tester DeepChat ici](https://bstudio136.github.io/monia/)**
+👉 **[Tester Monia ici](https://bstudio136.github.io/monia/)**
 
 ## ✨ Fonctionnalités
 
@@ -202,7 +202,7 @@ Toute contribution soumise devient la propriété de l'auteur. Toute utilisation
 <div id="italiano"></div>
 🇮🇹<br>
 
-# 🧠 DeepChat | Chat IA Multi-Provider
+# 🧠 Monia | Chat IA Multi-Provider
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
@@ -212,7 +212,7 @@ Toute contribution soumise devient la propriété de l'auteur. Toute utilisation
 Un'interfaccia di chat IA potente, 100% lato client, compatibile con più provider, distribuita come **un singolo file HTML**. Collegati a Puter.js (modelli gratuiti), Hugging Face o a qualsiasi API personalizzata compatibile con OpenAI da un'unica, bellissima interfaccia. Nessun backend, nessuna raccolta di dati — le tue chiavi API e le tue conversazioni non lasciano mai il tuo browser.
 
 ## 🔗 Demo dal vivo
-👉 **[Prova DeepChat qui](https://bstudio136.github.io/monia/)**
+👉 **[Prova Monia qui](https://bstudio136.github.io/monia/)**
 
 ## ✨ Funzionalità
 
@@ -299,7 +299,7 @@ Qualsiasi contributo inviato diventa di proprietà dell'autore. Qualsiasi utiliz
 <div id="turkce"></div>
 🇹🇷<br>
 
-# 🧠 DeepChat | Çok Sağlayıcılı Yapay Zeka Sohbeti
+# 🧠 Monia | Çok Sağlayıcılı Yapay Zeka Sohbeti
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
@@ -309,7 +309,7 @@ Qualsiasi contributo inviato diventa di proprietà dell'autore. Qualsiasi utiliz
 Güçlü, %100 istemci taraflı, çok sağlayıcılı bir yapay zeka sohbet arayüzü — **tek bir HTML dosyası** olarak sunulur. Puter.js (ücretsiz modeller), Hugging Face veya OpenAI uyumlu herhangi bir özel API'ye tek ve şık bir arayüzden bağlanın. Sunucu yok, veri toplama yok — API anahtarlarınız ve konuşmalarınız tarayıcınızdan asla çıkmaz.
 
 ## 🔗 Canlı Demo
-👉 **[DeepChat'i buradan deneyin](https://bstudio136.github.io/monia/)**
+👉 **[Monia'i buradan deneyin](https://bstudio136.github.io/monia/)**
 
 ## ✨ Özellikler
 
@@ -396,7 +396,7 @@ Gönderilen her türlü katkı yazarın mülkiyetine geçer. Kodun resmi depo d�
 <div id="espanol"></div>
 🇪🇸<br>
 
-# 🧠 DeepChat | Chat IA Multi-Proveedor
+# 🧠 Monia | Chat IA Multi-Proveedor
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
@@ -406,7 +406,7 @@ Gönderilen her türlü katkı yazarın mülkiyetine geçer. Kodun resmi depo d�
 Una potente interfaz de chat con IA, 100% del lado del cliente y compatible con múltiples proveedores, entregada como **un único archivo HTML**. Conéctate a Puter.js (modelos gratuitos), Hugging Face o cualquier API personalizada compatible con OpenAI desde una única y hermosa interfaz. Sin backend, sin recopilación de datos: tus claves API y conversaciones nunca abandonan tu navegador.
 
 ## 🔗 Demo en vivo
-👉 **[Probar DeepChat aquí](https://bstudio136.github.io/monia/)**
+👉 **[Probar Monia aquí](https://bstudio136.github.io/monia/)**
 
 ## ✨ Características
 
@@ -493,7 +493,7 @@ Cualquier contribución enviada pasa a ser propiedad del autor. Cualquier uso de
 <div id="deutsch"></div>
 🇩🇪<br>
 
-# 🧠 DeepChat | Multi-Provider-KI-Chat
+# 🧠 Monia | Multi-Provider-KI-Chat
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
@@ -503,7 +503,7 @@ Cualquier contribución enviada pasa a ser propiedad del autor. Cualquier uso de
 Eine leistungsstarke, zu 100 % clientseitige Multi-Provider-KI-Chat-Oberfläche, geliefert als **einzelne HTML-Datei**. Verbinde dich mit Puter.js (kostenlose Modelle), Hugging Face oder einer beliebigen benutzerdefinierten, OpenAI-kompatiblen API über eine einzige, wunderschöne Oberfläche. Kein Backend, keine Datenerfassung — deine API-Schlüssel und Unterhaltungen verlassen niemals deinen Browser.
 
 ## 🔗 Live-Demo
-👉 **[DeepChat hier testen](https://bstudio136.github.io/monia/)**
+👉 **[Monia hier testen](https://bstudio136.github.io/monia/)**
 
 ## ✨ Funktionen
 
