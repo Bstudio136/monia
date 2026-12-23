@@ -1,9 +1,9 @@
-// DeepChat · service worker (cache d'exécution)
+// Monia · service worker (cache d'exécution)
 // - Bibliothèques CDN (marked, DOMPurify, highlight.js, Puter, polices) : servies depuis le cache, mises à jour en arrière-plan
 // - Fichiers de l'appli : le réseau d'abord (3 s max), sinon le cache -> l'appli s'ouvre aussi hors ligne
 // - Les appels aux API d'IA ne sont JAMAIS mis en cache (autres domaines + requêtes POST ignorés)
 
-const VERSION = 'deepchat-v2';
+const VERSION = 'monia-v2';
 const CDN_HOSTS = [
   'cdn.jsdelivr.net',
   'cdnjs.cloudflare.com',
