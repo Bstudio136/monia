@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
-<title>DeepChat · Multi-Provider AI</title>
+<title>Monia · Multi-Provider AI</title>
   <!-- Fichier Manifest pour la PWA -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#121212">
@@ -110,7 +110,7 @@ body.sidebar-collapsed .new-chat-btn { width: 40px; height: 40px; padding: 0; ma
 body.sidebar-collapsed .sidebar-footer { align-items: center; padding: 8px 0; }
 body.sidebar-collapsed .footer-btn { width: 44px; height: 44px; padding: 0; justify-content: center; border-radius: 8px; }
 .sidebar-header { padding: 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-/* ===== Logo DeepChat : couleurs dérivées automatiquement de --accent ===== */
+/* ===== Logo Monia : couleurs dérivées automatiquement de --accent ===== */
 :root {
   /* valeurs de secours (violet) pour les vieux navigateurs sans color-mix */
   --logo-bg1:#1a1030; --logo-bg2:#0d0718; --logo-bg3:#050308;
@@ -3549,7 +3549,7 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
 </style>
 </head>
 <body>
-<!-- Logo DeepChat (sprite SVG, couleurs liées à la couleur d'accent) -->
+<!-- Logo Monia (sprite SVG, couleurs liées à la couleur d'accent) -->
 <svg id="logoSprite" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
   <defs>
     <radialGradient id="mlg-bg" cx="50%" cy="40%" r="75%">
@@ -3611,27 +3611,31 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
     <path d="M118 200 A150 150 0 0 1 210 116" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round"/>
     <path d="M118 200 A150 150 0 0 1 210 116" fill="none" style="stroke:var(--logo-hl)" stroke-opacity="0.9" stroke-width="1.2" stroke-linecap="round"/>
     <g transform="translate(6,12)" opacity="0.65"><g filter="url(#mlg-soft)">
-      <path d="M200 155 V355 M200 155 H250 C335 155 380 195 380 255 C380 315 335 355 250 355 H200" fill="none" stroke="#000" stroke-opacity="0.85" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M155 355 V155 L256 300 L357 155 V355" fill="none" stroke="#000" stroke-opacity="0.85" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
     </g></g>
-    <path d="M200 155 V355 M200 155 H250 C335 155 380 195 380 255 C380 315 335 355 250 355 H200" fill="none" style="stroke:var(--logo-line)" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M155 355 V155 L256 300 L357 155 V355" fill="none" style="stroke:var(--logo-line)" stroke-width="76" stroke-linecap="round" stroke-linejoin="round"/>
     <g filter="url(#mlg-glow)">
-      <path d="M200 155 V355 M200 155 H250 C335 155 380 195 380 255 C380 315 335 355 250 355 H200" fill="none" stroke="url(#mlg-b)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M155 355 V155 L256 300 L357 155 V355" fill="none" stroke="url(#mlg-b)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
     </g>
     <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M186 178 V225" stroke-width="12" opacity="0.65"/>
-      <path d="M186 268 V325" stroke-width="10" opacity="0.45"/>
-      <path d="M218 172 H255 C300 172 335 190 355 220" stroke-width="11" opacity="0.55"/>
-      <path d="M220 338 H255 C300 338 335 322 355 292" stroke-width="9" opacity="0.35"/>
+      <path d="M141 178 V225" stroke-width="12" opacity="0.65"/>
+      <path d="M141 265 V322" stroke-width="10" opacity="0.45"/>
+      <path d="M343 178 V225" stroke-width="11" opacity="0.5"/>
+      <path d="M343 265 V322" stroke-width="9" opacity="0.35"/>
+      <path d="M180 172 L230 250" stroke-width="10" opacity="0.45"/>
+      <path d="M332 172 L282 250" stroke-width="9" opacity="0.4"/>
     </g>
-    <ellipse cx="218" cy="195" rx="9" ry="13" fill="#ffffff" opacity="0.75"/>
-    <ellipse cx="220" cy="295" rx="7" ry="10" fill="#ffffff" opacity="0.55"/>
-    <ellipse cx="300" cy="182" rx="6" ry="8" fill="#ffffff" opacity="0.5"/>
+    <ellipse cx="172" cy="195" rx="9" ry="13" fill="#ffffff" opacity="0.75"/>
+    <ellipse cx="174" cy="290" rx="7" ry="10" fill="#ffffff" opacity="0.55"/>
+    <ellipse cx="340" cy="195" rx="8" ry="11" fill="#ffffff" opacity="0.6"/>
+    <ellipse cx="240" cy="215" rx="5" ry="7" fill="#ffffff" opacity="0.45"/>
     <g style="stroke:var(--logo-line)" stroke-linejoin="round">
-      <path d="M215 380 Q212 400 210 414 Q216 418 222 412 Q220 398 224 380 Z" fill="url(#mlg-drop)" stroke-width="4"/>
-      <circle cx="216" cy="420" r="5" fill="url(#mlg-drop)" stroke-width="3"/>
-      <path d="M300 380 Q302 396 300 410 Q307 414 313 407 Q311 394 315 380 Z" fill="url(#mlg-drop)" stroke-width="4"/>
-      <circle cx="306" cy="416" r="4.5" fill="url(#mlg-drop)" stroke-width="3"/>
-      <path d="M250 380 Q248 390 247 398 Q252 401 256 396 Q255 388 257 380 Z" fill="url(#mlg-drop)" stroke-width="3.5"/>
+      <path d="M170 380 Q167 400 165 414 Q171 418 177 412 Q175 398 179 380 Z" fill="url(#mlg-drop)" stroke-width="4"/>
+      <circle cx="171" cy="420" r="5" fill="url(#mlg-drop)" stroke-width="3"/>
+      <path d="M340 380 Q342 396 340 410 Q347 414 353 407 Q351 394 355 380 Z" fill="url(#mlg-drop)" stroke-width="4"/>
+      <circle cx="346" cy="416" r="4.5" fill="url(#mlg-drop)" stroke-width="3"/>
+      <path d="M256 300 Q254 340 253 360 Q258 363 262 358 Q261 340 263 305 Z" fill="url(#mlg-drop)" stroke-width="3.5"/>
+      <circle cx="258" cy="366" r="4" fill="url(#mlg-drop)" stroke-width="3"/>
     </g>
     <rect width="512" height="512" rx="128" fill="url(#mlg-grain)"/>
   </symbol>
@@ -3652,7 +3656,7 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
     </div>
 
     <div class="splash-title">
-      <span>D</span><span>e</span><span>e</span><span>p</span><span>C</span><span>h</span><span>a</span><span>t</span>
+      <span>M</span><span>o</span><span>n</span><span>i</span><span>a</span>
     </div>
 
     <div class="splash-tagline">
@@ -3676,8 +3680,8 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
 <aside class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <div class="brand">
-      <div class="brand-icon"><svg class="app-logo" viewBox="0 0 512 512" aria-label="DeepChat" role="img"><use href="#mlogo" width="512" height="512"/></svg></div>
-      <span class="brand-text">Deepchat</span>
+      <div class="brand-icon"><svg class="app-logo" viewBox="0 0 512 512" aria-label="Monia" role="img"><use href="#mlogo" width="512" height="512"/></svg></div>
+      <span class="brand-text">Monia</span>
     </div>
     <button class="icon-btn" id="collapseBtn" title="Basculer la barre latérale (Ctrl+B)" data-i18n-title="tipCollapse">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -4125,9 +4129,9 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
       </div>
       <div class="tab-content" data-tab="about">
         <div class="form-group">
-          <h3 style="font-size:16px; margin-bottom:12px;">Deepchat</h3>
+          <h3 style="font-size:16px; margin-bottom:12px;">Monia</h3>
           <p style="color:var(--text-secondary); line-height:1.6; margin-bottom:16px;">
-            Deepchat est un client de chat multi-fournisseurs (multi-provider AI) qui vous permet de discuter avec différents modèles d'intelligence artificielle (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) depuis une interface unique. Il supporte le streaming, le raisonnement (reasoning), la génération d'images, le rendu Markdown, la coloration syntaxique, les pièces jointes, et bien plus encore. Toutes les données (conversations, clés API) sont stockées localement dans votre navigateur pour une confidentialité maximale.
+            Monia est un client de chat multi-fournisseurs (multi-provider AI) qui vous permet de discuter avec différents modèles d'intelligence artificielle (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) depuis une interface unique. Il supporte le streaming, le raisonnement (reasoning), la génération d'images, le rendu Markdown, la coloration syntaxique, les pièces jointes, et bien plus encore. Toutes les données (conversations, clés API) sont stockées localement dans votre navigateur pour une confidentialité maximale.
           </p>
           <h3 style="font-size:16px; margin-bottom:12px;">Créateur</h3>
           <p style="color:var(--text-secondary); line-height:1.6; margin-bottom:16px;">
@@ -4530,7 +4534,7 @@ async function fetchModelLimits(providerKey, model) {
       updateTokenCounter();
     }
   } catch (e) {
-    console.warn('[DeepChat] Limites non récupérées pour', model, e.message);
+    console.warn('[Monia] Limites non récupérées pour', model, e.message);
   } finally {
     modelLimitsFetching[cacheKey] = false;
   }
@@ -4874,7 +4878,7 @@ function downloadImage(url, filename) {
     if (url.startsWith('data:')) {
       const a = document.createElement('a');
       a.href = url;
-      a.download = filename || `deepchat-${Date.now()}.png`;
+      a.download = filename || `monia-${Date.now()}.png`;
       a.click();
       showToast(i18n('toastImgDownloaded'), 'success');
     } else {
@@ -4882,7 +4886,7 @@ function downloadImage(url, filename) {
         const objUrl = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = objUrl;
-        a.download = filename || `deepchat-${Date.now()}.png`;
+        a.download = filename || `monia-${Date.now()}.png`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(objUrl), 1000);
         showToast(i18n('toastImgDownloaded'), 'success');
@@ -4906,7 +4910,7 @@ function buildImageActions(opts) {
   dlBtn.title = i18n('tipDownload');
   dlBtn.onclick = (e) => {
     e.stopPropagation();
-    downloadImage(opts.imageUrl, `deepchat-${Date.now()}.png`);
+    downloadImage(opts.imageUrl, `monia-${Date.now()}.png`);
   };
   actions.appendChild(dlBtn);
 
@@ -5003,7 +5007,7 @@ function openGallery() {
       dlBtn.title = i18n('tipDownload');
       dlBtn.onclick = (e) => {
         e.stopPropagation();
-        downloadImage(img.url, `deepchat-${img.index}.png`);
+        downloadImage(img.url, `monia-${img.index}.png`);
       };
       actions.appendChild(dlBtn);
       item.appendChild(actions);
@@ -5084,7 +5088,7 @@ imageLightbox.addEventListener('click', (e) => {
 });
 $('lbDownloadBtn').addEventListener('click', (e) => {
     e.stopPropagation();
-    downloadImage(lightboxImg.src, `deepchat-${Date.now()}.png`);
+    downloadImage(lightboxImg.src, `monia-${Date.now()}.png`);
 });
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && imageLightbox.classList.contains('active')) {
@@ -5408,7 +5412,7 @@ function srFrame(ts) {
     const c = SR.target.charCodeAt(SR.shown - 1);
     if (c >= 0xD800 && c <= 0xDBFF && SR.shown < SR.target.length) SR.shown++;   // pas de coupe au milieu d'un emoji
     try { srRender(); }
-    catch (e) { console.warn('[DeepChat] rendu par blocs désactivé :', e); SR.broken = true; try { srRender(); } catch (e2) {} }
+    catch (e) { console.warn('[Monia] rendu par blocs désactivé :', e); SR.broken = true; try { srRender(); } catch (e2) {} }
     scrollToBottom();
   }
   // rendu "en retard" de la fin de bloc : on le rattrape même si plus aucun texte n'arrive
@@ -5688,7 +5692,7 @@ function renderMarkdown(el, text, skipHighlight=false) {
       a.setAttribute('rel', 'noopener noreferrer');
     });
   } else {
-    console.error('[DeepChat] DOMPurify absent — rendu texte brut par sécurité');
+    console.error('[Monia] DOMPurify absent — rendu texte brut par sécurité');
     el.textContent = text;
     return;
   }
@@ -5707,10 +5711,10 @@ function renderMarkdown(el, text, skipHighlight=false) {
         if (hr.lang) codeEl.classList.add('language-' + hr.lang);
         codeEl.innerHTML = hr.html;
         codeEl.classList.add('hljs');
-      } catch (err) { console.warn('[DeepChat] Highlight error:', err); }
+      } catch (err) { console.warn('[Monia] Highlight error:', err); }
     });
   } else { 
-    console.warn('[DeepChat] hljs not loaded — check CDN'); 
+    console.warn('[Monia] hljs not loaded — check CDN'); 
   }
 
   el.querySelectorAll('pre').forEach(pre => {
@@ -5751,7 +5755,7 @@ function renderMarkdown(el, text, skipHighlight=false) {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `deepchat-${Date.now()}.${ext}`;
+      a.download = `monia-${Date.now()}.${ext}`;
       a.click();
       URL.revokeObjectURL(url);
     };
@@ -6724,7 +6728,7 @@ async function doSaveConversations() {
       }
     }
   } catch (e) {
-    console.error('[DeepChat] saveConversations:', e);
+    console.error('[Monia] saveConversations:', e);
     showToast(i18n('toastSaveError', { m: e.message }), 'error');
   }
 }
@@ -7246,7 +7250,7 @@ function renderWelcome() {
   const div = document.createElement('div');
   div.className = 'welcome';
   div.innerHTML = `
-    <div class="welcome-icon"><svg class="app-logo" viewBox="0 0 512 512" aria-label="DeepChat" role="img"><use href="#mlogo" width="512" height="512"/></svg></div>
+    <div class="welcome-icon"><svg class="app-logo" viewBox="0 0 512 512" aria-label="Monia" role="img"><use href="#mlogo" width="512" height="512"/></svg></div>
     <h1>${t.welcomeTitle}</h1>
     <p>${t.welcomeText}</p>
     <div class="welcome-grid">
@@ -9865,7 +9869,7 @@ async function exportConversations() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `deepchat-export-${new Date().toISOString().slice(0,10)}.json`;
+  a.download = `monia-export-${new Date().toISOString().slice(0,10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
   showToast(i18n('toastExported'), 'success');
@@ -10638,9 +10642,9 @@ const translations = {
   cpName: "Name", cpEndpoint: "Chat-Endpoint", cpTestUrl: "Test-URL", cpModels: "Modelle (durch Komma getrennt)",
   scToggle: "Seitenleiste umschalten", scNew: "Neuer Chat", scSettings: "Einstellungen öffnen", scExport: "Unterhaltungen exportieren", scSend: "Nachricht senden", scNewLine: "Neue Zeile", scImage: "Bildmodus", scClose: "Dialoge schließen",
   aboutCreator: "Ersteller", aboutLink: "Meine Projekte ansehen", confirmDelete: "Diese Unterhaltung löschen?",
-  aboutDesc: "DeepChat ist ein Multi-Provider-KI-Chat-Client, mit dem du mit verschiedenen KI-Modellen (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) über eine einzige Oberfläche chatten kannst. Er unterstützt Streaming, Reasoning, Bildgenerierung, Markdown-Rendering, Syntaxhervorhebung, Anhänge und vieles mehr. Alle Daten werden für maximale Privatsphäre lokal im Browser gespeichert.",
+  aboutDesc: "Monia ist ein Multi-Provider-KI-Chat-Client, mit dem du mit verschiedenen KI-Modellen (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) über eine einzige Oberfläche chatten kannst. Er unterstützt Streaming, Reasoning, Bildgenerierung, Markdown-Rendering, Syntaxhervorhebung, Anhänge und vieles mehr. Alle Daten werden für maximale Privatsphäre lokal im Browser gespeichert.",
     cguTitle: "Nutzungsbedingungen", cguUpdated: "Letzte Aktualisierung: Dezember 2026",
-    cguSections: [["1. Gegenstand", "Diese Bedingungen regeln die Nutzung von Deepchat, einem Multi-Provider-KI-Chat-Client, der in Ihrem Browser läuft. Mit der Nutzung der App akzeptieren Sie diese Bedingungen."], ["2. Zugang und Nutzung", "Die App wird kostenlos und „wie besehen“ bereitgestellt. Sie sind für Ihre Nutzung sowie für Ihr Gerät, Ihren Browser und Ihre Internetverbindung verantwortlich."], ["3. API-Schlüssel und Drittanbieter", "Deepchat stellt keine KI-Modelle bereit: Die App verbindet Sie mit Drittanbietern (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) über Ihre eigenen API-Schlüssel. Sie müssen die Bedingungen jedes Anbieters einhalten. Etwaige Kosten dieser Anbieter tragen Sie selbst. Geben Sie Ihre API-Schlüssel niemals weiter."], ["4. Daten und Datenschutz", "Ihre Unterhaltungen, Einstellungen und API-Schlüssel werden lokal in Ihrem Browser gespeichert und nicht an unsere Server gesendet. Die von Ihnen gesendeten Nachrichten und Dateien werden jedoch an den von Ihnen gewählten KI-Anbieter übertragen, der sie nach seiner eigenen Datenschutzrichtlinie verarbeitet. Senden Sie keine sensiblen Informationen. Das Löschen der Browserdaten löscht Ihre Unterhaltungen; exportieren Sie sie bei Bedarf."], ["5. KI-generierte Inhalte", "KI-generierte Antworten und Bilder können ungenau, unvollständig oder unangemessen sein. Sie ersetzen keine professionelle Beratung (medizinisch, rechtlich, finanziell…). Prüfen Sie wichtige Informationen stets nach."], ["6. Verbotene Nutzung", "Die App darf nicht für illegale Aktivitäten, zur Erzeugung von Inhalten, die Rechte Dritter verletzen (Hass, Belästigung, sexuelle Inhalte mit Minderjährigen, Gewalt, Identitätsmissbrauch, Urheberrechtsverletzungen…), oder zur Umgehung der Regeln der KI-Anbieter verwendet werden."], ["7. Geistiges Eigentum", "Die App und ihr Code gehören ihrem Ersteller Bstudio136. Sie bleiben für die von Ihnen eingegebenen Inhalte und die Verwendung der generierten Inhalte verantwortlich, unter Beachtung der Anbieterbedingungen und des Gesetzes."], ["8. Haftungsbeschränkung", "Der Ersteller garantiert keinen unterbrechungs- oder fehlerfreien Betrieb und haftet, soweit gesetzlich zulässig, nicht für Datenverlust, Dienstunterbrechungen, Kosten bei Drittanbietern oder Schäden aus der Nutzung der App oder der generierten Inhalte."], ["9. Änderungen der Bedingungen", "Diese Bedingungen können jederzeit geändert werden. Die weitere Nutzung der App nach einer Aktualisierung gilt als Zustimmung zu den neuen Bedingungen."], ["10. Kontakt", "Bei Fragen besuchen Sie die Seite des Erstellers über den Link „Meine Projekte ansehen“ oben."]],
+    cguSections: [["1. Gegenstand", "Diese Bedingungen regeln die Nutzung von Monia, einem Multi-Provider-KI-Chat-Client, der in Ihrem Browser läuft. Mit der Nutzung der App akzeptieren Sie diese Bedingungen."], ["2. Zugang und Nutzung", "Die App wird kostenlos und „wie besehen“ bereitgestellt. Sie sind für Ihre Nutzung sowie für Ihr Gerät, Ihren Browser und Ihre Internetverbindung verantwortlich."], ["3. API-Schlüssel und Drittanbieter", "Monia stellt keine KI-Modelle bereit: Die App verbindet Sie mit Drittanbietern (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) über Ihre eigenen API-Schlüssel. Sie müssen die Bedingungen jedes Anbieters einhalten. Etwaige Kosten dieser Anbieter tragen Sie selbst. Geben Sie Ihre API-Schlüssel niemals weiter."], ["4. Daten und Datenschutz", "Ihre Unterhaltungen, Einstellungen und API-Schlüssel werden lokal in Ihrem Browser gespeichert und nicht an unsere Server gesendet. Die von Ihnen gesendeten Nachrichten und Dateien werden jedoch an den von Ihnen gewählten KI-Anbieter übertragen, der sie nach seiner eigenen Datenschutzrichtlinie verarbeitet. Senden Sie keine sensiblen Informationen. Das Löschen der Browserdaten löscht Ihre Unterhaltungen; exportieren Sie sie bei Bedarf."], ["5. KI-generierte Inhalte", "KI-generierte Antworten und Bilder können ungenau, unvollständig oder unangemessen sein. Sie ersetzen keine professionelle Beratung (medizinisch, rechtlich, finanziell…). Prüfen Sie wichtige Informationen stets nach."], ["6. Verbotene Nutzung", "Die App darf nicht für illegale Aktivitäten, zur Erzeugung von Inhalten, die Rechte Dritter verletzen (Hass, Belästigung, sexuelle Inhalte mit Minderjährigen, Gewalt, Identitätsmissbrauch, Urheberrechtsverletzungen…), oder zur Umgehung der Regeln der KI-Anbieter verwendet werden."], ["7. Geistiges Eigentum", "Die App und ihr Code gehören ihrem Ersteller Bstudio136. Sie bleiben für die von Ihnen eingegebenen Inhalte und die Verwendung der generierten Inhalte verantwortlich, unter Beachtung der Anbieterbedingungen und des Gesetzes."], ["8. Haftungsbeschränkung", "Der Ersteller garantiert keinen unterbrechungs- oder fehlerfreien Betrieb und haftet, soweit gesetzlich zulässig, nicht für Datenverlust, Dienstunterbrechungen, Kosten bei Drittanbietern oder Schäden aus der Nutzung der App oder der generierten Inhalte."], ["9. Änderungen der Bedingungen", "Diese Bedingungen können jederzeit geändert werden. Die weitere Nutzung der App nach einer Aktualisierung gilt als Zustimmung zu den neuen Bedingungen."], ["10. Kontakt", "Bei Fragen besuchen Sie die Seite des Erstellers über den Link „Meine Projekte ansehen“ oben."]],
   inputHfModel: "HF-Modell-ID",
   settingsTitle: "Einstellungen",
   galleryTitle: "Bildergalerie",
@@ -10977,9 +10981,9 @@ es: {
   cpName: "Nombre", cpEndpoint: "Endpoint de chat", cpTestUrl: "URL de prueba", cpModels: "Modelos (separados por coma)",
   scToggle: "Alternar barra lateral", scNew: "Nueva conversación", scSettings: "Abrir ajustes", scExport: "Exportar conversaciones", scSend: "Enviar mensaje", scNewLine: "Nueva línea", scImage: "Modo imagen", scClose: "Cerrar modales",
   aboutCreator: "Creador", aboutLink: "Ver mis proyectos", confirmDelete: "¿Eliminar esta conversación?",
-  aboutDesc: "DeepChat es un cliente de chat multi-proveedor que te permite conversar con diferentes modelos de IA (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) desde una única interfaz. Soporta streaming, razonamiento, generación de imágenes, renderizado Markdown, resaltado de sintaxis, adjuntos y mucho más. Todos los datos se guardan localmente en tu navegador para máxima privacidad.",
+  aboutDesc: "Monia es un cliente de chat multi-proveedor que te permite conversar con diferentes modelos de IA (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) desde una única interfaz. Soporta streaming, razonamiento, generación de imágenes, renderizado Markdown, resaltado de sintaxis, adjuntos y mucho más. Todos los datos se guardan localmente en tu navegador para máxima privacidad.",
     cguTitle: "Condiciones de uso", cguUpdated: "Última actualización: diciembre de 2026",
-    cguSections: [["1. Objeto", "Estas condiciones regulan el uso de Deepchat, un cliente de chat de IA multiproveedor que funciona en tu navegador. Al usar la aplicación, aceptas estas condiciones."], ["2. Acceso y uso", "La aplicación se ofrece de forma gratuita y «tal cual». Eres responsable del uso que hagas de ella, así como de tu dispositivo, tu navegador y tu conexión a internet."], ["3. Claves API y servicios de terceros", "Deepchat no proporciona modelos de IA: te permite conectarte a servicios de terceros (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) con tus propias claves API. Debes cumplir las condiciones de cada proveedor. Los costes que cobren estos proveedores corren por tu cuenta. Nunca compartas tus claves API."], ["4. Datos y privacidad", "Tus conversaciones, ajustes y claves API se guardan localmente en tu navegador y no se envían a nuestros servidores. Sin embargo, los mensajes y archivos que envías se transmiten al proveedor de IA que elijas, que los trata según su propia política de privacidad. Evita enviar información sensible. Borrar los datos del navegador elimina tus conversaciones; expórtalas si lo necesitas."], ["5. Contenido generado por IA", "Las respuestas e imágenes generadas por IA pueden ser inexactas, incompletas o inapropiadas. No sustituyen el consejo de un profesional (médico, jurídico, financiero…). Verifica siempre la información importante antes de fiarte de ella."], ["6. Usos prohibidos", "Está prohibido usar la aplicación para actividades ilegales, para generar contenidos que vulneren derechos de terceros (odio, acoso, contenido sexual con menores, violencia, suplantación de identidad, infracción de derechos de autor…) o para eludir las normas de los proveedores de IA."], ["7. Propiedad intelectual", "La aplicación y su código pertenecen a su creador, Bstudio136. Sigues siendo responsable de los contenidos que introduces y del uso de los contenidos generados, conforme a las condiciones de los proveedores y a la ley."], ["8. Limitación de responsabilidad", "El creador no garantiza un funcionamiento continuo ni libre de errores y, en la medida permitida por la ley, no será responsable de la pérdida de datos, interrupciones del servicio, costes con proveedores terceros ni daños derivados del uso de la aplicación o de los contenidos generados."], ["9. Modificación de las condiciones", "Estas condiciones pueden modificarse en cualquier momento. Seguir usando la aplicación tras una actualización implica aceptar las nuevas condiciones."], ["10. Contacto", "Para cualquier pregunta, visita la página del creador mediante el enlace «Ver mis proyectos» de arriba."]],
+    cguSections: [["1. Objeto", "Estas condiciones regulan el uso de Monia, un cliente de chat de IA multiproveedor que funciona en tu navegador. Al usar la aplicación, aceptas estas condiciones."], ["2. Acceso y uso", "La aplicación se ofrece de forma gratuita y «tal cual». Eres responsable del uso que hagas de ella, así como de tu dispositivo, tu navegador y tu conexión a internet."], ["3. Claves API y servicios de terceros", "Monia no proporciona modelos de IA: te permite conectarte a servicios de terceros (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) con tus propias claves API. Debes cumplir las condiciones de cada proveedor. Los costes que cobren estos proveedores corren por tu cuenta. Nunca compartas tus claves API."], ["4. Datos y privacidad", "Tus conversaciones, ajustes y claves API se guardan localmente en tu navegador y no se envían a nuestros servidores. Sin embargo, los mensajes y archivos que envías se transmiten al proveedor de IA que elijas, que los trata según su propia política de privacidad. Evita enviar información sensible. Borrar los datos del navegador elimina tus conversaciones; expórtalas si lo necesitas."], ["5. Contenido generado por IA", "Las respuestas e imágenes generadas por IA pueden ser inexactas, incompletas o inapropiadas. No sustituyen el consejo de un profesional (médico, jurídico, financiero…). Verifica siempre la información importante antes de fiarte de ella."], ["6. Usos prohibidos", "Está prohibido usar la aplicación para actividades ilegales, para generar contenidos que vulneren derechos de terceros (odio, acoso, contenido sexual con menores, violencia, suplantación de identidad, infracción de derechos de autor…) o para eludir las normas de los proveedores de IA."], ["7. Propiedad intelectual", "La aplicación y su código pertenecen a su creador, Bstudio136. Sigues siendo responsable de los contenidos que introduces y del uso de los contenidos generados, conforme a las condiciones de los proveedores y a la ley."], ["8. Limitación de responsabilidad", "El creador no garantiza un funcionamiento continuo ni libre de errores y, en la medida permitida por la ley, no será responsable de la pérdida de datos, interrupciones del servicio, costes con proveedores terceros ni daños derivados del uso de la aplicación o de los contenidos generados."], ["9. Modificación de las condiciones", "Estas condiciones pueden modificarse en cualquier momento. Seguir usando la aplicación tras una actualización implica aceptar las nuevas condiciones."], ["10. Contacto", "Para cualquier pregunta, visita la página del creador mediante el enlace «Ver mis proyectos» de arriba."]],
   inputHfModel: "ID modelo HF",
   settingsTitle: "Ajustes",
   galleryTitle: "Galería de imágenes",
@@ -11316,9 +11320,9 @@ es: {
     cpName: "Nom", cpEndpoint: "Endpoint Chat", cpTestUrl: "Test URL", cpModels: "Modèles (séparés par virgule)",
     scToggle: "Basculer la barre latérale", scNew: "Nouvelle conversation", scSettings: "Ouvrir les paramètres", scExport: "Exporter les conversations", scSend: "Envoyer le message", scNewLine: "Nouvelle ligne", scImage: "Mode image", scClose: "Fermer les modales",
     aboutCreator: "Créateur", aboutLink: "Voir mes projets", confirmDelete: "Supprimer cette conversation ?",
-    aboutDesc: "DeepChat est un client de chat multi-fournisseurs (multi-provider AI) qui vous permet de discuter avec différents modèles d'intelligence artificielle (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) depuis une interface unique. Il supporte le streaming, le raisonnement (reasoning), la génération d'images, le rendu Markdown, la coloration syntaxique, les pièces jointes, et bien plus encore. Toutes les données (conversations, clés API) sont stockées localement dans votre navigateur pour une confidentialité maximale.",
+    aboutDesc: "Monia est un client de chat multi-fournisseurs (multi-provider AI) qui vous permet de discuter avec différents modèles d'intelligence artificielle (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) depuis une interface unique. Il supporte le streaming, le raisonnement (reasoning), la génération d'images, le rendu Markdown, la coloration syntaxique, les pièces jointes, et bien plus encore. Toutes les données (conversations, clés API) sont stockées localement dans votre navigateur pour une confidentialité maximale.",
     cguTitle: "Conditions Générales d'Utilisation (CGU)", cguUpdated: "Dernière mise à jour : décembre 2026",
-    cguSections: [["1. Objet", "Les présentes CGU encadrent l'utilisation de Deepchat, un client de chat IA multi-fournisseurs fonctionnant dans votre navigateur. En utilisant l'application, vous acceptez ces conditions."], ["2. Accès et utilisation", "L'application est fournie gratuitement, « en l'état ». Vous êtes responsable de l'usage que vous en faites et de votre appareil, de votre navigateur et de votre connexion internet."], ["3. Clés API et services tiers", "Deepchat ne fournit pas de modèles d'IA : il vous permet de vous connecter à des services tiers (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) avec vos propres clés API. Vous devez respecter les conditions d'utilisation de chaque fournisseur. Les coûts éventuels facturés par ces fournisseurs restent à votre charge. Ne partagez jamais vos clés API."], ["4. Données et confidentialité", "Vos conversations, paramètres et clés API sont stockés localement dans votre navigateur et ne sont pas envoyés à nos serveurs. Toutefois, les messages et fichiers que vous envoyez sont transmis au fournisseur d'IA que vous choisissez, qui les traite selon sa propre politique de confidentialité. Évitez d'envoyer des informations sensibles. Vider les données du navigateur efface vos conversations ; pensez à les exporter si besoin."], ["5. Contenus générés par l'IA", "Les réponses et images générées par l'IA peuvent être inexactes, incomplètes ou inappropriées. Elles ne remplacent pas l'avis d'un professionnel (médical, juridique, financier…). Vérifiez toujours les informations importantes avant de vous y fier."], ["6. Usages interdits", "Il est interdit d'utiliser l'application pour des activités illégales, pour générer des contenus portant atteinte aux droits d'autrui (haine, harcèlement, contenus sexuels impliquant des mineurs, violence, usurpation d'identité, atteinte au droit d'auteur…), ou pour contourner les règles des fournisseurs d'IA."], ["7. Propriété intellectuelle", "L'application et son code appartiennent à son créateur, Bstudio136. Vous restez responsable des contenus que vous saisissez et de l'usage que vous faites des contenus générés, dans le respect des conditions des fournisseurs et de la loi."], ["8. Limitation de responsabilité", "Le créateur ne garantit pas un fonctionnement continu ou sans erreur et ne peut être tenu responsable des pertes de données, des interruptions de service, des coûts engagés auprès de fournisseurs tiers, ni des dommages résultant de l'usage de l'application ou des contenus générés, dans les limites permises par la loi."], ["9. Modification des CGU", "Ces CGU peuvent être modifiées à tout moment. La poursuite de l'utilisation de l'application après une mise à jour vaut acceptation des nouvelles conditions."], ["10. Contact", "Pour toute question, consultez la page du créateur via le lien « Voir mes projets » ci-dessus."]],
+    cguSections: [["1. Objet", "Les présentes CGU encadrent l'utilisation de Monia, un client de chat IA multi-fournisseurs fonctionnant dans votre navigateur. En utilisant l'application, vous acceptez ces conditions."], ["2. Accès et utilisation", "L'application est fournie gratuitement, « en l'état ». Vous êtes responsable de l'usage que vous en faites et de votre appareil, de votre navigateur et de votre connexion internet."], ["3. Clés API et services tiers", "Monia ne fournit pas de modèles d'IA : il vous permet de vous connecter à des services tiers (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) avec vos propres clés API. Vous devez respecter les conditions d'utilisation de chaque fournisseur. Les coûts éventuels facturés par ces fournisseurs restent à votre charge. Ne partagez jamais vos clés API."], ["4. Données et confidentialité", "Vos conversations, paramètres et clés API sont stockés localement dans votre navigateur et ne sont pas envoyés à nos serveurs. Toutefois, les messages et fichiers que vous envoyez sont transmis au fournisseur d'IA que vous choisissez, qui les traite selon sa propre politique de confidentialité. Évitez d'envoyer des informations sensibles. Vider les données du navigateur efface vos conversations ; pensez à les exporter si besoin."], ["5. Contenus générés par l'IA", "Les réponses et images générées par l'IA peuvent être inexactes, incomplètes ou inappropriées. Elles ne remplacent pas l'avis d'un professionnel (médical, juridique, financier…). Vérifiez toujours les informations importantes avant de vous y fier."], ["6. Usages interdits", "Il est interdit d'utiliser l'application pour des activités illégales, pour générer des contenus portant atteinte aux droits d'autrui (haine, harcèlement, contenus sexuels impliquant des mineurs, violence, usurpation d'identité, atteinte au droit d'auteur…), ou pour contourner les règles des fournisseurs d'IA."], ["7. Propriété intellectuelle", "L'application et son code appartiennent à son créateur, Bstudio136. Vous restez responsable des contenus que vous saisissez et de l'usage que vous faites des contenus générés, dans le respect des conditions des fournisseurs et de la loi."], ["8. Limitation de responsabilité", "Le créateur ne garantit pas un fonctionnement continu ou sans erreur et ne peut être tenu responsable des pertes de données, des interruptions de service, des coûts engagés auprès de fournisseurs tiers, ni des dommages résultant de l'usage de l'application ou des contenus générés, dans les limites permises par la loi."], ["9. Modification des CGU", "Ces CGU peuvent être modifiées à tout moment. La poursuite de l'utilisation de l'application après une mise à jour vaut acceptation des nouvelles conditions."], ["10. Contact", "Pour toute question, consultez la page du créateur via le lien « Voir mes projets » ci-dessus."]],
     // === AJOUTS ===
     inputHfModel: "ID modèle HF",
     settingsTitle: "Paramètres",
@@ -11656,9 +11660,9 @@ es: {
     cpName: "Name", cpEndpoint: "Chat Endpoint", cpTestUrl: "Test URL", cpModels: "Models (comma separated)",
     scToggle: "Toggle sidebar", scNew: "New chat", scSettings: "Open settings", scExport: "Export conversations", scSend: "Send message", scNewLine: "New line", scImage: "Image mode", scClose: "Close modals",
     aboutCreator: "Creator", aboutLink: "See my projects", confirmDelete: "Delete this conversation?",
-    aboutDesc: "DeepChat is a multi-provider AI chat client that allows you to chat with different AI models (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) from a single interface. It supports streaming, reasoning, image generation, Markdown rendering, syntax highlighting, attachments, and much more. All data (conversations, API keys) is stored locally in your browser for maximum privacy.",
+    aboutDesc: "Monia is a multi-provider AI chat client that allows you to chat with different AI models (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) from a single interface. It supports streaming, reasoning, image generation, Markdown rendering, syntax highlighting, attachments, and much more. All data (conversations, API keys) is stored locally in your browser for maximum privacy.",
     cguTitle: "Terms of Use", cguUpdated: "Last updated: December 2026",
-    cguSections: [["1. Purpose", "These Terms govern the use of Deepchat, a multi-provider AI chat client that runs in your browser. By using the app, you accept these terms."], ["2. Access and use", "The app is provided free of charge, \"as is\". You are responsible for how you use it, and for your device, browser and internet connection."], ["3. API keys and third-party services", "Deepchat does not provide AI models: it lets you connect to third-party services (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) using your own API keys. You must comply with each provider's terms. Any costs charged by these providers are your responsibility. Never share your API keys."], ["4. Data and privacy", "Your conversations, settings and API keys are stored locally in your browser and are not sent to our servers. However, the messages and files you send are transmitted to the AI provider you choose, which processes them under its own privacy policy. Avoid sending sensitive information. Clearing your browser data deletes your conversations; export them if needed."], ["5. AI-generated content", "AI-generated answers and images may be inaccurate, incomplete or inappropriate. They do not replace professional advice (medical, legal, financial…). Always verify important information before relying on it."], ["6. Prohibited uses", "You may not use the app for illegal activities, to generate content that infringes the rights of others (hate, harassment, sexual content involving minors, violence, impersonation, copyright infringement…), or to bypass the rules of AI providers."], ["7. Intellectual property", "The app and its code belong to its creator, Bstudio136. You remain responsible for the content you enter and for how you use generated content, in compliance with providers' terms and the law."], ["8. Limitation of liability", "The creator does not guarantee uninterrupted or error-free operation and cannot be held liable for data loss, service interruptions, costs incurred with third-party providers, or damages resulting from use of the app or generated content, to the extent permitted by law."], ["9. Changes to these Terms", "These Terms may be changed at any time. Continuing to use the app after an update means you accept the new terms."], ["10. Contact", "For any question, visit the creator's page via the \"See my projects\" link above."]],
+    cguSections: [["1. Purpose", "These Terms govern the use of Monia, a multi-provider AI chat client that runs in your browser. By using the app, you accept these terms."], ["2. Access and use", "The app is provided free of charge, \"as is\". You are responsible for how you use it, and for your device, browser and internet connection."], ["3. API keys and third-party services", "Monia does not provide AI models: it lets you connect to third-party services (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) using your own API keys. You must comply with each provider's terms. Any costs charged by these providers are your responsibility. Never share your API keys."], ["4. Data and privacy", "Your conversations, settings and API keys are stored locally in your browser and are not sent to our servers. However, the messages and files you send are transmitted to the AI provider you choose, which processes them under its own privacy policy. Avoid sending sensitive information. Clearing your browser data deletes your conversations; export them if needed."], ["5. AI-generated content", "AI-generated answers and images may be inaccurate, incomplete or inappropriate. They do not replace professional advice (medical, legal, financial…). Always verify important information before relying on it."], ["6. Prohibited uses", "You may not use the app for illegal activities, to generate content that infringes the rights of others (hate, harassment, sexual content involving minors, violence, impersonation, copyright infringement…), or to bypass the rules of AI providers."], ["7. Intellectual property", "The app and its code belong to its creator, Bstudio136. You remain responsible for the content you enter and for how you use generated content, in compliance with providers' terms and the law."], ["8. Limitation of liability", "The creator does not guarantee uninterrupted or error-free operation and cannot be held liable for data loss, service interruptions, costs incurred with third-party providers, or damages resulting from use of the app or generated content, to the extent permitted by law."], ["9. Changes to these Terms", "These Terms may be changed at any time. Continuing to use the app after an update means you accept the new terms."], ["10. Contact", "For any question, visit the creator's page via the \"See my projects\" link above."]],
     // === AJOUTS ===
     inputHfModel: "HF model ID",
     settingsTitle: "Settings",
@@ -11996,9 +12000,9 @@ es: {
     cpName: "Nome", cpEndpoint: "Endpoint Chat", cpTestUrl: "URL di test", cpModels: "Modelli (separati da virgola)",
     scToggle: "Attiva/disattiva barra laterale", scNew: "Nuova chat", scSettings: "Apri impostazioni", scExport: "Esporta conversazioni", scSend: "Invia messaggio", scNewLine: "Nuova riga", scImage: "Modalità immagine", scClose: "Chiudi finestre",
     aboutCreator: "Creatore", aboutLink: "Vedi i miei progetti", confirmDelete: "Eliminare questa conversazione?",
-    aboutDesc: "DeepChat è un client di chat multi-provider che ti permette di chattare con diversi modelli AI (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) da un'unica interfaccia. Supporta streaming, ragionamento, generazione di immagini, rendering Markdown, evidenziazione della sintassi, allegati e molto altro. Tutti i dati sono memorizzati localmente nel tuo browser per la massima privacy.",
+    aboutDesc: "Monia è un client di chat multi-provider che ti permette di chattare con diversi modelli AI (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) da un'unica interfaccia. Supporta streaming, ragionamento, generazione di immagini, rendering Markdown, evidenziazione della sintassi, allegati e molto altro. Tutti i dati sono memorizzati localmente nel tuo browser per la massima privacy.",
     cguTitle: "Condizioni d'uso", cguUpdated: "Ultimo aggiornamento: dicembre 2026",
-    cguSections: [["1. Oggetto", "Le presenti condizioni disciplinano l'uso di Deepchat, un client di chat AI multi-provider che funziona nel tuo browser. Usando l'applicazione accetti queste condizioni."], ["2. Accesso e utilizzo", "L'applicazione è fornita gratuitamente e «così com'è». Sei responsabile dell'uso che ne fai, del tuo dispositivo, del tuo browser e della tua connessione internet."], ["3. Chiavi API e servizi di terze parti", "Deepchat non fornisce modelli di IA: ti permette di collegarti a servizi di terze parti (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) con le tue chiavi API. Devi rispettare le condizioni di ciascun provider. Gli eventuali costi addebitati da tali provider sono a tuo carico. Non condividere mai le tue chiavi API."], ["4. Dati e privacy", "Le tue conversazioni, impostazioni e chiavi API sono memorizzate localmente nel tuo browser e non vengono inviate ai nostri server. Tuttavia, i messaggi e i file che invii sono trasmessi al provider di IA che scegli, che li tratta secondo la propria informativa sulla privacy. Evita di inviare informazioni sensibili. Cancellare i dati del browser elimina le conversazioni; esportale se necessario."], ["5. Contenuti generati dall'IA", "Le risposte e le immagini generate dall'IA possono essere inesatte, incomplete o inappropriate. Non sostituiscono il parere di un professionista (medico, legale, finanziario…). Verifica sempre le informazioni importanti prima di fare affidamento su di esse."], ["6. Usi vietati", "È vietato usare l'applicazione per attività illegali, per generare contenuti che ledono i diritti altrui (odio, molestie, contenuti sessuali che coinvolgono minori, violenza, furto d'identità, violazione del diritto d'autore…) o per aggirare le regole dei provider di IA."], ["7. Proprietà intellettuale", "L'applicazione e il suo codice appartengono al suo creatore, Bstudio136. Resti responsabile dei contenuti che inserisci e dell'uso dei contenuti generati, nel rispetto delle condizioni dei provider e della legge."], ["8. Limitazione di responsabilità", "Il creatore non garantisce un funzionamento continuo o privo di errori e, nei limiti consentiti dalla legge, non risponde di perdite di dati, interruzioni del servizio, costi sostenuti presso provider terzi o danni derivanti dall'uso dell'applicazione o dei contenuti generati."], ["9. Modifica delle condizioni", "Queste condizioni possono essere modificate in qualsiasi momento. Continuare a usare l'applicazione dopo un aggiornamento significa accettare le nuove condizioni."], ["10. Contatti", "Per qualsiasi domanda, visita la pagina del creatore tramite il link «Vedi i miei progetti» qui sopra."]],
+    cguSections: [["1. Oggetto", "Le presenti condizioni disciplinano l'uso di Monia, un client di chat AI multi-provider che funziona nel tuo browser. Usando l'applicazione accetti queste condizioni."], ["2. Accesso e utilizzo", "L'applicazione è fornita gratuitamente e «così com'è». Sei responsabile dell'uso che ne fai, del tuo dispositivo, del tuo browser e della tua connessione internet."], ["3. Chiavi API e servizi di terze parti", "Monia non fornisce modelli di IA: ti permette di collegarti a servizi di terze parti (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) con le tue chiavi API. Devi rispettare le condizioni di ciascun provider. Gli eventuali costi addebitati da tali provider sono a tuo carico. Non condividere mai le tue chiavi API."], ["4. Dati e privacy", "Le tue conversazioni, impostazioni e chiavi API sono memorizzate localmente nel tuo browser e non vengono inviate ai nostri server. Tuttavia, i messaggi e i file che invii sono trasmessi al provider di IA che scegli, che li tratta secondo la propria informativa sulla privacy. Evita di inviare informazioni sensibili. Cancellare i dati del browser elimina le conversazioni; esportale se necessario."], ["5. Contenuti generati dall'IA", "Le risposte e le immagini generate dall'IA possono essere inesatte, incomplete o inappropriate. Non sostituiscono il parere di un professionista (medico, legale, finanziario…). Verifica sempre le informazioni importanti prima di fare affidamento su di esse."], ["6. Usi vietati", "È vietato usare l'applicazione per attività illegali, per generare contenuti che ledono i diritti altrui (odio, molestie, contenuti sessuali che coinvolgono minori, violenza, furto d'identità, violazione del diritto d'autore…) o per aggirare le regole dei provider di IA."], ["7. Proprietà intellettuale", "L'applicazione e il suo codice appartengono al suo creatore, Bstudio136. Resti responsabile dei contenuti che inserisci e dell'uso dei contenuti generati, nel rispetto delle condizioni dei provider e della legge."], ["8. Limitazione di responsabilità", "Il creatore non garantisce un funzionamento continuo o privo di errori e, nei limiti consentiti dalla legge, non risponde di perdite di dati, interruzioni del servizio, costi sostenuti presso provider terzi o danni derivanti dall'uso dell'applicazione o dei contenuti generati."], ["9. Modifica delle condizioni", "Queste condizioni possono essere modificate in qualsiasi momento. Continuare a usare l'applicazione dopo un aggiornamento significa accettare le nuove condizioni."], ["10. Contatti", "Per qualsiasi domanda, visita la pagina del creatore tramite il link «Vedi i miei progetti» qui sopra."]],
     // === AJOUTS ===
     inputHfModel: "ID modello HF",
     settingsTitle: "Impostazioni",
@@ -12336,9 +12340,9 @@ es: {
     cpName: "Ad", cpEndpoint: "Sohbet Uç Noktası", cpTestUrl: "Test URL'si", cpModels: "Modeller (virgülle ayrılmış)",
     scToggle: "Kenar çubuğunu aç/kapat", scNew: "Yeni sohbet", scSettings: "Ayarları aç", scExport: "Sohbetleri dışa aktar", scSend: "Mesaj gönder", scNewLine: "Yeni satır", scImage: "Resim modu", scClose: "Modalları kapat",
     aboutCreator: "Yaratıcı", aboutLink: "Projelerimi gör", confirmDelete: "Bu sohbet silinsin mi?",
-    aboutDesc: "DeepChat, farklı yapay zeka modelleri (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) ile tek bir arayüzden sohbet etmenizi sağlayan çok sağlayıcılı bir yapay zeka sohbet istemcisidir. Akış, akıl yürütme, resim oluşturma, Markdown işleme, sözdizimi vurgulama, ekler ve daha fazlasını destekler. Tüm veriler maksimum gizlilik için tarayıcınızda yerel olarak saklanır.",
+    aboutDesc: "Monia, farklı yapay zeka modelleri (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes) ile tek bir arayüzden sohbet etmenizi sağlayan çok sağlayıcılı bir yapay zeka sohbet istemcisidir. Akış, akıl yürütme, resim oluşturma, Markdown işleme, sözdizimi vurgulama, ekler ve daha fazlasını destekler. Tüm veriler maksimum gizlilik için tarayıcınızda yerel olarak saklanır.",
     cguTitle: "Kullanım Koşulları", cguUpdated: "Son güncelleme: Aralık 2026",
-    cguSections: [["1. Amaç", "Bu koşullar, tarayıcınızda çalışan çok sağlayıcılı bir yapay zeka sohbet istemcisi olan Deepchat'in kullanımını düzenler. Uygulamayı kullanarak bu koşulları kabul etmiş olursunuz."], ["2. Erişim ve kullanım", "Uygulama ücretsiz ve \"olduğu gibi\" sunulur. Kullanımınızdan, cihazınızdan, tarayıcınızdan ve internet bağlantınızdan siz sorumlusunuz."], ["3. API anahtarları ve üçüncü taraf hizmetler", "Deepchat yapay zeka modeli sağlamaz: kendi API anahtarlarınızla üçüncü taraf hizmetlere (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) bağlanmanızı sağlar. Her sağlayıcının koşullarına uymalısınız. Bu sağlayıcıların talep edebileceği ücretler size aittir. API anahtarlarınızı asla paylaşmayın."], ["4. Veriler ve gizlilik", "Sohbetleriniz, ayarlarınız ve API anahtarlarınız tarayıcınızda yerel olarak saklanır ve sunucularımıza gönderilmez. Ancak gönderdiğiniz mesajlar ve dosyalar, seçtiğiniz yapay zeka sağlayıcısına iletilir ve sağlayıcı bunları kendi gizlilik politikasına göre işler. Hassas bilgi göndermekten kaçının. Tarayıcı verilerini silmek sohbetlerinizi siler; gerekirse dışa aktarın."], ["5. Yapay zeka tarafından üretilen içerik", "Yapay zeka yanıtları ve görselleri hatalı, eksik veya uygunsuz olabilir. Profesyonel tavsiyenin (tıbbi, hukuki, finansal…) yerini tutmaz. Önemli bilgileri kullanmadan önce her zaman doğrulayın."], ["6. Yasaklanan kullanımlar", "Uygulamayı yasa dışı faaliyetler için, başkalarının haklarını ihlal eden içerikler (nefret, taciz, reşit olmayanları içeren cinsel içerik, şiddet, kimlik taklidi, telif hakkı ihlali…) üretmek için veya yapay zeka sağlayıcılarının kurallarını aşmak için kullanmak yasaktır."], ["7. Fikri mülkiyet", "Uygulama ve kodu, yaratıcısı Bstudio136'ya aittir. Girdiğiniz içeriklerden ve üretilen içerikleri kullanımınızdan, sağlayıcı koşullarına ve yasalara uygun olarak siz sorumlusunuz."], ["8. Sorumluluğun sınırlandırılması", "Yaratıcı, kesintisiz veya hatasız çalışmayı garanti etmez ve yasaların izin verdiği ölçüde veri kaybından, hizmet kesintilerinden, üçüncü taraf sağlayıcılarla oluşan maliyetlerden veya uygulamanın ya da üretilen içeriklerin kullanımından doğan zararlardan sorumlu tutulamaz."], ["9. Koşullarda değişiklik", "Bu koşullar her zaman değiştirilebilir. Bir güncellemeden sonra uygulamayı kullanmaya devam etmeniz yeni koşulları kabul ettiğiniz anlamına gelir."], ["10. İletişim", "Sorularınız için yukarıdaki \"Projelerimi gör\" bağlantısı üzerinden yaratıcının sayfasını ziyaret edin."]],
+    cguSections: [["1. Amaç", "Bu koşullar, tarayıcınızda çalışan çok sağlayıcılı bir yapay zeka sohbet istemcisi olan Monia'nın kullanımını düzenler. Uygulamayı kullanarak bu koşulları kabul etmiş olursunuz."], ["2. Erişim ve kullanım", "Uygulama ücretsiz ve \"olduğu gibi\" sunulur. Kullanımınızdan, cihazınızdan, tarayıcınızdan ve internet bağlantınızdan siz sorumlusunuz."], ["3. API anahtarları ve üçüncü taraf hizmetler", "Monia yapay zeka modeli sağlamaz: kendi API anahtarlarınızla üçüncü taraf hizmetlere (OpenAI, Groq, Mistral, Gemini, Hugging Face, Agnes…) bağlanmanızı sağlar. Her sağlayıcının koşullarına uymalısınız. Bu sağlayıcıların talep edebileceği ücretler size aittir. API anahtarlarınızı asla paylaşmayın."], ["4. Veriler ve gizlilik", "Sohbetleriniz, ayarlarınız ve API anahtarlarınız tarayıcınızda yerel olarak saklanır ve sunucularımıza gönderilmez. Ancak gönderdiğiniz mesajlar ve dosyalar, seçtiğiniz yapay zeka sağlayıcısına iletilir ve sağlayıcı bunları kendi gizlilik politikasına göre işler. Hassas bilgi göndermekten kaçının. Tarayıcı verilerini silmek sohbetlerinizi siler; gerekirse dışa aktarın."], ["5. Yapay zeka tarafından üretilen içerik", "Yapay zeka yanıtları ve görselleri hatalı, eksik veya uygunsuz olabilir. Profesyonel tavsiyenin (tıbbi, hukuki, finansal…) yerini tutmaz. Önemli bilgileri kullanmadan önce her zaman doğrulayın."], ["6. Yasaklanan kullanımlar", "Uygulamayı yasa dışı faaliyetler için, başkalarının haklarını ihlal eden içerikler (nefret, taciz, reşit olmayanları içeren cinsel içerik, şiddet, kimlik taklidi, telif hakkı ihlali…) üretmek için veya yapay zeka sağlayıcılarının kurallarını aşmak için kullanmak yasaktır."], ["7. Fikri mülkiyet", "Uygulama ve kodu, yaratıcısı Bstudio136'ya aittir. Girdiğiniz içeriklerden ve üretilen içerikleri kullanımınızdan, sağlayıcı koşullarına ve yasalara uygun olarak siz sorumlusunuz."], ["8. Sorumluluğun sınırlandırılması", "Yaratıcı, kesintisiz veya hatasız çalışmayı garanti etmez ve yasaların izin verdiği ölçüde veri kaybından, hizmet kesintilerinden, üçüncü taraf sağlayıcılarla oluşan maliyetlerden veya uygulamanın ya da üretilen içeriklerin kullanımından doğan zararlardan sorumlu tutulamaz."], ["9. Koşullarda değişiklik", "Bu koşullar her zaman değiştirilebilir. Bir güncellemeden sonra uygulamayı kullanmaya devam etmeniz yeni koşulları kabul ettiğiniz anlamına gelir."], ["10. İletişim", "Sorularınız için yukarıdaki \"Projelerimi gör\" bağlantısı üzerinden yaratıcının sayfasını ziyaret edin."]],
     // === AJOUTS ===
     inputHfModel: "HF model kimliği",
     settingsTitle: "Ayarlar",
@@ -12843,9 +12847,9 @@ function applyStaticLanguage(lang) {
   if (ss) ss.value = imageSize;
 
   if (window.hljs) {
-    console.log('[DeepChat] highlight.js loaded:', hljs.versionString || 'unknown');
+    console.log('[Monia] highlight.js loaded:', hljs.versionString || 'unknown');
   } else {
-    console.warn('[DeepChat] highlight.js NOT loaded — colors will fallback to plain text');
+    console.warn('[Monia] highlight.js NOT loaded — colors will fallback to plain text');
   }
   (async () => {
     // 1. Charge les conversations
