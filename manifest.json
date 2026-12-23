@@ -1,6 +1,6 @@
 {
-  "short_name": "DeepChat",
-  "name": "DeepChat · Multi-Provider AI",
+  "short_name": "Monia",
+  "name": "Monia · Multi-Provider AI",
   "description": "Client AI multi-modèles puissant et gratuit",
   "start_url": "./index.html",
   "background_color": "#121212",
