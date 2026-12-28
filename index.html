@@ -14814,6 +14814,10 @@ if ('serviceWorker' in navigator) {
     // Isole la régie : aucun accès au stockage de Monia (clés API, token)
     f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
     f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style></head><body>' +
+      // Faux stockage en mémoire : dans le bac à sable, cookies et localStorage lèvent une erreur
+      '<script>(function(){function mem(){var d={};return{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}' +
+      '["localStorage","sessionStorage"].forEach(function(n){try{window[n].length}catch(e){Object.defineProperty(window,n,{value:mem()})}});' +
+      'try{document.cookie}catch(e){var c={};Object.defineProperty(document,"cookie",{get:function(){return Object.keys(c).map(function(k){return k+"="+c[k]}).join("; ")},set:function(v){var p=String(v).split(";")[0],i=p.indexOf("=");c[p.slice(0,i).trim()]=p.slice(i+1)}})}})();<\/script>' +
       '<script>atOptions={"key":"' + b.key + '","format":"iframe","height":' + b.h + ',"width":' + b.w + ',"params":{}};<\/script>' +
       '<script src="https://www.highperformanceformat.com/' + b.key + '/invoke.js"><\/script></body></html>';
     slot.appendChild(f);
