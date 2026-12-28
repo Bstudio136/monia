@@ -14811,8 +14811,8 @@ if ('serviceWorker' in navigator) {
     f.width = b.w; f.height = b.h;
     f.setAttribute('scrolling', 'no');
     f.setAttribute('title', 'Publicité');
-    // Isole la régie : aucun accès au stockage de Monia (clés API, token)
-    f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+    // ATTENTION : avec allow-same-origin, la régie peut lire le stockage de Monia (clés API, token)
+    f.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
     f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style></head><body>' +
       // Faux stockage en mémoire : dans le bac à sable, cookies et localStorage lèvent une erreur
       '<script>(function(){function mem(){var d={};return{getItem:function(k){return k in d?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}' +
