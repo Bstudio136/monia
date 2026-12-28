@@ -14843,5 +14843,74 @@ if ('serviceWorker' in navigator) {
 })();
 </script>
 <!-- ===== FIN ADSTERRA ===== -->
+<style>
+#enhanceBar{display:none;gap:8px;justify-content:flex-end;align-items:center;margin:0 0 6px;flex-wrap:wrap}
+#enhanceBar.show{display:flex}
+#enhanceBar button{padding:6px 12px;font-size:12px}
+</style>
+<script>
+/* Amélioration du prompt (texte et image) */
+(() => {
+  const input = document.getElementById('messageInput');
+  const wrapper = document.getElementById('inputWrapperEl');
+  const bar = document.createElement('div');
+  bar.id = 'enhanceBar';
+  const mk = () => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-secondary'; bar.appendChild(b); return b; };
+  const undo = mk(), go = mk();
+  wrapper.parentNode.insertBefore(bar, wrapper);
+
+  let ctl = null, original = null, enhanced = null;
+  const L = () => currentLang === 'fr'
+    ? { go: '✨ Améliorer le prompt', stop: 'Arrêter', undo: 'Revenir à mon texte', done: 'Prompt amélioré. Relisez-le avant de l’envoyer.', fail: 'Amélioration impossible : ', empty: 'Réponse vide' }
+    : { go: '✨ Enhance prompt', stop: 'Stop', undo: 'Restore my text', done: 'Prompt enhanced. Review it before sending.', fail: 'Could not enhance: ', empty: 'Empty response' };
+  const imageContext = () => forceImageMode || IMAGE_SLASH_REGEX.test(input.value)
+    || (providerSelect.value === 'agnes' && isImageOnlyModel(getCurrentModel()));
+
+  function refresh() {
+    if (original !== null && input.value !== enhanced) original = enhanced = null;
+    const has = input.value.replace(IMAGE_SLASH_REGEX, '').trim();
+    bar.classList.toggle('show', !!ctl || !!has);
+    go.textContent = ctl ? L().stop : L().go;
+    undo.textContent = L().undo;
+    undo.style.display = original !== null && !ctl ? '' : 'none';
+  }
+  function setText(v) { input.value = v; input.dispatchEvent(new Event('input', { bubbles: true })); input.focus(); }
+
+  async function enhance() {
+    const before = input.value, convId = currentConvId;
+    const prefix = (before.match(IMAGE_SLASH_REGEX) || [''])[0];
+    let provider = providerSelect.value, model = getCurrentModel();
+    if (provider === 'agnes' && isImageOnlyModel(model)) model = PROVIDERS.agnes.models.find(m => !isImageOnlyModel(m));
+    const imageRequest = 'Rewrite the image description below into a richer prompt for an image generator: subject, composition, style, lighting, colors. Keep the user\'s intent and language, add no new main subject, at most 80 words. Reply with the prompt only.\n\n';
+    const textRequest = 'Rewrite the message below, which the user is about to send to an AI assistant, so it is clearer and more precise: goal, useful context already given, expected output. Do not answer it. Keep its language, intent and every detail, including any code or quoted text unchanged. Do not invent facts or requirements. Keep it short if the request is simple. Reply with the rewritten message only.\n\n';
+    const request = (imageContext() ? imageRequest : textRequest) + before.slice(prefix.length).trim();
+    const history = [{ role: 'user', content: request }];
+    const cb = { onDelta: () => {}, onReasoning: () => {} };
+    const mine = ctl = new AbortController();
+    refresh();
+    try {
+      const res = provider === 'puter'
+        ? await streamChatWithPuter(history, cb, model)
+        : await streamChat(history, cb, mine.signal, { provider, model, noWeb: true });
+      if (mine.signal.aborted || input.value !== before || currentConvId !== convId) return;
+      const raw = typeof res === 'string' ? res : (res && (res.content || res.text)) || '';
+      const out = hideInlineImageMarkers(raw.replace(/<think>[\s\S]*?<\/think>/g, '')).trim().replace(/^["“«]\s*|\s*["”»]$/g, '');
+      if (!out) throw new Error(L().empty);
+      setText(prefix + out);
+      original = before; enhanced = input.value;
+      showToast(L().done, 'success');
+    } catch (e) {
+      if (!mine.signal.aborted) showToast(L().fail + e.message, 'error', 6000);
+    } finally {
+      ctl = null; refresh();
+    }
+  }
+  go.onclick = () => { if (ctl) { ctl.abort(); ctl = null; refresh(); } else enhance(); };
+  undo.onclick = () => { const v = original; original = enhanced = null; setText(v); };
+
+  input.addEventListener('input', refresh);
+  ['click', 'change', 'keyup'].forEach(ev => document.addEventListener(ev, () => setTimeout(refresh, 0)));
+})();
+</script>
 </body>
 </html>
