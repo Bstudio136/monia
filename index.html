@@ -1636,6 +1636,28 @@ kbd {
 }
 .lb-action-btn:hover { background: rgba(255,255,255,0.25); }
 
+/* ============ VISIONNEUSE DE FICHIERS ============ */
+.file-badge[data-name], .file-chip:not(.image-chip) { cursor: pointer; }
+.file-badge[data-name]:hover, .file-badge[data-name]:focus-visible, .file-chip:not(.image-chip):hover { border-color: var(--accent, #8b5cf6); }
+.fv { position: fixed; inset: 0; z-index: 9998; background: rgba(0,0,0,.75); display: none; align-items: center; justify-content: center; padding: 16px; }
+.fv.open { display: flex; }
+.fv-box { width: min(960px, 100%); height: 100%; display: flex; flex-direction: column; background: var(--bg-input); color: var(--text-primary, var(--text-secondary)); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+.fv-head { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.fv-title { flex: 1; min-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 14px; }
+.fv-head button { background: transparent; color: inherit; border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; }
+.fv-head button[hidden] { display: none; }
+.fv-note { padding: 6px 12px; font-size: 12px; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+.fv-note:empty { display: none; }
+.fv-body { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
+.fv-body pre { margin: 0; padding: 14px; font: 12.5px/1.55 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; user-select: text; }
+.fv-body iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.fv-body canvas { display: block; max-width: 100%; height: auto; margin: 12px auto; background: #fff; }
+.fv-msg { padding: 32px 16px; text-align: center; color: var(--text-muted); }
+@media (max-width: 768px) {
+  .fv { padding: 0; }
+  .fv-box { border: 0; border-radius: 0; padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px); }
+}
+
 /* ============ GALLERY MODAL ============ */
 .gallery-modal .modal { max-width: 600px; }
 .gallery-grid {
@@ -3878,6 +3900,20 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
     <button class="lb-action-btn" id="lbDownloadBtn" title="Télécharger l'image">⬇ Télécharger</button>
   </div>
   <img id="lightboxImg" src="" alt="Image générée" data-i18n-alt="imgGenerated">
+</div>
+
+<div class="fv" id="fileViewer" role="dialog" aria-modal="true" aria-labelledby="fvTitle">
+  <div class="fv-box">
+    <div class="fv-head">
+      <span class="fv-title" id="fvTitle"></span>
+      <button type="button" id="fvToggle" hidden></button>
+      <button type="button" id="fvCopy" hidden></button>
+      <button type="button" id="fvDownload" hidden></button>
+      <button type="button" id="fvClose">✕</button>
+    </div>
+    <div class="fv-note" id="fvNote"></div>
+    <div class="fv-body" id="fvBody"></div>
+  </div>
 </div>
 
 <div class="modal-overlay" id="compareModal">
@@ -6521,6 +6557,7 @@ async function removeConversationData(id) {
   (conv.messages || []).forEach(m => {
     if (Array.isArray(m.images)) m.images.forEach(img => { if (img.idbKey) toDelete.push(img.idbKey); });
     if (m.imageIdbKey) toDelete.push(m.imageIdbKey);
+    if (Array.isArray(m.files)) m.files.forEach(f => { if (f && f.idbKey) toDelete.push(f.idbKey); });
     if (typeof m.content === 'string' && m.content.startsWith('![IMAGE]idb:')) toDelete.push(m.content.substring(12));
   });
   for (const key of toDelete) { try { await idbDeleteImage(key); } catch (e) { console.warn(e); } }
@@ -7624,14 +7661,21 @@ async function restoreMessageAttachments(m) {
   if (others.length) {
     const ctx = extractFileContextsFromContent(m.content);
     const missing = [];
-    others.forEach(meta => {
-      if (ctx[meta.name] === undefined) { missing.push(meta.name); return; }
+    for (const meta of others) {
+      const blob = await getOriginalFile(meta.idbKey);
+      if (blob) {
+        const orig = new File([blob], meta.name, { type: meta.type || blob.type });
+        orig._restored = true;
+        restored.push(orig);
+        continue;
+      }
+      if (ctx[meta.name] === undefined) { missing.push(meta.name); continue; }
       const f = new File([ctx[meta.name]], meta.name, { type: meta.type || 'text/plain' });
       if (typeof meta.size === 'number') Object.defineProperty(f, 'size', { value: meta.size });
       f._restored = true;
       f._restoredText = ctx[meta.name];
       restored.push(f);
-    });
+    }
     if (missing.length) {
       const msgs = {
         fr: 'Pièce jointe non récupérable : ', en: 'Attachment could not be restored: ',
@@ -8130,7 +8174,7 @@ function finishFileUploadIndicator(fileName, success = true) {
   }
 }
 
-async function sendLongFileInChunks(fileName, ext, content, userInstruction, maxChars = 15000) {
+async function sendLongFileInChunks(fileName, ext, content, userInstruction, maxChars = 15000, fileMeta = null) {
   const chunks = splitFileIntoChunks(content, maxChars);
   const totalParts = chunks.length;
 
@@ -8197,7 +8241,7 @@ async function sendLongFileInChunks(fileName, ext, content, userInstruction, max
   try {
     lastResponse = await sendSingleAutoMessage(promptText, {
       displayContent: userInstruction || `📎 Fichier joint : \`${fileName}\``,
-      files: [{ name: fileName, size: content.length, type: 'text/plain' }],
+      files: [fileMeta || { name: fileName, size: content.length, type: 'text/plain' }],
       isHidden: false
     });
   } finally {
@@ -8366,6 +8410,7 @@ async function sendMessage() {
   const text = hasSlash ? rawText.replace(IMAGE_SLASH_REGEX, '').trim() : rawText;
 
   const fileMetadatas = currentAttachedFiles.map(f => ({ name: f.name, size: f.size, type: f.type }));
+  const filesSnapshot = currentAttachedFiles.slice();
   let finalPromptContent = text;
 const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
   const maxChunkChars = 15000;
@@ -8397,6 +8442,7 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
           }));
         }
 
+        keepOriginalFiles(filesSnapshot, fileMetadatas);
         if (imagesForApi.length > 0 || text) {
           conv.messages.push({
             role: 'user',
@@ -8431,7 +8477,8 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
             ext,
             fileContents[i],
             i === textFilesToRead.length - 1 ? text : '',
-            maxChunkChars
+            maxChunkChars,
+            fileMetadatas[filesSnapshot.indexOf(f)]
           );
         }
 
@@ -8512,6 +8559,7 @@ const textFilesToRead = currentAttachedFiles.filter(f => isTextFile(f));
   }
   const _modelSwitch = _prevUserLabel !== null && _prevUserLabel !== _mLabel;
 
+  keepOriginalFiles(filesSnapshot, fileMetadatas);
   conv.messages.push({
     role: 'user', content: finalPromptContent, displayContent: text || (hasImage ? '🖼️ [Image jointe]' : ''),
     files: fileMetadatas, timestamp: Date.now(),
@@ -10212,6 +10260,7 @@ function renderFilePreviews() {
         <span class="file-chip-icon">${icon}</span>
         <span class="file-chip-name" title="${escapeHtml(file.name)}">${shortName}</span>
         <span class="file-chip-remove" title="${i18n('tipRemove')}">×</span>`;
+      chip.onclick = () => openFileViewer(file.name, { file });
       chip.querySelector('.file-chip-remove').onclick = (e) => {
         e.stopPropagation();
         currentAttachedFiles.splice(index, 1);
@@ -10388,6 +10437,200 @@ function readFileContent(file) {
   });
 }
 
+// ===== VISIONNEUSE DE FICHIERS =====
+const sessionFiles = new Map();   // originaux envoyés pendant cette session
+const FV_TEXT = {
+  fr: { copy: 'Copier', copied: 'Copié', dl: 'Télécharger', txtDl: 'Télécharger le texte', close: 'Fermer', preview: 'Aperçu', source: 'Code', load: 'Ouverture…', extracted: "Fichier d'origine non conservé : voici le texte envoyé à l'IA.", none: "Ce fichier n'est plus disponible. Joignez-le à nouveau pour le consulter.", binary: 'Aperçu impossible pour ce format. Vous pouvez le télécharger.', fail: 'Impossible d\'ouvrir ce fichier.', cut: 'Affichage limité au début du fichier.' },
+  en: { copy: 'Copy', copied: 'Copied', dl: 'Download', txtDl: 'Download text', close: 'Close', preview: 'Preview', source: 'Code', load: 'Opening…', extracted: 'Original file not kept: this is the text sent to the AI.', none: 'This file is no longer available. Attach it again to view it.', binary: 'No preview for this format. You can download it.', fail: 'This file could not be opened.', cut: 'Only the beginning of the file is shown.' },
+  de: { copy: 'Kopieren', copied: 'Kopiert', dl: 'Herunterladen', txtDl: 'Text herunterladen', close: 'Schließen', preview: 'Vorschau', source: 'Code', load: 'Wird geöffnet…', extracted: 'Originaldatei nicht gespeichert: Dies ist der an die KI gesendete Text.', none: 'Diese Datei ist nicht mehr verfügbar. Bitte erneut anhängen.', binary: 'Keine Vorschau für dieses Format. Sie können es herunterladen.', fail: 'Datei konnte nicht geöffnet werden.', cut: 'Nur der Anfang der Datei wird angezeigt.' },
+  es: { copy: 'Copiar', copied: 'Copiado', dl: 'Descargar', txtDl: 'Descargar el texto', close: 'Cerrar', preview: 'Vista previa', source: 'Código', load: 'Abriendo…', extracted: 'El original no se conservó: este es el texto enviado a la IA.', none: 'Este archivo ya no está disponible. Adjúntalo de nuevo para verlo.', binary: 'Sin vista previa para este formato. Puedes descargarlo.', fail: 'No se pudo abrir el archivo.', cut: 'Solo se muestra el principio del archivo.' },
+  it: { copy: 'Copia', copied: 'Copiato', dl: 'Scarica', txtDl: 'Scarica il testo', close: 'Chiudi', preview: 'Anteprima', source: 'Codice', load: 'Apertura…', extracted: "Originale non conservato: questo è il testo inviato all'IA.", none: 'Il file non è più disponibile. Allegalo di nuovo per vederlo.', binary: 'Anteprima non disponibile per questo formato. Puoi scaricarlo.', fail: 'Impossibile aprire il file.', cut: 'È mostrato solo l\'inizio del file.' },
+  tr: { copy: 'Kopyala', copied: 'Kopyalandı', dl: 'İndir', txtDl: 'Metni indir', close: 'Kapat', preview: 'Önizleme', source: 'Kod', load: 'Açılıyor…', extracted: 'Özgün dosya saklanmadı: yapay zekâya gönderilen metin bu.', none: 'Bu dosya artık mevcut değil. Görmek için yeniden ekleyin.', binary: 'Bu biçim için önizleme yok. İndirebilirsiniz.', fail: 'Dosya açılamadı.', cut: 'Yalnızca dosyanın başı gösteriliyor.' }
+};
+const fvT = () => FV_TEXT[currentLang] || FV_TEXT.fr;
+
+// Enregistre les originaux (IndexedDB) et note leur clé dans les métadonnées du message
+function keepOriginalFiles(files, metas) {
+  files.forEach((file, i) => {
+    const meta = metas[i];
+    if (!meta || meta.idbKey || (file.type || '').startsWith('image/')) return;
+    meta.idbKey = 'file_' + generateImageId();
+    sessionFiles.set(meta.idbKey, file);
+    idbPutImage(meta.idbKey, file, file.type || 'application/octet-stream')
+      .catch(e => console.warn('[IDB] fichier non conservé', file.name, e));
+  });
+}
+async function getOriginalFile(key) {
+  if (!key) return null;
+  if (sessionFiles.has(key)) return sessionFiles.get(key);
+  try { const rec = await idbGetImage(key); return rec && rec.blob ? rec.blob : null; } catch (e) { return null; }
+}
+// Anciens messages : on reconstitue le texte depuis la conversation (y compris les envois en plusieurs parties)
+function findSentText(name) {
+  const conv = conversations[currentConvId];
+  if (!conv) return null;
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const chunkRe = new RegExp('### Fichier joint : ' + esc + ' \\([^)\\n]*\\) — Partie (\\d+)/(\\d+)\\n```[^\\n]*\\n([\\s\\S]*?)\\n```\\s*$');
+  let found = null, parts = [];
+  for (const m of conv.messages) {
+    if (m.role !== 'user' || typeof m.content !== 'string') continue;
+    const c = m.content.match(chunkRe);
+    if (c) {
+      if (c[1] === '1') parts = [];
+      parts.push(c[3]);
+      if (c[1] === c[2]) found = parts.join('\n');
+      continue;
+    }
+    const ctx = extractFileContextsFromContent(m.content);
+    if (ctx[name] !== undefined) found = ctx[name];
+  }
+  return found;
+}
+
+let fvState = { token: 0, blob: null, text: null, name: '', urlFocus: null };
+
+function closeFileViewer() {
+  fvState.token++;
+  fvState.blob = fvState.text = null;
+  $('fileViewer').classList.remove('open');
+  $('fvBody').replaceChildren();
+  if (fvState.urlFocus && fvState.urlFocus.isConnected) fvState.urlFocus.focus();
+}
+
+function fvShowText(text) {
+  const pre = document.createElement('pre');
+  const MAX = 500000;
+  pre.textContent = text.slice(0, MAX);
+  if (text.length > MAX) $('fvNote').textContent = fvT().cut;
+  $('fvBody').replaceChildren(pre);
+}
+function fvShowFrame(html, sandbox) {
+  const frame = document.createElement('iframe');
+  frame.setAttribute('sandbox', sandbox);   // isolé : aucun accès aux clés ni aux conversations
+  frame.srcdoc = html;
+  $('fvBody').replaceChildren(frame);
+}
+function fvMessage(msg) {
+  const d = document.createElement('div');
+  d.className = 'fv-msg';
+  d.textContent = msg;
+  $('fvBody').replaceChildren(d);
+}
+
+async function fvShowPdf(blob, token) {
+  await ensurePdfJs();
+  const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
+  try {
+    if (token !== fvState.token) return;
+    const body = $('fvBody');
+    body.replaceChildren();
+    const last = Math.min(pdf.numPages, 50);
+    if (pdf.numPages > last) $('fvNote').textContent = fvT().cut;
+    for (let p = 1; p <= last && token === fvState.token; p++) {
+      const page = await pdf.getPage(p);
+      const base = page.getViewport({ scale: 1 });
+      const width = Math.max(200, body.clientWidth - 24);
+      const viewport = page.getViewport({ scale: (width / base.width) * Math.min(window.devicePixelRatio || 1, 2) });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      canvas.style.width = width + 'px';
+      body.appendChild(canvas);
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+    }
+  } finally {
+    try { await pdf.destroy(); } catch (e) {}
+  }
+}
+
+async function openFileViewer(name, source) {
+  const t = fvT();
+  const token = ++fvState.token;
+  if (!$('fileViewer').classList.contains('open')) fvState.urlFocus = document.activeElement;
+  Object.assign(fvState, { blob: null, text: null, name });
+  $('fvTitle').textContent = name;
+  $('fvNote').textContent = '';
+  ['fvToggle', 'fvCopy', 'fvDownload'].forEach(id => { $(id).hidden = true; });
+  $('fvCopy').textContent = t.copy;
+  $('fvClose').title = t.close;
+  $('fileViewer').classList.add('open');
+  $('fvClose').focus();
+  fvMessage(t.load);
+
+  try {
+    const blob = source.file || await getOriginalFile(source.key);
+    if (token !== fvState.token) return;
+    const ext = fileExt({ name });
+    const showDownload = (label) => { $('fvDownload').textContent = label; $('fvDownload').hidden = false; };
+    const showCopy = (text) => { fvState.text = text; $('fvCopy').hidden = false; };
+
+    if (!blob || (blob.name && blob._restoredText !== undefined)) {
+      const text = blob ? blob._restoredText : findSentText(name);
+      if (text === null) { fvMessage(t.none); return; }
+      $('fvNote').textContent = t.extracted;
+      fvState.blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      if (ext === 'pdf' || ext === 'docx') fvState.name = name + '.txt';
+      showDownload(t.txtDl); showCopy(text); fvShowText(text);
+      return;
+    }
+
+    fvState.blob = blob;
+    showDownload(t.dl);
+    if (ext === 'pdf') {
+      await fvShowPdf(blob, token);
+    } else if (ext === 'docx') {
+      await ensureMammoth();
+      const res = await mammoth.convertToHtml({ arrayBuffer: await blob.arrayBuffer() });
+      if (token !== fvState.token) return;
+      fvShowFrame('<meta charset="utf-8"><style>body{font:15px/1.6 system-ui,sans-serif;color:#111;max-width:720px;margin:auto;padding:16px}img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #bbb;padding:4px 8px}</style>' + res.value, '');
+    } else if (TEXT_EXTENSIONS.includes(ext) || (blob.type || '').startsWith('text/')) {
+      const text = await blob.text();
+      if (token !== fvState.token) return;
+      showCopy(text);
+      fvShowText(text);
+      if (ext === 'html' || ext === 'htm') {
+        const btn = $('fvToggle');
+        let preview = false;
+        btn.hidden = false;
+        btn.textContent = t.preview;
+        btn.onclick = () => {
+          preview = !preview;
+          btn.textContent = preview ? t.source : t.preview;
+          if (preview) fvShowFrame(text, 'allow-scripts'); else fvShowText(text);
+        };
+      }
+    } else {
+      fvMessage(t.binary);
+    }
+  } catch (e) {
+    console.warn('[visionneuse]', e);
+    if (token === fvState.token) fvMessage(t.fail);
+  }
+}
+
+$('fvClose').addEventListener('click', closeFileViewer);
+$('fileViewer').addEventListener('click', (e) => { if (e.target === $('fileViewer')) closeFileViewer(); });
+$('fvDownload').addEventListener('click', () => {
+  if (!fvState.blob) return;
+  const url = URL.createObjectURL(fvState.blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = fvState.name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+});
+$('fvCopy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(fvState.text || ''); $('fvCopy').textContent = fvT().copied; } catch (e) { console.warn(e); }
+});
+document.addEventListener('click', (e) => {
+  const badge = e.target.closest && e.target.closest('.file-badge[data-name]');
+  if (badge) openFileViewer(badge.dataset.name, { key: badge.dataset.key });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('fileViewer').classList.contains('open')) closeFileViewer();
+  const badge = e.target.closest && e.target.closest('.file-badge[data-name]');
+  if (badge && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); badge.click(); }
+});
+
 function generateFileBadgesHTML(filesMetadata) {
   if (!filesMetadata || filesMetadata.length === 0) return '';
   return `
@@ -10397,7 +10640,7 @@ function generateFileBadgesHTML(filesMetadata) {
           ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>'
           : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>';
         return `
-          <div class="file-badge" title="${i18n('tipAttachedFile', { f: escapeHtml(f.name) })}">
+          <div class="file-badge" role="button" tabindex="0" data-name="${escapeHtml(f.name)}" data-key="${escapeHtml(f.idbKey || '')}" title="${i18n('tipAttachedFile', { f: escapeHtml(f.name) })}">
             ${iconSvg}
             <span class="file-badge-name">${escapeHtml(f.name)}</span>
             <span class="file-badge-size">${formatFileSize(f.size)}</span>
@@ -13806,7 +14049,7 @@ try { updateArchiveBadge(); } catch (e) {}
       if (document.body.classList.contains('sidebar-mobile-open')) return;
       const t = e.touches[0];
       if (t.clientX > 22) return;
-      if (document.querySelector('.modal-overlay.open, .lightbox.active')) return;
+      if (document.querySelector('.modal-overlay.open, .lightbox.active, .fv.open')) return;
       sx = lastX = t.clientX; sy = t.clientY; lastT = e.timeStamp; vx = 0;
       w = sb.offsetWidth; dragging = true; decided = false;
     }, { passive: true });
