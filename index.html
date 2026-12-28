@@ -14860,9 +14860,15 @@ if ('serviceWorker' in navigator) {
   wrapper.parentNode.insertBefore(bar, wrapper);
 
   let ctl = null, original = null, enhanced = null;
-  const L = () => currentLang === 'fr'
-    ? { go: '✨ Améliorer le prompt', stop: 'Arrêter', undo: 'Revenir à mon texte', done: 'Prompt amélioré. Relisez-le avant de l’envoyer.', fail: 'Amélioration impossible : ', empty: 'Réponse vide' }
-    : { go: '✨ Enhance prompt', stop: 'Stop', undo: 'Restore my text', done: 'Prompt enhanced. Review it before sending.', fail: 'Could not enhance: ', empty: 'Empty response' };
+  const TXT = {
+    fr: ['✨ Améliorer le prompt', 'Arrêter', 'Revenir à mon texte', 'Prompt amélioré. Relisez-le avant de l’envoyer.', 'Amélioration impossible : ', 'Réponse vide'],
+    en: ['✨ Enhance prompt', 'Stop', 'Restore my text', 'Prompt enhanced. Review it before sending.', 'Could not enhance: ', 'Empty response'],
+    es: ['✨ Mejorar el prompt', 'Detener', 'Recuperar mi texto', 'Prompt mejorado. Revísalo antes de enviarlo.', 'No se pudo mejorar: ', 'Respuesta vacía'],
+    de: ['✨ Prompt verbessern', 'Stoppen', 'Meinen Text wiederherstellen', 'Prompt verbessert. Prüfe ihn vor dem Senden.', 'Verbesserung fehlgeschlagen: ', 'Leere Antwort'],
+    it: ['✨ Migliora il prompt', 'Interrompi', 'Ripristina il mio testo', 'Prompt migliorato. Controllalo prima di inviarlo.', 'Impossibile migliorare: ', 'Risposta vuota'],
+    tr: ['✨ Promptu iyileştir', 'Durdur', 'Metnimi geri yükle', 'Prompt iyileştirildi. Göndermeden önce kontrol edin.', 'İyileştirilemedi: ', 'Boş yanıt']
+  };
+  const L = () => { const [go, stop, undo, done, fail, empty] = TXT[currentLang] || TXT.fr; return { go, stop, undo, done, fail, empty }; };
   const imageContext = () => forceImageMode || IMAGE_SLASH_REGEX.test(input.value)
     || (providerSelect.value === 'agnes' && isImageOnlyModel(getCurrentModel()));
 
