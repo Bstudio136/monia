@@ -5817,7 +5817,7 @@ function renderMarkdown(el, text, skipHighlight=false) {
         <button class="code-preview-close">${t.codeClosePreview}</button>`;
       
       const iframe = document.createElement('iframe');
-      iframe.sandbox = 'allow-scripts allow-same-origin allow-modals allow-forms allow-popups';
+      iframe.sandbox = 'allow-scripts allow-modals allow-forms allow-popups';
       
       previewContainer.appendChild(previewHeader);
       previewContainer.appendChild(iframe);
@@ -14811,6 +14811,8 @@ if ('serviceWorker' in navigator) {
     f.width = b.w; f.height = b.h;
     f.setAttribute('scrolling', 'no');
     f.setAttribute('title', 'Publicité');
+    // Isole la régie : aucun accès au stockage de Monia (clés API, token)
+    f.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
     f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}</style></head><body>' +
       '<script>atOptions={"key":"' + b.key + '","format":"iframe","height":' + b.h + ',"width":' + b.w + ',"params":{}};<\/script>' +
       '<script src="https://www.highperformanceformat.com/' + b.key + '/invoke.js"><\/script></body></html>';
