@@ -6979,16 +6979,31 @@ function shareFileName(conv, ext) {
   return base + '.' + ext;
 }
 
+// Signature « Créé avec Monia » des conversations partagées.
+// L'adresse est celle où l'appli est ouverte ; sinon (fichier local), la page du créateur.
+function shareCredit() {
+  const labels = { fr: 'Créé avec Monia', en: 'Made with Monia', es: 'Creado con Monia', de: 'Erstellt mit Monia', it: 'Creato con Monia', tr: 'Monia ile oluşturuldu' };
+  const online = location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  return {
+    label: labels[currentLang] || labels.fr,
+    url: online ? location.origin + location.pathname : 'https://bstudio136.github.io/monia/'
+  };
+}
+
 function buildShareMarkdown(conv) {
   const lines = ['# ' + (conv.title || 'Conversation'), ''];
   shareMessages(conv).forEach(m => {
     lines.push(m.role === 'user' ? '## 👤 ' + i18n('shareRoleUser') : '## 🤖 ' + (m.model || 'MONIA'), '', m.text, '');
   });
+  const credit = shareCredit();
+  lines.push('---', '', '[' + credit.label + '](' + credit.url + ')', '');
   return lines.join('\n');
 }
 
 function buildSharePlainText(conv) {
-  return shareMessages(conv).map(m => (m.role === 'user' ? i18n('shareRoleUser') : (m.model || 'MONIA')) + ' :\n' + m.text).join('\n\n');
+  const credit = shareCredit();
+  return shareMessages(conv).map(m => (m.role === 'user' ? i18n('shareRoleUser') : (m.model || 'MONIA')) + ' :\n' + m.text).join('\n\n') +
+    '\n\n— ' + credit.label + ' : ' + credit.url;
 }
 
 function buildShareHtml(conv) {
@@ -7003,6 +7018,7 @@ function buildShareHtml(conv) {
     return '<div class="m ' + m.role + '"><div class="w">' + who + '</div><div class="b">' + body + '</div></div>';
   }).join('\n');
   const title = escapeHtml(conv.title || 'Conversation');
+  const credit = shareCredit();
   return '<!DOCTYPE html>\n<html lang="' + escapeHtml(currentLang || 'fr') + '"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1"><title>' + title + '</title><style>' +
     ':root{--a:' + accent + '}*{box-sizing:border-box}body{margin:0;font:15px/1.6 system-ui,sans-serif;background:#0f0f14;color:#e7e7ee}' +
@@ -7012,7 +7028,8 @@ function buildShareHtml(conv) {
     'pre{background:#0a0a0f;color:#e7e7ee;padding:12px;border-radius:8px;overflow:auto}code{font-family:ui-monospace,Menlo,monospace;font-size:13px}' +
     'img{max-width:100%}table{border-collapse:collapse}td,th{border:1px solid #3a3a48;padding:4px 8px}a{color:#93c5fd}' +
     '</style></head><body><div class="wrap"><h1>' + title + '</h1><div class="sub">MONIA · ' + new Date().toLocaleDateString() + '</div>' +
-    items + '</div></body></html>';
+    items + '<p class="sub" style="text-align:center;margin-top:32px"><a href="' + escapeHtml(credit.url) + '" target="_blank" rel="noopener">' +
+    escapeHtml(credit.label) + '</a></p></div></body></html>';
 }
 
 function shareDownload(content, name, mime) {
