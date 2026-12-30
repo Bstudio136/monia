@@ -5222,7 +5222,7 @@ function darkenHex(hex, percent) {
 function formatTime(ts) {
   if (!ts) return '';
   const d = new Date(ts);
-  return d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  return d.toLocaleDateString([], {day:'2-digit', month:'2-digit', year:'numeric'}) + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
 }
 function formatDuration(ms) {
   const s = Math.round(ms / 1000);
