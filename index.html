@@ -6923,6 +6923,7 @@ function renderConversations() {
         const newTitle = input.value.trim();
         if (newTitle && newTitle !== c.title && conversations[c.id]) {
           conversations[c.id].title = newTitle;
+          conversations[c.id].titleDone = true;
           conversations[c.id].upd = Date.now();
           saveConversations();
         }
@@ -8469,6 +8470,58 @@ async function runImageEditCompletion(promptText, imageDataUrl, mime) {
     }
 }
 
+// --- Titres automatiques des conversations ---
+const GREETING_RE = /^(\s*(salut|bonjour|bonsoir|coucou|cc|slt|bjr|yo|hello|hi|hey|salam|selam|merhaba|hallo|hola|ciao|test|ça va|ca va|comment (ça |ca )?vas?( tu)?)[\s,!.?]*)+$/i;
+const titleBusy = new Set();
+function cutTitle(s) { return s.slice(0, 50) + (s.length > 50 ? '…' : ''); }
+
+async function autoTitle(convId, providerKey, model) {
+  const conv = conversations[convId];
+  if (!conv || conv.titleDone || titleBusy.has(convId)) return;
+  const texts = conv.messages.filter(m => m.role === 'user')
+    .map(m => String(m.displayContent || m.content || '').trim()).filter(Boolean);
+  if (!texts.length) return;
+  const before = conv.title;
+  // Un titre renommé à la main n'est jamais écrasé
+  const isDefault = [i18n('newChatTitle'), 'Nouvelle conversation', 'New chat'].includes(before);
+  if (!isDefault && before !== cutTitle(texts[0]) && !GREETING_RE.test(before)) return;
+  const useful = texts.find(x => !GREETING_RE.test(x));
+  if (!useful) return; // que des salutations : on attend la suite
+
+  titleBusy.add(convId);
+  let title = '';
+  try {
+    const history = [{ role: 'user', content:
+      'Donne un titre court (3 à 6 mots) qui résume la demande ci-dessous, dans la même langue qu\'elle. ' +
+      'Réponds uniquement avec le titre, sans guillemets ni point. Ne réponds pas à la demande.\n\n<demande>\n' +
+      useful.slice(0, 600) + '\n</demande>' }];
+    const cb = { onDelta: () => {}, onReasoning: () => {} };
+    const signal = AbortSignal.timeout(20000);
+    let pending;
+    if (PROVIDERS[providerKey] && PROVIDERS[providerKey].format === 'puter') {
+      pending = streamChatWithPuter(history, cb, model);
+    } else {
+      const src = lastWebSources, q = lastWebQueries;
+      pending = streamChat(history, cb, signal, { provider: providerKey, model, noWeb: true });
+      lastWebSources = src; lastWebQueries = q; // ne pas toucher aux sources de la réponse
+    }
+    const r = await pending;
+    title = String(r.content || '').replace(/<think>[\s\S]*?<\/think>/g, '').trim().split('\n')[0]
+      .replace(/^(titre|title)\s*:\s*/i, '').replace(/^[\s"'«“*#]+|[\s"'»”*.]+$/g, '');
+  } catch (e) {
+    console.warn('[Titre auto]', e);
+  } finally {
+    titleBusy.delete(convId);
+  }
+  if (conversations[convId] !== conv || conv.title !== before) return; // supprimée ou renommée entre-temps
+  if (title) conv.titleDone = true;
+  else if (GREETING_RE.test(before)) title = useful; // secours si l'IA échoue
+  else return;
+  conv.title = cutTitle(title);
+  saveConversations();
+  if (!document.querySelector('.conv-item-input')) renderConversations();
+}
+
 async function sendMessage() {
   const rawText = messageInput.value.trim();
     if (isHydrating) { showToast(i18n('toastLoadingRetry'), 'warning'); return; }
@@ -8782,6 +8835,7 @@ async function runImageGeneration(prompt, ratio, size) {
 }
 
 async function runImageCompletion() {
+  autoTitle(currentConvId, providerSelect.value, getCurrentModel());
     const conv = conversations[currentConvId];
     const lastUserMsg = conv.messages[conv.messages.length - 1];
     const prompt = lastUserMsg.displayContent || lastUserMsg.content;
@@ -8948,6 +9002,7 @@ async function runCompletion() {
       showToast(i18n('bgError', { t: (conv.title || '').slice(0, 40) }), 'error', 6000);
     }
   } finally {
+    autoTitle(convId, _prov, _model);
     if (ui) { try { ui.act.stop(); } catch (e) {} }
     if (currentConvId === convId) resetStreamRenderState();
     ui = null;
