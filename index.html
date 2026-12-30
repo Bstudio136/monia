@@ -3749,12 +3749,6 @@ body.fx .token-info.fx-tick { animation: fxFadeIn .3s ease; }
       </svg>
       <span>Paramètres</span>
     </button>
-    <button class="footer-btn" id="themeBtn">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-      </svg>
-      <span>Apparence</span>
-    </button>
   </div>
 </aside>
 
@@ -10179,7 +10173,6 @@ sidebarEl.addEventListener('touchend', () => {
 
 searchInput.addEventListener('input', renderConversations);
 $('settingsBtn').addEventListener('click', openSettings);
-$('themeBtn').addEventListener('click', () => { openSettings(); document.querySelector('.tab-btn[data-tab="appearance"]').click(); });
 $('closeSettingsBtn').addEventListener('click', closeSettings);
 settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettings(); });
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -12904,7 +12897,6 @@ function applyLanguage(lang) {
   document.querySelector('#newChatBtn span').textContent = t.newChat;
   $('searchInput').placeholder = t.search;
   document.querySelector('#settingsBtn span').textContent = t.settings;
-  document.querySelector('#themeBtn span').textContent = t.appearance;
   messageInput.placeholder = t.placeholder;
 
   // --- BANNIÈRE D'ÉDITION ---
@@ -13183,7 +13175,6 @@ function applyStaticLanguage(lang) {
   document.querySelector('#newChatBtn span').textContent = t.newChat;
   $('searchInput').placeholder = t.search;
   document.querySelector('#settingsBtn span').textContent = t.settings;
-  document.querySelector('#themeBtn span').textContent = t.appearance;
   messageInput.placeholder = t.placeholder;
   document.querySelector('.topbar-group input').placeholder = t.inputHfModel;
   document.querySelector('#settingsModal h2').textContent = t.settingsTitle;
