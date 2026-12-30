@@ -8316,6 +8316,7 @@ async function sendLongFileInChunks(fileName, ext, content, userInstruction, max
   try {
     lastResponse = await sendSingleAutoMessage(promptText, {
       displayContent: userInstruction || `📎 Fichier joint : \`${fileName}\``,
+      instruction: userInstruction || '',
       files: [fileMeta || { name: fileName, size: content.length, type: 'text/plain' }],
       isHidden: false
     });
@@ -8342,8 +8343,10 @@ async function sendSingleAutoMessage(promptText, opts = {}) {
   await saveConversations();
   renderCurrentConversation();
 
-  if (shouldGenerateImage(promptText) && apiKeys['agnes']) {
-    await runImageGeneration(promptText, imageRatio, imageSize);
+  // La détection ne lit que la demande tapée, jamais le contenu du fichier joint
+  const ask = opts.instruction !== undefined ? opts.instruction : promptText;
+  if (ask && shouldGenerateImage(ask) && apiKeys['agnes']) {
+    await runImageGeneration(ask, imageRatio, imageSize);
   } else {
     await runCompletion();
   }
