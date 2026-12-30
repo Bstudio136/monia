@@ -7849,6 +7849,18 @@ async function streamChat(history, callbacks, signal, opts = {}) {
   lastWebSources = wS; lastWebQueries = wQ;
   const webMode = (!opts.noWeb && isWebSearchOn(providerKey, model)) ? getWebSearchMode(providerKey, model) : null;
 
+  // Mistral : la recherche web n'existe que sur l'API Conversations
+  if (webMode === 'mistral') {
+    try {
+      const r = await callMistralConversations(apiKey, model, apiMessages, signal, onDelta, onReasoning, wS, wQ);
+      if (r.content) return _withWeb(wS, wQ, r);
+    } catch (e) {
+      if (e.name === 'AbortError') throw e;
+      console.warn('[Mistral] Conversations :', e);
+    }
+    showToast(webT('fallback'), 'warning');
+  }
+
   if (provider.format === 'openai') {
     const limits = getModelLimits(model);
     const modelMaxOutput = limits ? limits.output : null;
@@ -7862,9 +7874,9 @@ async function streamChat(history, callbacks, signal, opts = {}) {
     if (currentPresPenalty > 0) body.presence_penalty = currentPresPenalty;
     const headers = { 'Content-Type': 'application/json' };
     if (apiKey) headers['Authorization'] = `Bearer ${apiKey}`;
-    if (webMode === 'groq') body.tools = [{ type: 'browser_search' }];
-    else if (webMode === 'openrouter') body.tools = [{ type: 'openrouter:web_search' }];
-    else if (webMode === 'tokenharbor' || webMode === 'mistral' || webMode === 'agnes') body.tools = [{ type: 'web_search' }];
+    if (webMode === 'groq') body.tools = [{ type: 'browser_search' }, { type: 'code_interpreter' }];
+    else if (webMode === 'openrouter') body.tools = [{ type: 'openrouter:web_search' }, { type: 'openrouter:web_fetch' }];
+    else if (webMode === 'tokenharbor' || webMode === 'agnes') body.tools = [{ type: 'web_search' }];
     const doFetch = () => fetchWithRetry(provider.endpoint, {
       method: 'POST',
       headers,
@@ -7872,8 +7884,13 @@ async function streamChat(history, callbacks, signal, opts = {}) {
       signal
     });
     let res = await doFetch();
-    // Le modèle ne supporte pas l'outil de recherche : on réessaie sans recherche
-    if (!res.ok && body.tools && [400, 404, 422].includes(res.status)) {
+    // Outil secondaire refusé : on garde au moins la recherche
+    if (!res.ok && body.tools && body.tools.length > 1 && [400, 404, 422].includes(res.status)) {
+      body.tools = body.tools.slice(0, 1);
+      res = await doFetch();
+    }
+    // Recherche refusée (ou crédits insuffisants) : on réessaie sans
+    if (!res.ok && body.tools && [400, 402, 404, 422].includes(res.status)) {
       delete body.tools;
       showToast(webT('fallback'), 'warning');
       res = await doFetch();
@@ -7926,7 +7943,8 @@ async function streamChat(history, callbacks, signal, opts = {}) {
     const genConfig = { temperature: currentTemperature, maxOutputTokens: safeMaxOutput };
     if (currentTopP < 1) genConfig.topP = currentTopP;
     const reqBody = { contents, generationConfig: genConfig };
-    if (webMode === 'gemini') reqBody.tools = [{ google_search: {} }];
+    if (webMode === 'gemini') reqBody.tools = [{ google_search: {} }, { url_context: {} }, { code_execution: {} }];
+    genConfig.thinkingConfig = { includeThoughts: true };
     const doFetch = () => fetchWithRetry(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -7934,6 +7952,12 @@ async function streamChat(history, callbacks, signal, opts = {}) {
       signal
     });
     let res = await doFetch();
+    // Résumé de réflexion ou outil secondaire refusé : on garde au moins la recherche
+    if (!res.ok && [400, 404, 422].includes(res.status)) {
+      delete genConfig.thinkingConfig;
+      if (reqBody.tools) reqBody.tools = [{ google_search: {} }];
+      res = await doFetch();
+    }
     // Le modèle ne supporte pas google_search : on réessaie sans recherche
     if (!res.ok && reqBody.tools && [400, 404, 422].includes(res.status)) {
       delete reqBody.tools;
@@ -7957,6 +7981,40 @@ async function streamChat(history, callbacks, signal, opts = {}) {
     }, onDelta, onReasoning));
   }
   throw new Error(i18n('errFormatUnsupported'));
+}
+
+async function callMistralConversations(apiKey, model, messages, signal, onDelta, onReasoning, wS, wQ) {
+  const instructions = messages.filter(m => m.role === 'system').map(m => m.content).join('\n\n');
+  const body = {
+    model,
+    inputs: messages.filter(m => m.role !== 'system').map(m => ({ role: m.role, content: m.content })),
+    tools: [{ type: 'web_search' }, { type: 'code_interpreter' }],
+    completion_args: { temperature: currentTemperature, max_tokens: Math.min(currentMaxTokens, getModelLimits(model)?.output || currentMaxTokens), top_p: currentTopP },
+    stream: true,
+    store: false
+  };
+  if (instructions) body.instructions = instructions;
+  const res = await fetchWithRetry('https://api.mistral.ai/v1/conversations', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+    body: JSON.stringify(body),
+    signal
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0,200)}`);
+  return readSSE(res, d => {
+    if (d.type && d.type.startsWith('tool.execution') && d.arguments) {
+      try { addWebQuery(JSON.parse(d.arguments).query, wQ); } catch (e) {}
+    }
+    if (d.type !== 'message.output.delta') return null;
+    let content = '', reasoning = '';
+    [].concat(d.content || []).forEach(c => {
+      if (typeof c === 'string') content += c;
+      else if (c.type === 'text') content += c.text || '';
+      else if (c.type === 'tool_reference') addWebSource(c.url, c.title, wS);
+      else if (c.type === 'thinking') reasoning += [].concat(c.thinking || []).map(t => t.text || '').join('');
+    });
+    return { content, reasoning };
+  }, onDelta, onReasoning);
 }
 
 function _withWeb(s, q, r) { if (r && typeof r === 'object') { r.sources = s; r.queries = q; } return r; }
